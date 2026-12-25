@@ -1,4 +1,4 @@
-# Dispatch
+![Dispatch — Sync Git branches from your Mac menu bar. Repository overview and branch details.](design/dispatch-banner.png)
 
 Dispatch is a macOS menu bar app that keeps Git branches in sync across
 multiple repositories.
