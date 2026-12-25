@@ -1,0 +1,3 @@
+test verifiedCheckClearsAndSyncs
+  authTransition(authChecking, authVerified, terminalRequired)
+  returns (phase = authReady, request = clearAndSync)

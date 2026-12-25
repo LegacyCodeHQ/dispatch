@@ -1,0 +1,5 @@
+test startingAtLoginTurnsTheLoginItemOn
+  startAtLogin(switchOn)
+  LoginItem.enable()
+  LoginItem.status()
+  returns loginEnabled

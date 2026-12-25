@@ -1,0 +1,4 @@
+test theLoginItemsStatusIsReadFromMacOS
+  loginStatus()
+  LoginItem.status()
+  returns needsApproval

@@ -1,0 +1,3 @@
+test openingKeepsStepFour
+  repositoryDialog((onboarding = onboardingAt(step = repositoryStep), policy = (pushesPerHour = four, direction = pushAndPull, retries = noRetries), repositories = []), openDialog)
+  returns choosingFolder(configuration = (onboarding = onboardingAt(step = repositoryStep), policy = (pushesPerHour = four, direction = pushAndPull, retries = noRetries), repositories = []))

@@ -1,0 +1,3 @@
+test splitPullFirst
+  splitFetch(compatible, sourceNewer(count = 3), ahead)
+  returns incoming(count = 3)

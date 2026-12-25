@@ -1,0 +1,49 @@
+# Dispatch
+
+Dispatch is a macOS menu bar app for syncing Git branches. It uses
+[Buttermilk](https://github.com/LegacyCodeHQ/buttermilk-lang) for application rules
+and [Rune](https://github.com/anomalyco/rune) for the native interface.
+
+## Build on macOS
+
+Install Xcode with command line tools, Git and Rust via rustup. Cargo uses
+the toolchain specified in rust/rust-toolchain.toml. The generated Rust
+is committed, so building the app needs no separate code generation.
+
+    cd rust
+    cargo build --locked -p dispatch --bin dispatch
+    cd ..
+    make run
+
+The development app has separate local storage. Use a test repository
+when evaluating sync. Both app variants can perform real Git operations.
+Run `make release` to build the production app in rust/target/bundle.
+Distribution signing and notarization are separate steps.
+
+## Test
+
+Run `make app` with Python 3 available for the application tests, screenshot
+comparisons and hover checks. See [the UI test guide](rust/app/README.md).
+
+For the full `make check`, also install Node.js 24 and elan. Check out
+buttermilk-lang alongside this repository. The tested compiler revision
+is `df4e668ea016a002d7ad510c8dbbfd9cbdfb6c19`.
+
+    (cd ../buttermilk-lang/lean && lake build buttermilk buttermilk-model buttermilk-reference)
+    make check
+
+To use a different checkout, pass `BUTTERMILK=/absolute/path/to/buttermilk-lang`.
+The checks verify dispatch.bm, compare generated behavior to regression
+fixtures, regenerate the Rust crates and test the native adapters.
+
+## Licensing
+
+Dispatch's original code, including the Buttermilk model, generated Rust
+application logic, native app and tests, is licensed under the
+[Apache License, Version 2.0](LICENSE). See [NOTICE](NOTICE) for attribution
+and [TRADEMARKS.md](TRADEMARKS.md) for use of the names and logos.
+
+Dependencies, fonts and third-party icons retain their own licenses.
+See [Third-party licenses](THIRD_PARTY_LICENSES.md). After changing the
+dependency lockfile or bundled assets, run `python3 rust/notices.py --write`
+and review the result before committing.

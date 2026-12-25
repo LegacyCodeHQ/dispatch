@@ -1,0 +1,36 @@
+track [main:tracked] main -> changed four pushAndPull noRetries [/a:origin:inherit:inherit:inherit:[main:0:notYetAttempted:firstTry:notDiverged]]
+leave [main:tracked] main -> changed four pushAndPull noRetries [/a:origin:inherit:inherit:inherit:[main:0:notYetAttempted:firstTry:notDiverged]]
+track [main:tracked] feature -> notTracked
+leave [main:tracked] feature -> notTracked
+track [main:tracked] nope -> notTracked
+leave [main:tracked] nope -> notTracked
+track [main:tracked,feature:found(-60)] main -> changed four pushAndPull noRetries [/a:origin:inherit:inherit:inherit:[main:0:notYetAttempted:firstTry:notDiverged|feature:0:notYetAttempted:firstTry:notDiverged]]
+leave [main:tracked,feature:found(-60)] main -> changed four pushAndPull noRetries [/a:origin:inherit:inherit:inherit:[main:0:notYetAttempted:firstTry:notDiverged|feature:0:notYetAttempted:firstTry:notDiverged]]
+track [main:tracked,feature:found(-60)] feature -> changed four pushAndPull noRetries [/a:origin:inherit:inherit:inherit:[main:0:notYetAttempted:firstTry:notDiverged|feature:0:notYetAttempted:firstTry:notDiverged]]
+leave [main:tracked,feature:found(-60)] feature -> changed four pushAndPull noRetries [/a:origin:inherit:inherit:inherit:[main:0:notYetAttempted:firstTry:notDiverged|feature:0:notYetAttempted:firstTry:notDiverged]]
+track [main:tracked,feature:found(-60)] nope -> notTracked
+leave [main:tracked,feature:found(-60)] nope -> notTracked
+track [main:tracked,feature:found(-59)] main -> changed four pushAndPull noRetries [/a:origin:inherit:inherit:inherit:[main:0:notYetAttempted:firstTry:notDiverged|feature:0:notYetAttempted:firstTry:notDiverged]]
+leave [main:tracked,feature:found(-59)] main -> changed four pushAndPull noRetries [/a:origin:inherit:inherit:inherit:[main:0:notYetAttempted:firstTry:notDiverged|feature:0:notYetAttempted:firstTry:notDiverged]]
+track [main:tracked,feature:found(-59)] feature -> changed four pushAndPull noRetries [/a:origin:inherit:inherit:inherit:[main:0:notYetAttempted:firstTry:notDiverged|feature:0:notYetAttempted:firstTry:notDiverged]]
+leave [main:tracked,feature:found(-59)] feature -> changed four pushAndPull noRetries [/a:origin:inherit:inherit:inherit:[main:0:notYetAttempted:firstTry:notDiverged|feature:0:notYetAttempted:firstTry:notDiverged]]
+track [main:tracked,feature:found(-59)] nope -> notTracked
+leave [main:tracked,feature:found(-59)] nope -> notTracked
+track [main:tracked,feature:asked] main -> changed four pushAndPull noRetries [/a:origin:inherit:inherit:inherit:[main:0:notYetAttempted:firstTry:notDiverged|feature:0:notYetAttempted:firstTry:notDiverged]]
+leave [main:tracked,feature:asked] main -> changed four pushAndPull noRetries [/a:origin:inherit:inherit:inherit:[main:0:notYetAttempted:firstTry:notDiverged|feature:0:notYetAttempted:firstTry:notDiverged]]
+track [main:tracked,feature:asked] feature -> changed four pushAndPull noRetries [/a:origin:inherit:inherit:inherit:[main:0:notYetAttempted:firstTry:notDiverged|feature:0:notYetAttempted:firstTry:notDiverged]]
+leave [main:tracked,feature:asked] feature -> changed four pushAndPull noRetries [/a:origin:inherit:inherit:inherit:[main:0:notYetAttempted:firstTry:notDiverged|feature:0:notYetAttempted:firstTry:notDiverged]]
+track [main:tracked,feature:asked] nope -> notTracked
+leave [main:tracked,feature:asked] nope -> notTracked
+track [main:tracked,feature:tracked] main -> changed four pushAndPull noRetries [/a:origin:inherit:inherit:inherit:[main:0:notYetAttempted:firstTry:notDiverged|feature:0:notYetAttempted:firstTry:notDiverged]]
+leave [main:tracked,feature:tracked] main -> changed four pushAndPull noRetries [/a:origin:inherit:inherit:inherit:[main:0:notYetAttempted:firstTry:notDiverged|feature:0:notYetAttempted:firstTry:notDiverged]]
+track [main:tracked,feature:tracked] feature -> changed four pushAndPull noRetries [/a:origin:inherit:inherit:inherit:[main:0:notYetAttempted:firstTry:notDiverged|feature:0:notYetAttempted:firstTry:notDiverged]]
+leave [main:tracked,feature:tracked] feature -> changed four pushAndPull noRetries [/a:origin:inherit:inherit:inherit:[main:0:notYetAttempted:firstTry:notDiverged|feature:0:notYetAttempted:firstTry:notDiverged]]
+track [main:tracked,feature:tracked] nope -> notTracked
+leave [main:tracked,feature:tracked] nope -> notTracked
+track [main:tracked,feature:leftAlone] main -> changed four pushAndPull noRetries [/a:origin:inherit:inherit:inherit:[main:0:notYetAttempted:firstTry:notDiverged|feature:0:notYetAttempted:firstTry:notDiverged]]
+leave [main:tracked,feature:leftAlone] main -> changed four pushAndPull noRetries [/a:origin:inherit:inherit:inherit:[main:0:notYetAttempted:firstTry:notDiverged|feature:0:notYetAttempted:firstTry:notDiverged]]
+track [main:tracked,feature:leftAlone] feature -> changed four pushAndPull noRetries [/a:origin:inherit:inherit:inherit:[main:0:notYetAttempted:firstTry:notDiverged|feature:0:notYetAttempted:firstTry:notDiverged]]
+leave [main:tracked,feature:leftAlone] feature -> changed four pushAndPull noRetries [/a:origin:inherit:inherit:inherit:[main:0:notYetAttempted:firstTry:notDiverged|feature:0:notYetAttempted:firstTry:notDiverged]]
+track [main:tracked,feature:leftAlone] nope -> notTracked
+leave [main:tracked,feature:leftAlone] nope -> notTracked

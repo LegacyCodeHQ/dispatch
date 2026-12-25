@@ -1,0 +1,8 @@
+test aRetryDelayCanBeOverridden
+  tick((instant = 29400018, localHour = 490000, localMinute = 18), (onboarding = onboarded, policy = (pushesPerHour = four, direction = pushAndPull, retries = retrying(count = oneRetry, delay = fiveMinutes)), repositories = [(repository = (path = "/code/app", remote = "origin", overrides = (pushesPerHour = ownPushesPerHour(value = four), direction = inheritDirection, retries = ownRetries(value = retrying(count = oneRetry, delay = twoMinutes)))), branches = [(branch = "main", decision = tracked, state = (lastSuccess = noSuccess, lastAttemptAt = 29400016, lastLocalHour = 490000, lastLocalMinute = 16, lastSlotStart = 15, lastOutcome = unreachable, attempt = firstTry, divergence = notDiverged))])]), (instant = 29400018, localHour = 490000, localMinute = 18), scheduled)
+  Git.local("/code/app", "origin")
+  Git.fetch("/code/app", "origin", "main")
+  Git.push("/code/app", "origin", "main")
+  Notifications.current("/code/app", "main")
+  Notifications.summarize(somethingMoved(repositories = [(path = "/code/app", branch = "main", outcome = pushed)]))
+  returns (onboarding = onboarded, policy = (pushesPerHour = four, direction = pushAndPull, retries = retrying(count = oneRetry, delay = fiveMinutes)), repositories = [(repository = (path = "/code/app", remote = "origin", overrides = (pushesPerHour = ownPushesPerHour(value = four), direction = inheritDirection, retries = ownRetries(value = retrying(count = oneRetry, delay = twoMinutes)))), branches = [(branch = "main", decision = tracked, state = (lastSuccess = syncedAt(instant = 29400018), lastAttemptAt = 29400018, lastLocalHour = 490000, lastLocalMinute = 18, lastSlotStart = 15, lastOutcome = pushed, attempt = firstRetry, divergence = notDiverged))])])

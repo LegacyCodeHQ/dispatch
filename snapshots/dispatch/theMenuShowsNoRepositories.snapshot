@@ -1,0 +1,4 @@
+test theMenuShowsNoRepositories
+  menu((instant = 29400017, localHour = 490000, localMinute = 17), (onboarding = onboarded, policy = (pushesPerHour = four, direction = pushAndPull, retries = retrying(count = oneRetry, delay = oneMinute)), repositories = []), (instant = 29400017, localHour = 490000, localMinute = 17))
+  Notifications.permission()
+  returns (state = noRepositories, notice = noNotice, rows = [], newBranches = [])

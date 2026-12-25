@@ -1,0 +1,3 @@
+test onboardingGoesFromNotificationsToStartAtLogin
+  advanceOnboarding((onboarding = onboardingAt(step = notificationsStep), policy = (pushesPerHour = four, direction = pushAndPull, retries = noRetries), repositories = []))
+  returns (onboarding = onboardingAt(step = loginStep), policy = (pushesPerHour = four, direction = pushAndPull, retries = noRetries), repositories = [])

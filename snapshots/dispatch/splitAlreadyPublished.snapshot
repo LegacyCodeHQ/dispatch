@@ -1,0 +1,3 @@
+test splitAlreadyPublished
+  splitFetch(compatible, sourceOlder, upToDate)
+  returns upToDate

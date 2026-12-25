@@ -1,0 +1,3 @@
+test evidenceCannotOverrideDifferentAddress
+  verifyRelocation(normalizedAddress(key = "old"), normalizedAddress(key = "fork"), [(branch = "main", id = "a")], checkedHistory(ids = ["a"]))
+  returns differentRepository

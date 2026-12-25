@@ -1,0 +1,3 @@
+test terminalAccessCheckIsSilent
+  authTransition(authPaused, checkAccess, terminalRequired)
+  returns (phase = authChecking, request = verifySilently)

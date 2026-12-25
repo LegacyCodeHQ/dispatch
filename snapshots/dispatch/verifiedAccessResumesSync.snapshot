@@ -1,0 +1,3 @@
+test verifiedAccessResumesSync
+  authTransition(authWorking, authVerified, providerAvailable)
+  returns (phase = authReady, request = clearAndSync)

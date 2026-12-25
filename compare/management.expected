@@ -1,0 +1,560 @@
+edit none remove /a -> notTracked
+edit none rate /a inherit -> notTracked
+edit none rate /a one -> notTracked
+edit none rate /a two -> notTracked
+edit none rate /a three -> notTracked
+edit none rate /a four -> notTracked
+edit none rate /a five -> notTracked
+edit none rate /a six -> notTracked
+edit none retries /a inherit -> notTracked
+edit none retries /a noRetries -> notTracked
+edit none retries /a retrying(oneRetry,oneMinute) -> notTracked
+edit none retries /a retrying(oneRetry,twoMinutes) -> notTracked
+edit none retries /a retrying(oneRetry,fiveMinutes) -> notTracked
+edit none retries /a retrying(twoRetries,oneMinute) -> notTracked
+edit none retries /a retrying(twoRetries,twoMinutes) -> notTracked
+edit none retries /a retrying(twoRetries,fiveMinutes) -> notTracked
+edit none retries /a retrying(threeRetries,oneMinute) -> notTracked
+edit none retries /a retrying(threeRetries,twoMinutes) -> notTracked
+edit none retries /a retrying(threeRetries,fiveMinutes) -> notTracked
+edit none direction /a inherit -> notTracked
+edit none direction /a pushAndPull -> notTracked
+edit none direction /a pushOnly -> notTracked
+edit none direction /a pullOnly -> notTracked
+edit none remove /b -> notTracked
+edit none rate /b inherit -> notTracked
+edit none rate /b one -> notTracked
+edit none rate /b two -> notTracked
+edit none rate /b three -> notTracked
+edit none rate /b four -> notTracked
+edit none rate /b five -> notTracked
+edit none rate /b six -> notTracked
+edit none retries /b inherit -> notTracked
+edit none retries /b noRetries -> notTracked
+edit none retries /b retrying(oneRetry,oneMinute) -> notTracked
+edit none retries /b retrying(oneRetry,twoMinutes) -> notTracked
+edit none retries /b retrying(oneRetry,fiveMinutes) -> notTracked
+edit none retries /b retrying(twoRetries,oneMinute) -> notTracked
+edit none retries /b retrying(twoRetries,twoMinutes) -> notTracked
+edit none retries /b retrying(twoRetries,fiveMinutes) -> notTracked
+edit none retries /b retrying(threeRetries,oneMinute) -> notTracked
+edit none retries /b retrying(threeRetries,twoMinutes) -> notTracked
+edit none retries /b retrying(threeRetries,fiveMinutes) -> notTracked
+edit none direction /b inherit -> notTracked
+edit none direction /b pushAndPull -> notTracked
+edit none direction /b pushOnly -> notTracked
+edit none direction /b pullOnly -> notTracked
+edit none remove /c -> notTracked
+edit none rate /c inherit -> notTracked
+edit none rate /c one -> notTracked
+edit none rate /c two -> notTracked
+edit none rate /c three -> notTracked
+edit none rate /c four -> notTracked
+edit none rate /c five -> notTracked
+edit none rate /c six -> notTracked
+edit none retries /c inherit -> notTracked
+edit none retries /c noRetries -> notTracked
+edit none retries /c retrying(oneRetry,oneMinute) -> notTracked
+edit none retries /c retrying(oneRetry,twoMinutes) -> notTracked
+edit none retries /c retrying(oneRetry,fiveMinutes) -> notTracked
+edit none retries /c retrying(twoRetries,oneMinute) -> notTracked
+edit none retries /c retrying(twoRetries,twoMinutes) -> notTracked
+edit none retries /c retrying(twoRetries,fiveMinutes) -> notTracked
+edit none retries /c retrying(threeRetries,oneMinute) -> notTracked
+edit none retries /c retrying(threeRetries,twoMinutes) -> notTracked
+edit none retries /c retrying(threeRetries,fiveMinutes) -> notTracked
+edit none direction /c inherit -> notTracked
+edit none direction /c pushAndPull -> notTracked
+edit none direction /c pushOnly -> notTracked
+edit none direction /c pullOnly -> notTracked
+edit none globalRate one -> one pushAndPull retrying(oneRetry,twoMinutes) []
+edit none globalRate two -> two pushAndPull retrying(oneRetry,twoMinutes) []
+edit none globalRate three -> three pushAndPull retrying(oneRetry,twoMinutes) []
+edit none globalRate four -> four pushAndPull retrying(oneRetry,twoMinutes) []
+edit none globalRate five -> five pushAndPull retrying(oneRetry,twoMinutes) []
+edit none globalRate six -> six pushAndPull retrying(oneRetry,twoMinutes) []
+edit none globalRetries noRetries -> four pushAndPull noRetries []
+edit none globalRetries retrying(oneRetry,oneMinute) -> four pushAndPull retrying(oneRetry,oneMinute) []
+edit none globalRetries retrying(oneRetry,twoMinutes) -> four pushAndPull retrying(oneRetry,twoMinutes) []
+edit none globalRetries retrying(oneRetry,fiveMinutes) -> four pushAndPull retrying(oneRetry,fiveMinutes) []
+edit none globalRetries retrying(twoRetries,oneMinute) -> four pushAndPull retrying(twoRetries,oneMinute) []
+edit none globalRetries retrying(twoRetries,twoMinutes) -> four pushAndPull retrying(twoRetries,twoMinutes) []
+edit none globalRetries retrying(twoRetries,fiveMinutes) -> four pushAndPull retrying(twoRetries,fiveMinutes) []
+edit none globalRetries retrying(threeRetries,oneMinute) -> four pushAndPull retrying(threeRetries,oneMinute) []
+edit none globalRetries retrying(threeRetries,twoMinutes) -> four pushAndPull retrying(threeRetries,twoMinutes) []
+edit none globalRetries retrying(threeRetries,fiveMinutes) -> four pushAndPull retrying(threeRetries,fiveMinutes) []
+edit none globalDirection pushAndPull -> four pushAndPull retrying(oneRetry,twoMinutes) []
+edit none globalDirection pushOnly -> four pushOnly retrying(oneRetry,twoMinutes) []
+edit none globalDirection pullOnly -> four pullOnly retrying(oneRetry,twoMinutes) []
+edit a remove /a -> changed four pushAndPull retrying(oneRetry,twoMinutes) []
+edit a rate /a inherit -> changed four pushAndPull retrying(oneRetry,twoMinutes) [/a:origin:inherit:inherit:inherit:[main:29400000:pushed:firstTry:notDiverged]]
+edit a rate /a one -> changed four pushAndPull retrying(oneRetry,twoMinutes) [/a:origin:one:inherit:inherit:[main:29400000:pushed:firstTry:notDiverged]]
+edit a rate /a two -> changed four pushAndPull retrying(oneRetry,twoMinutes) [/a:origin:two:inherit:inherit:[main:29400000:pushed:firstTry:notDiverged]]
+edit a rate /a three -> changed four pushAndPull retrying(oneRetry,twoMinutes) [/a:origin:three:inherit:inherit:[main:29400000:pushed:firstTry:notDiverged]]
+edit a rate /a four -> changed four pushAndPull retrying(oneRetry,twoMinutes) [/a:origin:four:inherit:inherit:[main:29400000:pushed:firstTry:notDiverged]]
+edit a rate /a five -> changed four pushAndPull retrying(oneRetry,twoMinutes) [/a:origin:five:inherit:inherit:[main:29400000:pushed:firstTry:notDiverged]]
+edit a rate /a six -> changed four pushAndPull retrying(oneRetry,twoMinutes) [/a:origin:six:inherit:inherit:[main:29400000:pushed:firstTry:notDiverged]]
+edit a retries /a inherit -> changed four pushAndPull retrying(oneRetry,twoMinutes) [/a:origin:one:inherit:inherit:[main:29400000:pushed:firstTry:notDiverged]]
+edit a retries /a noRetries -> changed four pushAndPull retrying(oneRetry,twoMinutes) [/a:origin:one:inherit:noRetries:[main:29400000:pushed:firstTry:notDiverged]]
+edit a retries /a retrying(oneRetry,oneMinute) -> changed four pushAndPull retrying(oneRetry,twoMinutes) [/a:origin:one:inherit:retrying(oneRetry,oneMinute):[main:29400000:pushed:firstTry:notDiverged]]
+edit a retries /a retrying(oneRetry,twoMinutes) -> changed four pushAndPull retrying(oneRetry,twoMinutes) [/a:origin:one:inherit:retrying(oneRetry,twoMinutes):[main:29400000:pushed:firstTry:notDiverged]]
+edit a retries /a retrying(oneRetry,fiveMinutes) -> changed four pushAndPull retrying(oneRetry,twoMinutes) [/a:origin:one:inherit:retrying(oneRetry,fiveMinutes):[main:29400000:pushed:firstTry:notDiverged]]
+edit a retries /a retrying(twoRetries,oneMinute) -> changed four pushAndPull retrying(oneRetry,twoMinutes) [/a:origin:one:inherit:retrying(twoRetries,oneMinute):[main:29400000:pushed:firstTry:notDiverged]]
+edit a retries /a retrying(twoRetries,twoMinutes) -> changed four pushAndPull retrying(oneRetry,twoMinutes) [/a:origin:one:inherit:retrying(twoRetries,twoMinutes):[main:29400000:pushed:firstTry:notDiverged]]
+edit a retries /a retrying(twoRetries,fiveMinutes) -> changed four pushAndPull retrying(oneRetry,twoMinutes) [/a:origin:one:inherit:retrying(twoRetries,fiveMinutes):[main:29400000:pushed:firstTry:notDiverged]]
+edit a retries /a retrying(threeRetries,oneMinute) -> changed four pushAndPull retrying(oneRetry,twoMinutes) [/a:origin:one:inherit:retrying(threeRetries,oneMinute):[main:29400000:pushed:firstTry:notDiverged]]
+edit a retries /a retrying(threeRetries,twoMinutes) -> changed four pushAndPull retrying(oneRetry,twoMinutes) [/a:origin:one:inherit:retrying(threeRetries,twoMinutes):[main:29400000:pushed:firstTry:notDiverged]]
+edit a retries /a retrying(threeRetries,fiveMinutes) -> changed four pushAndPull retrying(oneRetry,twoMinutes) [/a:origin:one:inherit:retrying(threeRetries,fiveMinutes):[main:29400000:pushed:firstTry:notDiverged]]
+edit a direction /a inherit -> changed four pushAndPull retrying(oneRetry,twoMinutes) [/a:origin:one:inherit:inherit:[main:29400000:pushed:firstTry:notDiverged]]
+edit a direction /a pushAndPull -> changed four pushAndPull retrying(oneRetry,twoMinutes) [/a:origin:one:pushAndPull:inherit:[main:29400000:pushed:firstTry:notDiverged]]
+edit a direction /a pushOnly -> changed four pushAndPull retrying(oneRetry,twoMinutes) [/a:origin:one:pushOnly:inherit:[main:29400000:pushed:firstTry:notDiverged]]
+edit a direction /a pullOnly -> changed four pushAndPull retrying(oneRetry,twoMinutes) [/a:origin:one:pullOnly:inherit:[main:29400000:pushed:firstTry:notDiverged]]
+edit a remove /b -> notTracked
+edit a rate /b inherit -> notTracked
+edit a rate /b one -> notTracked
+edit a rate /b two -> notTracked
+edit a rate /b three -> notTracked
+edit a rate /b four -> notTracked
+edit a rate /b five -> notTracked
+edit a rate /b six -> notTracked
+edit a retries /b inherit -> notTracked
+edit a retries /b noRetries -> notTracked
+edit a retries /b retrying(oneRetry,oneMinute) -> notTracked
+edit a retries /b retrying(oneRetry,twoMinutes) -> notTracked
+edit a retries /b retrying(oneRetry,fiveMinutes) -> notTracked
+edit a retries /b retrying(twoRetries,oneMinute) -> notTracked
+edit a retries /b retrying(twoRetries,twoMinutes) -> notTracked
+edit a retries /b retrying(twoRetries,fiveMinutes) -> notTracked
+edit a retries /b retrying(threeRetries,oneMinute) -> notTracked
+edit a retries /b retrying(threeRetries,twoMinutes) -> notTracked
+edit a retries /b retrying(threeRetries,fiveMinutes) -> notTracked
+edit a direction /b inherit -> notTracked
+edit a direction /b pushAndPull -> notTracked
+edit a direction /b pushOnly -> notTracked
+edit a direction /b pullOnly -> notTracked
+edit a remove /c -> notTracked
+edit a rate /c inherit -> notTracked
+edit a rate /c one -> notTracked
+edit a rate /c two -> notTracked
+edit a rate /c three -> notTracked
+edit a rate /c four -> notTracked
+edit a rate /c five -> notTracked
+edit a rate /c six -> notTracked
+edit a retries /c inherit -> notTracked
+edit a retries /c noRetries -> notTracked
+edit a retries /c retrying(oneRetry,oneMinute) -> notTracked
+edit a retries /c retrying(oneRetry,twoMinutes) -> notTracked
+edit a retries /c retrying(oneRetry,fiveMinutes) -> notTracked
+edit a retries /c retrying(twoRetries,oneMinute) -> notTracked
+edit a retries /c retrying(twoRetries,twoMinutes) -> notTracked
+edit a retries /c retrying(twoRetries,fiveMinutes) -> notTracked
+edit a retries /c retrying(threeRetries,oneMinute) -> notTracked
+edit a retries /c retrying(threeRetries,twoMinutes) -> notTracked
+edit a retries /c retrying(threeRetries,fiveMinutes) -> notTracked
+edit a direction /c inherit -> notTracked
+edit a direction /c pushAndPull -> notTracked
+edit a direction /c pushOnly -> notTracked
+edit a direction /c pullOnly -> notTracked
+edit a globalRate one -> one pushAndPull retrying(oneRetry,twoMinutes) [/a:origin:one:inherit:inherit:[main:29400000:pushed:firstTry:notDiverged]]
+edit a globalRate two -> two pushAndPull retrying(oneRetry,twoMinutes) [/a:origin:one:inherit:inherit:[main:29400000:pushed:firstTry:notDiverged]]
+edit a globalRate three -> three pushAndPull retrying(oneRetry,twoMinutes) [/a:origin:one:inherit:inherit:[main:29400000:pushed:firstTry:notDiverged]]
+edit a globalRate four -> four pushAndPull retrying(oneRetry,twoMinutes) [/a:origin:one:inherit:inherit:[main:29400000:pushed:firstTry:notDiverged]]
+edit a globalRate five -> five pushAndPull retrying(oneRetry,twoMinutes) [/a:origin:one:inherit:inherit:[main:29400000:pushed:firstTry:notDiverged]]
+edit a globalRate six -> six pushAndPull retrying(oneRetry,twoMinutes) [/a:origin:one:inherit:inherit:[main:29400000:pushed:firstTry:notDiverged]]
+edit a globalRetries noRetries -> four pushAndPull noRetries [/a:origin:one:inherit:inherit:[main:29400000:pushed:firstTry:notDiverged]]
+edit a globalRetries retrying(oneRetry,oneMinute) -> four pushAndPull retrying(oneRetry,oneMinute) [/a:origin:one:inherit:inherit:[main:29400000:pushed:firstTry:notDiverged]]
+edit a globalRetries retrying(oneRetry,twoMinutes) -> four pushAndPull retrying(oneRetry,twoMinutes) [/a:origin:one:inherit:inherit:[main:29400000:pushed:firstTry:notDiverged]]
+edit a globalRetries retrying(oneRetry,fiveMinutes) -> four pushAndPull retrying(oneRetry,fiveMinutes) [/a:origin:one:inherit:inherit:[main:29400000:pushed:firstTry:notDiverged]]
+edit a globalRetries retrying(twoRetries,oneMinute) -> four pushAndPull retrying(twoRetries,oneMinute) [/a:origin:one:inherit:inherit:[main:29400000:pushed:firstTry:notDiverged]]
+edit a globalRetries retrying(twoRetries,twoMinutes) -> four pushAndPull retrying(twoRetries,twoMinutes) [/a:origin:one:inherit:inherit:[main:29400000:pushed:firstTry:notDiverged]]
+edit a globalRetries retrying(twoRetries,fiveMinutes) -> four pushAndPull retrying(twoRetries,fiveMinutes) [/a:origin:one:inherit:inherit:[main:29400000:pushed:firstTry:notDiverged]]
+edit a globalRetries retrying(threeRetries,oneMinute) -> four pushAndPull retrying(threeRetries,oneMinute) [/a:origin:one:inherit:inherit:[main:29400000:pushed:firstTry:notDiverged]]
+edit a globalRetries retrying(threeRetries,twoMinutes) -> four pushAndPull retrying(threeRetries,twoMinutes) [/a:origin:one:inherit:inherit:[main:29400000:pushed:firstTry:notDiverged]]
+edit a globalRetries retrying(threeRetries,fiveMinutes) -> four pushAndPull retrying(threeRetries,fiveMinutes) [/a:origin:one:inherit:inherit:[main:29400000:pushed:firstTry:notDiverged]]
+edit a globalDirection pushAndPull -> four pushAndPull retrying(oneRetry,twoMinutes) [/a:origin:one:inherit:inherit:[main:29400000:pushed:firstTry:notDiverged]]
+edit a globalDirection pushOnly -> four pushOnly retrying(oneRetry,twoMinutes) [/a:origin:one:inherit:inherit:[main:29400000:pushed:firstTry:notDiverged]]
+edit a globalDirection pullOnly -> four pullOnly retrying(oneRetry,twoMinutes) [/a:origin:one:inherit:inherit:[main:29400000:pushed:firstTry:notDiverged]]
+edit b remove /a -> notTracked
+edit b rate /a inherit -> notTracked
+edit b rate /a one -> notTracked
+edit b rate /a two -> notTracked
+edit b rate /a three -> notTracked
+edit b rate /a four -> notTracked
+edit b rate /a five -> notTracked
+edit b rate /a six -> notTracked
+edit b retries /a inherit -> notTracked
+edit b retries /a noRetries -> notTracked
+edit b retries /a retrying(oneRetry,oneMinute) -> notTracked
+edit b retries /a retrying(oneRetry,twoMinutes) -> notTracked
+edit b retries /a retrying(oneRetry,fiveMinutes) -> notTracked
+edit b retries /a retrying(twoRetries,oneMinute) -> notTracked
+edit b retries /a retrying(twoRetries,twoMinutes) -> notTracked
+edit b retries /a retrying(twoRetries,fiveMinutes) -> notTracked
+edit b retries /a retrying(threeRetries,oneMinute) -> notTracked
+edit b retries /a retrying(threeRetries,twoMinutes) -> notTracked
+edit b retries /a retrying(threeRetries,fiveMinutes) -> notTracked
+edit b direction /a inherit -> notTracked
+edit b direction /a pushAndPull -> notTracked
+edit b direction /a pushOnly -> notTracked
+edit b direction /a pullOnly -> notTracked
+edit b remove /b -> changed four pushAndPull retrying(oneRetry,twoMinutes) []
+edit b rate /b inherit -> changed four pushAndPull retrying(oneRetry,twoMinutes) [/b:backup:inherit:pullOnly:noRetries:[trunk:29400014:rejected:firstRetry:notDiverged]]
+edit b rate /b one -> changed four pushAndPull retrying(oneRetry,twoMinutes) [/b:backup:one:pullOnly:noRetries:[trunk:29400014:rejected:firstRetry:notDiverged]]
+edit b rate /b two -> changed four pushAndPull retrying(oneRetry,twoMinutes) [/b:backup:two:pullOnly:noRetries:[trunk:29400014:rejected:firstRetry:notDiverged]]
+edit b rate /b three -> changed four pushAndPull retrying(oneRetry,twoMinutes) [/b:backup:three:pullOnly:noRetries:[trunk:29400014:rejected:firstRetry:notDiverged]]
+edit b rate /b four -> changed four pushAndPull retrying(oneRetry,twoMinutes) [/b:backup:four:pullOnly:noRetries:[trunk:29400014:rejected:firstRetry:notDiverged]]
+edit b rate /b five -> changed four pushAndPull retrying(oneRetry,twoMinutes) [/b:backup:five:pullOnly:noRetries:[trunk:29400014:rejected:firstRetry:notDiverged]]
+edit b rate /b six -> changed four pushAndPull retrying(oneRetry,twoMinutes) [/b:backup:six:pullOnly:noRetries:[trunk:29400014:rejected:firstRetry:notDiverged]]
+edit b retries /b inherit -> changed four pushAndPull retrying(oneRetry,twoMinutes) [/b:backup:inherit:pullOnly:inherit:[trunk:29400014:rejected:firstRetry:notDiverged]]
+edit b retries /b noRetries -> changed four pushAndPull retrying(oneRetry,twoMinutes) [/b:backup:inherit:pullOnly:noRetries:[trunk:29400014:rejected:firstRetry:notDiverged]]
+edit b retries /b retrying(oneRetry,oneMinute) -> changed four pushAndPull retrying(oneRetry,twoMinutes) [/b:backup:inherit:pullOnly:retrying(oneRetry,oneMinute):[trunk:29400014:rejected:firstRetry:notDiverged]]
+edit b retries /b retrying(oneRetry,twoMinutes) -> changed four pushAndPull retrying(oneRetry,twoMinutes) [/b:backup:inherit:pullOnly:retrying(oneRetry,twoMinutes):[trunk:29400014:rejected:firstRetry:notDiverged]]
+edit b retries /b retrying(oneRetry,fiveMinutes) -> changed four pushAndPull retrying(oneRetry,twoMinutes) [/b:backup:inherit:pullOnly:retrying(oneRetry,fiveMinutes):[trunk:29400014:rejected:firstRetry:notDiverged]]
+edit b retries /b retrying(twoRetries,oneMinute) -> changed four pushAndPull retrying(oneRetry,twoMinutes) [/b:backup:inherit:pullOnly:retrying(twoRetries,oneMinute):[trunk:29400014:rejected:firstRetry:notDiverged]]
+edit b retries /b retrying(twoRetries,twoMinutes) -> changed four pushAndPull retrying(oneRetry,twoMinutes) [/b:backup:inherit:pullOnly:retrying(twoRetries,twoMinutes):[trunk:29400014:rejected:firstRetry:notDiverged]]
+edit b retries /b retrying(twoRetries,fiveMinutes) -> changed four pushAndPull retrying(oneRetry,twoMinutes) [/b:backup:inherit:pullOnly:retrying(twoRetries,fiveMinutes):[trunk:29400014:rejected:firstRetry:notDiverged]]
+edit b retries /b retrying(threeRetries,oneMinute) -> changed four pushAndPull retrying(oneRetry,twoMinutes) [/b:backup:inherit:pullOnly:retrying(threeRetries,oneMinute):[trunk:29400014:rejected:firstRetry:notDiverged]]
+edit b retries /b retrying(threeRetries,twoMinutes) -> changed four pushAndPull retrying(oneRetry,twoMinutes) [/b:backup:inherit:pullOnly:retrying(threeRetries,twoMinutes):[trunk:29400014:rejected:firstRetry:notDiverged]]
+edit b retries /b retrying(threeRetries,fiveMinutes) -> changed four pushAndPull retrying(oneRetry,twoMinutes) [/b:backup:inherit:pullOnly:retrying(threeRetries,fiveMinutes):[trunk:29400014:rejected:firstRetry:notDiverged]]
+edit b direction /b inherit -> changed four pushAndPull retrying(oneRetry,twoMinutes) [/b:backup:inherit:inherit:noRetries:[trunk:29400014:rejected:firstRetry:notDiverged]]
+edit b direction /b pushAndPull -> changed four pushAndPull retrying(oneRetry,twoMinutes) [/b:backup:inherit:pushAndPull:noRetries:[trunk:29400014:rejected:firstRetry:notDiverged]]
+edit b direction /b pushOnly -> changed four pushAndPull retrying(oneRetry,twoMinutes) [/b:backup:inherit:pushOnly:noRetries:[trunk:29400014:rejected:firstRetry:notDiverged]]
+edit b direction /b pullOnly -> changed four pushAndPull retrying(oneRetry,twoMinutes) [/b:backup:inherit:pullOnly:noRetries:[trunk:29400014:rejected:firstRetry:notDiverged]]
+edit b remove /c -> notTracked
+edit b rate /c inherit -> notTracked
+edit b rate /c one -> notTracked
+edit b rate /c two -> notTracked
+edit b rate /c three -> notTracked
+edit b rate /c four -> notTracked
+edit b rate /c five -> notTracked
+edit b rate /c six -> notTracked
+edit b retries /c inherit -> notTracked
+edit b retries /c noRetries -> notTracked
+edit b retries /c retrying(oneRetry,oneMinute) -> notTracked
+edit b retries /c retrying(oneRetry,twoMinutes) -> notTracked
+edit b retries /c retrying(oneRetry,fiveMinutes) -> notTracked
+edit b retries /c retrying(twoRetries,oneMinute) -> notTracked
+edit b retries /c retrying(twoRetries,twoMinutes) -> notTracked
+edit b retries /c retrying(twoRetries,fiveMinutes) -> notTracked
+edit b retries /c retrying(threeRetries,oneMinute) -> notTracked
+edit b retries /c retrying(threeRetries,twoMinutes) -> notTracked
+edit b retries /c retrying(threeRetries,fiveMinutes) -> notTracked
+edit b direction /c inherit -> notTracked
+edit b direction /c pushAndPull -> notTracked
+edit b direction /c pushOnly -> notTracked
+edit b direction /c pullOnly -> notTracked
+edit b globalRate one -> one pushAndPull retrying(oneRetry,twoMinutes) [/b:backup:inherit:pullOnly:noRetries:[trunk:29400014:rejected:firstRetry:notDiverged]]
+edit b globalRate two -> two pushAndPull retrying(oneRetry,twoMinutes) [/b:backup:inherit:pullOnly:noRetries:[trunk:29400014:rejected:firstRetry:notDiverged]]
+edit b globalRate three -> three pushAndPull retrying(oneRetry,twoMinutes) [/b:backup:inherit:pullOnly:noRetries:[trunk:29400014:rejected:firstRetry:notDiverged]]
+edit b globalRate four -> four pushAndPull retrying(oneRetry,twoMinutes) [/b:backup:inherit:pullOnly:noRetries:[trunk:29400014:rejected:firstRetry:notDiverged]]
+edit b globalRate five -> five pushAndPull retrying(oneRetry,twoMinutes) [/b:backup:inherit:pullOnly:noRetries:[trunk:29400014:rejected:firstRetry:notDiverged]]
+edit b globalRate six -> six pushAndPull retrying(oneRetry,twoMinutes) [/b:backup:inherit:pullOnly:noRetries:[trunk:29400014:rejected:firstRetry:notDiverged]]
+edit b globalRetries noRetries -> four pushAndPull noRetries [/b:backup:inherit:pullOnly:noRetries:[trunk:29400014:rejected:firstRetry:notDiverged]]
+edit b globalRetries retrying(oneRetry,oneMinute) -> four pushAndPull retrying(oneRetry,oneMinute) [/b:backup:inherit:pullOnly:noRetries:[trunk:29400014:rejected:firstRetry:notDiverged]]
+edit b globalRetries retrying(oneRetry,twoMinutes) -> four pushAndPull retrying(oneRetry,twoMinutes) [/b:backup:inherit:pullOnly:noRetries:[trunk:29400014:rejected:firstRetry:notDiverged]]
+edit b globalRetries retrying(oneRetry,fiveMinutes) -> four pushAndPull retrying(oneRetry,fiveMinutes) [/b:backup:inherit:pullOnly:noRetries:[trunk:29400014:rejected:firstRetry:notDiverged]]
+edit b globalRetries retrying(twoRetries,oneMinute) -> four pushAndPull retrying(twoRetries,oneMinute) [/b:backup:inherit:pullOnly:noRetries:[trunk:29400014:rejected:firstRetry:notDiverged]]
+edit b globalRetries retrying(twoRetries,twoMinutes) -> four pushAndPull retrying(twoRetries,twoMinutes) [/b:backup:inherit:pullOnly:noRetries:[trunk:29400014:rejected:firstRetry:notDiverged]]
+edit b globalRetries retrying(twoRetries,fiveMinutes) -> four pushAndPull retrying(twoRetries,fiveMinutes) [/b:backup:inherit:pullOnly:noRetries:[trunk:29400014:rejected:firstRetry:notDiverged]]
+edit b globalRetries retrying(threeRetries,oneMinute) -> four pushAndPull retrying(threeRetries,oneMinute) [/b:backup:inherit:pullOnly:noRetries:[trunk:29400014:rejected:firstRetry:notDiverged]]
+edit b globalRetries retrying(threeRetries,twoMinutes) -> four pushAndPull retrying(threeRetries,twoMinutes) [/b:backup:inherit:pullOnly:noRetries:[trunk:29400014:rejected:firstRetry:notDiverged]]
+edit b globalRetries retrying(threeRetries,fiveMinutes) -> four pushAndPull retrying(threeRetries,fiveMinutes) [/b:backup:inherit:pullOnly:noRetries:[trunk:29400014:rejected:firstRetry:notDiverged]]
+edit b globalDirection pushAndPull -> four pushAndPull retrying(oneRetry,twoMinutes) [/b:backup:inherit:pullOnly:noRetries:[trunk:29400014:rejected:firstRetry:notDiverged]]
+edit b globalDirection pushOnly -> four pushOnly retrying(oneRetry,twoMinutes) [/b:backup:inherit:pullOnly:noRetries:[trunk:29400014:rejected:firstRetry:notDiverged]]
+edit b globalDirection pullOnly -> four pullOnly retrying(oneRetry,twoMinutes) [/b:backup:inherit:pullOnly:noRetries:[trunk:29400014:rejected:firstRetry:notDiverged]]
+edit ab remove /a -> changed four pushAndPull retrying(oneRetry,twoMinutes) [/b:backup:inherit:pullOnly:noRetries:[trunk:29400014:rejected:firstRetry:notDiverged]]
+edit ab rate /a inherit -> changed four pushAndPull retrying(oneRetry,twoMinutes) [/a:origin:inherit:inherit:inherit:[main:29400000:pushed:firstTry:notDiverged],/b:backup:inherit:pullOnly:noRetries:[trunk:29400014:rejected:firstRetry:notDiverged]]
+edit ab rate /a one -> changed four pushAndPull retrying(oneRetry,twoMinutes) [/a:origin:one:inherit:inherit:[main:29400000:pushed:firstTry:notDiverged],/b:backup:inherit:pullOnly:noRetries:[trunk:29400014:rejected:firstRetry:notDiverged]]
+edit ab rate /a two -> changed four pushAndPull retrying(oneRetry,twoMinutes) [/a:origin:two:inherit:inherit:[main:29400000:pushed:firstTry:notDiverged],/b:backup:inherit:pullOnly:noRetries:[trunk:29400014:rejected:firstRetry:notDiverged]]
+edit ab rate /a three -> changed four pushAndPull retrying(oneRetry,twoMinutes) [/a:origin:three:inherit:inherit:[main:29400000:pushed:firstTry:notDiverged],/b:backup:inherit:pullOnly:noRetries:[trunk:29400014:rejected:firstRetry:notDiverged]]
+edit ab rate /a four -> changed four pushAndPull retrying(oneRetry,twoMinutes) [/a:origin:four:inherit:inherit:[main:29400000:pushed:firstTry:notDiverged],/b:backup:inherit:pullOnly:noRetries:[trunk:29400014:rejected:firstRetry:notDiverged]]
+edit ab rate /a five -> changed four pushAndPull retrying(oneRetry,twoMinutes) [/a:origin:five:inherit:inherit:[main:29400000:pushed:firstTry:notDiverged],/b:backup:inherit:pullOnly:noRetries:[trunk:29400014:rejected:firstRetry:notDiverged]]
+edit ab rate /a six -> changed four pushAndPull retrying(oneRetry,twoMinutes) [/a:origin:six:inherit:inherit:[main:29400000:pushed:firstTry:notDiverged],/b:backup:inherit:pullOnly:noRetries:[trunk:29400014:rejected:firstRetry:notDiverged]]
+edit ab retries /a inherit -> changed four pushAndPull retrying(oneRetry,twoMinutes) [/a:origin:one:inherit:inherit:[main:29400000:pushed:firstTry:notDiverged],/b:backup:inherit:pullOnly:noRetries:[trunk:29400014:rejected:firstRetry:notDiverged]]
+edit ab retries /a noRetries -> changed four pushAndPull retrying(oneRetry,twoMinutes) [/a:origin:one:inherit:noRetries:[main:29400000:pushed:firstTry:notDiverged],/b:backup:inherit:pullOnly:noRetries:[trunk:29400014:rejected:firstRetry:notDiverged]]
+edit ab retries /a retrying(oneRetry,oneMinute) -> changed four pushAndPull retrying(oneRetry,twoMinutes) [/a:origin:one:inherit:retrying(oneRetry,oneMinute):[main:29400000:pushed:firstTry:notDiverged],/b:backup:inherit:pullOnly:noRetries:[trunk:29400014:rejected:firstRetry:notDiverged]]
+edit ab retries /a retrying(oneRetry,twoMinutes) -> changed four pushAndPull retrying(oneRetry,twoMinutes) [/a:origin:one:inherit:retrying(oneRetry,twoMinutes):[main:29400000:pushed:firstTry:notDiverged],/b:backup:inherit:pullOnly:noRetries:[trunk:29400014:rejected:firstRetry:notDiverged]]
+edit ab retries /a retrying(oneRetry,fiveMinutes) -> changed four pushAndPull retrying(oneRetry,twoMinutes) [/a:origin:one:inherit:retrying(oneRetry,fiveMinutes):[main:29400000:pushed:firstTry:notDiverged],/b:backup:inherit:pullOnly:noRetries:[trunk:29400014:rejected:firstRetry:notDiverged]]
+edit ab retries /a retrying(twoRetries,oneMinute) -> changed four pushAndPull retrying(oneRetry,twoMinutes) [/a:origin:one:inherit:retrying(twoRetries,oneMinute):[main:29400000:pushed:firstTry:notDiverged],/b:backup:inherit:pullOnly:noRetries:[trunk:29400014:rejected:firstRetry:notDiverged]]
+edit ab retries /a retrying(twoRetries,twoMinutes) -> changed four pushAndPull retrying(oneRetry,twoMinutes) [/a:origin:one:inherit:retrying(twoRetries,twoMinutes):[main:29400000:pushed:firstTry:notDiverged],/b:backup:inherit:pullOnly:noRetries:[trunk:29400014:rejected:firstRetry:notDiverged]]
+edit ab retries /a retrying(twoRetries,fiveMinutes) -> changed four pushAndPull retrying(oneRetry,twoMinutes) [/a:origin:one:inherit:retrying(twoRetries,fiveMinutes):[main:29400000:pushed:firstTry:notDiverged],/b:backup:inherit:pullOnly:noRetries:[trunk:29400014:rejected:firstRetry:notDiverged]]
+edit ab retries /a retrying(threeRetries,oneMinute) -> changed four pushAndPull retrying(oneRetry,twoMinutes) [/a:origin:one:inherit:retrying(threeRetries,oneMinute):[main:29400000:pushed:firstTry:notDiverged],/b:backup:inherit:pullOnly:noRetries:[trunk:29400014:rejected:firstRetry:notDiverged]]
+edit ab retries /a retrying(threeRetries,twoMinutes) -> changed four pushAndPull retrying(oneRetry,twoMinutes) [/a:origin:one:inherit:retrying(threeRetries,twoMinutes):[main:29400000:pushed:firstTry:notDiverged],/b:backup:inherit:pullOnly:noRetries:[trunk:29400014:rejected:firstRetry:notDiverged]]
+edit ab retries /a retrying(threeRetries,fiveMinutes) -> changed four pushAndPull retrying(oneRetry,twoMinutes) [/a:origin:one:inherit:retrying(threeRetries,fiveMinutes):[main:29400000:pushed:firstTry:notDiverged],/b:backup:inherit:pullOnly:noRetries:[trunk:29400014:rejected:firstRetry:notDiverged]]
+edit ab direction /a inherit -> changed four pushAndPull retrying(oneRetry,twoMinutes) [/a:origin:one:inherit:inherit:[main:29400000:pushed:firstTry:notDiverged],/b:backup:inherit:pullOnly:noRetries:[trunk:29400014:rejected:firstRetry:notDiverged]]
+edit ab direction /a pushAndPull -> changed four pushAndPull retrying(oneRetry,twoMinutes) [/a:origin:one:pushAndPull:inherit:[main:29400000:pushed:firstTry:notDiverged],/b:backup:inherit:pullOnly:noRetries:[trunk:29400014:rejected:firstRetry:notDiverged]]
+edit ab direction /a pushOnly -> changed four pushAndPull retrying(oneRetry,twoMinutes) [/a:origin:one:pushOnly:inherit:[main:29400000:pushed:firstTry:notDiverged],/b:backup:inherit:pullOnly:noRetries:[trunk:29400014:rejected:firstRetry:notDiverged]]
+edit ab direction /a pullOnly -> changed four pushAndPull retrying(oneRetry,twoMinutes) [/a:origin:one:pullOnly:inherit:[main:29400000:pushed:firstTry:notDiverged],/b:backup:inherit:pullOnly:noRetries:[trunk:29400014:rejected:firstRetry:notDiverged]]
+edit ab remove /b -> changed four pushAndPull retrying(oneRetry,twoMinutes) [/a:origin:one:inherit:inherit:[main:29400000:pushed:firstTry:notDiverged]]
+edit ab rate /b inherit -> changed four pushAndPull retrying(oneRetry,twoMinutes) [/a:origin:one:inherit:inherit:[main:29400000:pushed:firstTry:notDiverged],/b:backup:inherit:pullOnly:noRetries:[trunk:29400014:rejected:firstRetry:notDiverged]]
+edit ab rate /b one -> changed four pushAndPull retrying(oneRetry,twoMinutes) [/a:origin:one:inherit:inherit:[main:29400000:pushed:firstTry:notDiverged],/b:backup:one:pullOnly:noRetries:[trunk:29400014:rejected:firstRetry:notDiverged]]
+edit ab rate /b two -> changed four pushAndPull retrying(oneRetry,twoMinutes) [/a:origin:one:inherit:inherit:[main:29400000:pushed:firstTry:notDiverged],/b:backup:two:pullOnly:noRetries:[trunk:29400014:rejected:firstRetry:notDiverged]]
+edit ab rate /b three -> changed four pushAndPull retrying(oneRetry,twoMinutes) [/a:origin:one:inherit:inherit:[main:29400000:pushed:firstTry:notDiverged],/b:backup:three:pullOnly:noRetries:[trunk:29400014:rejected:firstRetry:notDiverged]]
+edit ab rate /b four -> changed four pushAndPull retrying(oneRetry,twoMinutes) [/a:origin:one:inherit:inherit:[main:29400000:pushed:firstTry:notDiverged],/b:backup:four:pullOnly:noRetries:[trunk:29400014:rejected:firstRetry:notDiverged]]
+edit ab rate /b five -> changed four pushAndPull retrying(oneRetry,twoMinutes) [/a:origin:one:inherit:inherit:[main:29400000:pushed:firstTry:notDiverged],/b:backup:five:pullOnly:noRetries:[trunk:29400014:rejected:firstRetry:notDiverged]]
+edit ab rate /b six -> changed four pushAndPull retrying(oneRetry,twoMinutes) [/a:origin:one:inherit:inherit:[main:29400000:pushed:firstTry:notDiverged],/b:backup:six:pullOnly:noRetries:[trunk:29400014:rejected:firstRetry:notDiverged]]
+edit ab retries /b inherit -> changed four pushAndPull retrying(oneRetry,twoMinutes) [/a:origin:one:inherit:inherit:[main:29400000:pushed:firstTry:notDiverged],/b:backup:inherit:pullOnly:inherit:[trunk:29400014:rejected:firstRetry:notDiverged]]
+edit ab retries /b noRetries -> changed four pushAndPull retrying(oneRetry,twoMinutes) [/a:origin:one:inherit:inherit:[main:29400000:pushed:firstTry:notDiverged],/b:backup:inherit:pullOnly:noRetries:[trunk:29400014:rejected:firstRetry:notDiverged]]
+edit ab retries /b retrying(oneRetry,oneMinute) -> changed four pushAndPull retrying(oneRetry,twoMinutes) [/a:origin:one:inherit:inherit:[main:29400000:pushed:firstTry:notDiverged],/b:backup:inherit:pullOnly:retrying(oneRetry,oneMinute):[trunk:29400014:rejected:firstRetry:notDiverged]]
+edit ab retries /b retrying(oneRetry,twoMinutes) -> changed four pushAndPull retrying(oneRetry,twoMinutes) [/a:origin:one:inherit:inherit:[main:29400000:pushed:firstTry:notDiverged],/b:backup:inherit:pullOnly:retrying(oneRetry,twoMinutes):[trunk:29400014:rejected:firstRetry:notDiverged]]
+edit ab retries /b retrying(oneRetry,fiveMinutes) -> changed four pushAndPull retrying(oneRetry,twoMinutes) [/a:origin:one:inherit:inherit:[main:29400000:pushed:firstTry:notDiverged],/b:backup:inherit:pullOnly:retrying(oneRetry,fiveMinutes):[trunk:29400014:rejected:firstRetry:notDiverged]]
+edit ab retries /b retrying(twoRetries,oneMinute) -> changed four pushAndPull retrying(oneRetry,twoMinutes) [/a:origin:one:inherit:inherit:[main:29400000:pushed:firstTry:notDiverged],/b:backup:inherit:pullOnly:retrying(twoRetries,oneMinute):[trunk:29400014:rejected:firstRetry:notDiverged]]
+edit ab retries /b retrying(twoRetries,twoMinutes) -> changed four pushAndPull retrying(oneRetry,twoMinutes) [/a:origin:one:inherit:inherit:[main:29400000:pushed:firstTry:notDiverged],/b:backup:inherit:pullOnly:retrying(twoRetries,twoMinutes):[trunk:29400014:rejected:firstRetry:notDiverged]]
+edit ab retries /b retrying(twoRetries,fiveMinutes) -> changed four pushAndPull retrying(oneRetry,twoMinutes) [/a:origin:one:inherit:inherit:[main:29400000:pushed:firstTry:notDiverged],/b:backup:inherit:pullOnly:retrying(twoRetries,fiveMinutes):[trunk:29400014:rejected:firstRetry:notDiverged]]
+edit ab retries /b retrying(threeRetries,oneMinute) -> changed four pushAndPull retrying(oneRetry,twoMinutes) [/a:origin:one:inherit:inherit:[main:29400000:pushed:firstTry:notDiverged],/b:backup:inherit:pullOnly:retrying(threeRetries,oneMinute):[trunk:29400014:rejected:firstRetry:notDiverged]]
+edit ab retries /b retrying(threeRetries,twoMinutes) -> changed four pushAndPull retrying(oneRetry,twoMinutes) [/a:origin:one:inherit:inherit:[main:29400000:pushed:firstTry:notDiverged],/b:backup:inherit:pullOnly:retrying(threeRetries,twoMinutes):[trunk:29400014:rejected:firstRetry:notDiverged]]
+edit ab retries /b retrying(threeRetries,fiveMinutes) -> changed four pushAndPull retrying(oneRetry,twoMinutes) [/a:origin:one:inherit:inherit:[main:29400000:pushed:firstTry:notDiverged],/b:backup:inherit:pullOnly:retrying(threeRetries,fiveMinutes):[trunk:29400014:rejected:firstRetry:notDiverged]]
+edit ab direction /b inherit -> changed four pushAndPull retrying(oneRetry,twoMinutes) [/a:origin:one:inherit:inherit:[main:29400000:pushed:firstTry:notDiverged],/b:backup:inherit:inherit:noRetries:[trunk:29400014:rejected:firstRetry:notDiverged]]
+edit ab direction /b pushAndPull -> changed four pushAndPull retrying(oneRetry,twoMinutes) [/a:origin:one:inherit:inherit:[main:29400000:pushed:firstTry:notDiverged],/b:backup:inherit:pushAndPull:noRetries:[trunk:29400014:rejected:firstRetry:notDiverged]]
+edit ab direction /b pushOnly -> changed four pushAndPull retrying(oneRetry,twoMinutes) [/a:origin:one:inherit:inherit:[main:29400000:pushed:firstTry:notDiverged],/b:backup:inherit:pushOnly:noRetries:[trunk:29400014:rejected:firstRetry:notDiverged]]
+edit ab direction /b pullOnly -> changed four pushAndPull retrying(oneRetry,twoMinutes) [/a:origin:one:inherit:inherit:[main:29400000:pushed:firstTry:notDiverged],/b:backup:inherit:pullOnly:noRetries:[trunk:29400014:rejected:firstRetry:notDiverged]]
+edit ab remove /c -> notTracked
+edit ab rate /c inherit -> notTracked
+edit ab rate /c one -> notTracked
+edit ab rate /c two -> notTracked
+edit ab rate /c three -> notTracked
+edit ab rate /c four -> notTracked
+edit ab rate /c five -> notTracked
+edit ab rate /c six -> notTracked
+edit ab retries /c inherit -> notTracked
+edit ab retries /c noRetries -> notTracked
+edit ab retries /c retrying(oneRetry,oneMinute) -> notTracked
+edit ab retries /c retrying(oneRetry,twoMinutes) -> notTracked
+edit ab retries /c retrying(oneRetry,fiveMinutes) -> notTracked
+edit ab retries /c retrying(twoRetries,oneMinute) -> notTracked
+edit ab retries /c retrying(twoRetries,twoMinutes) -> notTracked
+edit ab retries /c retrying(twoRetries,fiveMinutes) -> notTracked
+edit ab retries /c retrying(threeRetries,oneMinute) -> notTracked
+edit ab retries /c retrying(threeRetries,twoMinutes) -> notTracked
+edit ab retries /c retrying(threeRetries,fiveMinutes) -> notTracked
+edit ab direction /c inherit -> notTracked
+edit ab direction /c pushAndPull -> notTracked
+edit ab direction /c pushOnly -> notTracked
+edit ab direction /c pullOnly -> notTracked
+edit ab globalRate one -> one pushAndPull retrying(oneRetry,twoMinutes) [/a:origin:one:inherit:inherit:[main:29400000:pushed:firstTry:notDiverged],/b:backup:inherit:pullOnly:noRetries:[trunk:29400014:rejected:firstRetry:notDiverged]]
+edit ab globalRate two -> two pushAndPull retrying(oneRetry,twoMinutes) [/a:origin:one:inherit:inherit:[main:29400000:pushed:firstTry:notDiverged],/b:backup:inherit:pullOnly:noRetries:[trunk:29400014:rejected:firstRetry:notDiverged]]
+edit ab globalRate three -> three pushAndPull retrying(oneRetry,twoMinutes) [/a:origin:one:inherit:inherit:[main:29400000:pushed:firstTry:notDiverged],/b:backup:inherit:pullOnly:noRetries:[trunk:29400014:rejected:firstRetry:notDiverged]]
+edit ab globalRate four -> four pushAndPull retrying(oneRetry,twoMinutes) [/a:origin:one:inherit:inherit:[main:29400000:pushed:firstTry:notDiverged],/b:backup:inherit:pullOnly:noRetries:[trunk:29400014:rejected:firstRetry:notDiverged]]
+edit ab globalRate five -> five pushAndPull retrying(oneRetry,twoMinutes) [/a:origin:one:inherit:inherit:[main:29400000:pushed:firstTry:notDiverged],/b:backup:inherit:pullOnly:noRetries:[trunk:29400014:rejected:firstRetry:notDiverged]]
+edit ab globalRate six -> six pushAndPull retrying(oneRetry,twoMinutes) [/a:origin:one:inherit:inherit:[main:29400000:pushed:firstTry:notDiverged],/b:backup:inherit:pullOnly:noRetries:[trunk:29400014:rejected:firstRetry:notDiverged]]
+edit ab globalRetries noRetries -> four pushAndPull noRetries [/a:origin:one:inherit:inherit:[main:29400000:pushed:firstTry:notDiverged],/b:backup:inherit:pullOnly:noRetries:[trunk:29400014:rejected:firstRetry:notDiverged]]
+edit ab globalRetries retrying(oneRetry,oneMinute) -> four pushAndPull retrying(oneRetry,oneMinute) [/a:origin:one:inherit:inherit:[main:29400000:pushed:firstTry:notDiverged],/b:backup:inherit:pullOnly:noRetries:[trunk:29400014:rejected:firstRetry:notDiverged]]
+edit ab globalRetries retrying(oneRetry,twoMinutes) -> four pushAndPull retrying(oneRetry,twoMinutes) [/a:origin:one:inherit:inherit:[main:29400000:pushed:firstTry:notDiverged],/b:backup:inherit:pullOnly:noRetries:[trunk:29400014:rejected:firstRetry:notDiverged]]
+edit ab globalRetries retrying(oneRetry,fiveMinutes) -> four pushAndPull retrying(oneRetry,fiveMinutes) [/a:origin:one:inherit:inherit:[main:29400000:pushed:firstTry:notDiverged],/b:backup:inherit:pullOnly:noRetries:[trunk:29400014:rejected:firstRetry:notDiverged]]
+edit ab globalRetries retrying(twoRetries,oneMinute) -> four pushAndPull retrying(twoRetries,oneMinute) [/a:origin:one:inherit:inherit:[main:29400000:pushed:firstTry:notDiverged],/b:backup:inherit:pullOnly:noRetries:[trunk:29400014:rejected:firstRetry:notDiverged]]
+edit ab globalRetries retrying(twoRetries,twoMinutes) -> four pushAndPull retrying(twoRetries,twoMinutes) [/a:origin:one:inherit:inherit:[main:29400000:pushed:firstTry:notDiverged],/b:backup:inherit:pullOnly:noRetries:[trunk:29400014:rejected:firstRetry:notDiverged]]
+edit ab globalRetries retrying(twoRetries,fiveMinutes) -> four pushAndPull retrying(twoRetries,fiveMinutes) [/a:origin:one:inherit:inherit:[main:29400000:pushed:firstTry:notDiverged],/b:backup:inherit:pullOnly:noRetries:[trunk:29400014:rejected:firstRetry:notDiverged]]
+edit ab globalRetries retrying(threeRetries,oneMinute) -> four pushAndPull retrying(threeRetries,oneMinute) [/a:origin:one:inherit:inherit:[main:29400000:pushed:firstTry:notDiverged],/b:backup:inherit:pullOnly:noRetries:[trunk:29400014:rejected:firstRetry:notDiverged]]
+edit ab globalRetries retrying(threeRetries,twoMinutes) -> four pushAndPull retrying(threeRetries,twoMinutes) [/a:origin:one:inherit:inherit:[main:29400000:pushed:firstTry:notDiverged],/b:backup:inherit:pullOnly:noRetries:[trunk:29400014:rejected:firstRetry:notDiverged]]
+edit ab globalRetries retrying(threeRetries,fiveMinutes) -> four pushAndPull retrying(threeRetries,fiveMinutes) [/a:origin:one:inherit:inherit:[main:29400000:pushed:firstTry:notDiverged],/b:backup:inherit:pullOnly:noRetries:[trunk:29400014:rejected:firstRetry:notDiverged]]
+edit ab globalDirection pushAndPull -> four pushAndPull retrying(oneRetry,twoMinutes) [/a:origin:one:inherit:inherit:[main:29400000:pushed:firstTry:notDiverged],/b:backup:inherit:pullOnly:noRetries:[trunk:29400014:rejected:firstRetry:notDiverged]]
+edit ab globalDirection pushOnly -> four pushOnly retrying(oneRetry,twoMinutes) [/a:origin:one:inherit:inherit:[main:29400000:pushed:firstTry:notDiverged],/b:backup:inherit:pullOnly:noRetries:[trunk:29400014:rejected:firstRetry:notDiverged]]
+edit ab globalDirection pullOnly -> four pullOnly retrying(oneRetry,twoMinutes) [/a:origin:one:inherit:inherit:[main:29400000:pushed:firstTry:notDiverged],/b:backup:inherit:pullOnly:noRetries:[trunk:29400014:rejected:firstRetry:notDiverged]]
+edit ba remove /a -> changed four pushAndPull retrying(oneRetry,twoMinutes) [/b:backup:inherit:pullOnly:noRetries:[trunk:29400014:rejected:firstRetry:notDiverged]]
+edit ba rate /a inherit -> changed four pushAndPull retrying(oneRetry,twoMinutes) [/b:backup:inherit:pullOnly:noRetries:[trunk:29400014:rejected:firstRetry:notDiverged],/a:origin:inherit:inherit:inherit:[main:29400000:pushed:firstTry:notDiverged]]
+edit ba rate /a one -> changed four pushAndPull retrying(oneRetry,twoMinutes) [/b:backup:inherit:pullOnly:noRetries:[trunk:29400014:rejected:firstRetry:notDiverged],/a:origin:one:inherit:inherit:[main:29400000:pushed:firstTry:notDiverged]]
+edit ba rate /a two -> changed four pushAndPull retrying(oneRetry,twoMinutes) [/b:backup:inherit:pullOnly:noRetries:[trunk:29400014:rejected:firstRetry:notDiverged],/a:origin:two:inherit:inherit:[main:29400000:pushed:firstTry:notDiverged]]
+edit ba rate /a three -> changed four pushAndPull retrying(oneRetry,twoMinutes) [/b:backup:inherit:pullOnly:noRetries:[trunk:29400014:rejected:firstRetry:notDiverged],/a:origin:three:inherit:inherit:[main:29400000:pushed:firstTry:notDiverged]]
+edit ba rate /a four -> changed four pushAndPull retrying(oneRetry,twoMinutes) [/b:backup:inherit:pullOnly:noRetries:[trunk:29400014:rejected:firstRetry:notDiverged],/a:origin:four:inherit:inherit:[main:29400000:pushed:firstTry:notDiverged]]
+edit ba rate /a five -> changed four pushAndPull retrying(oneRetry,twoMinutes) [/b:backup:inherit:pullOnly:noRetries:[trunk:29400014:rejected:firstRetry:notDiverged],/a:origin:five:inherit:inherit:[main:29400000:pushed:firstTry:notDiverged]]
+edit ba rate /a six -> changed four pushAndPull retrying(oneRetry,twoMinutes) [/b:backup:inherit:pullOnly:noRetries:[trunk:29400014:rejected:firstRetry:notDiverged],/a:origin:six:inherit:inherit:[main:29400000:pushed:firstTry:notDiverged]]
+edit ba retries /a inherit -> changed four pushAndPull retrying(oneRetry,twoMinutes) [/b:backup:inherit:pullOnly:noRetries:[trunk:29400014:rejected:firstRetry:notDiverged],/a:origin:one:inherit:inherit:[main:29400000:pushed:firstTry:notDiverged]]
+edit ba retries /a noRetries -> changed four pushAndPull retrying(oneRetry,twoMinutes) [/b:backup:inherit:pullOnly:noRetries:[trunk:29400014:rejected:firstRetry:notDiverged],/a:origin:one:inherit:noRetries:[main:29400000:pushed:firstTry:notDiverged]]
+edit ba retries /a retrying(oneRetry,oneMinute) -> changed four pushAndPull retrying(oneRetry,twoMinutes) [/b:backup:inherit:pullOnly:noRetries:[trunk:29400014:rejected:firstRetry:notDiverged],/a:origin:one:inherit:retrying(oneRetry,oneMinute):[main:29400000:pushed:firstTry:notDiverged]]
+edit ba retries /a retrying(oneRetry,twoMinutes) -> changed four pushAndPull retrying(oneRetry,twoMinutes) [/b:backup:inherit:pullOnly:noRetries:[trunk:29400014:rejected:firstRetry:notDiverged],/a:origin:one:inherit:retrying(oneRetry,twoMinutes):[main:29400000:pushed:firstTry:notDiverged]]
+edit ba retries /a retrying(oneRetry,fiveMinutes) -> changed four pushAndPull retrying(oneRetry,twoMinutes) [/b:backup:inherit:pullOnly:noRetries:[trunk:29400014:rejected:firstRetry:notDiverged],/a:origin:one:inherit:retrying(oneRetry,fiveMinutes):[main:29400000:pushed:firstTry:notDiverged]]
+edit ba retries /a retrying(twoRetries,oneMinute) -> changed four pushAndPull retrying(oneRetry,twoMinutes) [/b:backup:inherit:pullOnly:noRetries:[trunk:29400014:rejected:firstRetry:notDiverged],/a:origin:one:inherit:retrying(twoRetries,oneMinute):[main:29400000:pushed:firstTry:notDiverged]]
+edit ba retries /a retrying(twoRetries,twoMinutes) -> changed four pushAndPull retrying(oneRetry,twoMinutes) [/b:backup:inherit:pullOnly:noRetries:[trunk:29400014:rejected:firstRetry:notDiverged],/a:origin:one:inherit:retrying(twoRetries,twoMinutes):[main:29400000:pushed:firstTry:notDiverged]]
+edit ba retries /a retrying(twoRetries,fiveMinutes) -> changed four pushAndPull retrying(oneRetry,twoMinutes) [/b:backup:inherit:pullOnly:noRetries:[trunk:29400014:rejected:firstRetry:notDiverged],/a:origin:one:inherit:retrying(twoRetries,fiveMinutes):[main:29400000:pushed:firstTry:notDiverged]]
+edit ba retries /a retrying(threeRetries,oneMinute) -> changed four pushAndPull retrying(oneRetry,twoMinutes) [/b:backup:inherit:pullOnly:noRetries:[trunk:29400014:rejected:firstRetry:notDiverged],/a:origin:one:inherit:retrying(threeRetries,oneMinute):[main:29400000:pushed:firstTry:notDiverged]]
+edit ba retries /a retrying(threeRetries,twoMinutes) -> changed four pushAndPull retrying(oneRetry,twoMinutes) [/b:backup:inherit:pullOnly:noRetries:[trunk:29400014:rejected:firstRetry:notDiverged],/a:origin:one:inherit:retrying(threeRetries,twoMinutes):[main:29400000:pushed:firstTry:notDiverged]]
+edit ba retries /a retrying(threeRetries,fiveMinutes) -> changed four pushAndPull retrying(oneRetry,twoMinutes) [/b:backup:inherit:pullOnly:noRetries:[trunk:29400014:rejected:firstRetry:notDiverged],/a:origin:one:inherit:retrying(threeRetries,fiveMinutes):[main:29400000:pushed:firstTry:notDiverged]]
+edit ba direction /a inherit -> changed four pushAndPull retrying(oneRetry,twoMinutes) [/b:backup:inherit:pullOnly:noRetries:[trunk:29400014:rejected:firstRetry:notDiverged],/a:origin:one:inherit:inherit:[main:29400000:pushed:firstTry:notDiverged]]
+edit ba direction /a pushAndPull -> changed four pushAndPull retrying(oneRetry,twoMinutes) [/b:backup:inherit:pullOnly:noRetries:[trunk:29400014:rejected:firstRetry:notDiverged],/a:origin:one:pushAndPull:inherit:[main:29400000:pushed:firstTry:notDiverged]]
+edit ba direction /a pushOnly -> changed four pushAndPull retrying(oneRetry,twoMinutes) [/b:backup:inherit:pullOnly:noRetries:[trunk:29400014:rejected:firstRetry:notDiverged],/a:origin:one:pushOnly:inherit:[main:29400000:pushed:firstTry:notDiverged]]
+edit ba direction /a pullOnly -> changed four pushAndPull retrying(oneRetry,twoMinutes) [/b:backup:inherit:pullOnly:noRetries:[trunk:29400014:rejected:firstRetry:notDiverged],/a:origin:one:pullOnly:inherit:[main:29400000:pushed:firstTry:notDiverged]]
+edit ba remove /b -> changed four pushAndPull retrying(oneRetry,twoMinutes) [/a:origin:one:inherit:inherit:[main:29400000:pushed:firstTry:notDiverged]]
+edit ba rate /b inherit -> changed four pushAndPull retrying(oneRetry,twoMinutes) [/b:backup:inherit:pullOnly:noRetries:[trunk:29400014:rejected:firstRetry:notDiverged],/a:origin:one:inherit:inherit:[main:29400000:pushed:firstTry:notDiverged]]
+edit ba rate /b one -> changed four pushAndPull retrying(oneRetry,twoMinutes) [/b:backup:one:pullOnly:noRetries:[trunk:29400014:rejected:firstRetry:notDiverged],/a:origin:one:inherit:inherit:[main:29400000:pushed:firstTry:notDiverged]]
+edit ba rate /b two -> changed four pushAndPull retrying(oneRetry,twoMinutes) [/b:backup:two:pullOnly:noRetries:[trunk:29400014:rejected:firstRetry:notDiverged],/a:origin:one:inherit:inherit:[main:29400000:pushed:firstTry:notDiverged]]
+edit ba rate /b three -> changed four pushAndPull retrying(oneRetry,twoMinutes) [/b:backup:three:pullOnly:noRetries:[trunk:29400014:rejected:firstRetry:notDiverged],/a:origin:one:inherit:inherit:[main:29400000:pushed:firstTry:notDiverged]]
+edit ba rate /b four -> changed four pushAndPull retrying(oneRetry,twoMinutes) [/b:backup:four:pullOnly:noRetries:[trunk:29400014:rejected:firstRetry:notDiverged],/a:origin:one:inherit:inherit:[main:29400000:pushed:firstTry:notDiverged]]
+edit ba rate /b five -> changed four pushAndPull retrying(oneRetry,twoMinutes) [/b:backup:five:pullOnly:noRetries:[trunk:29400014:rejected:firstRetry:notDiverged],/a:origin:one:inherit:inherit:[main:29400000:pushed:firstTry:notDiverged]]
+edit ba rate /b six -> changed four pushAndPull retrying(oneRetry,twoMinutes) [/b:backup:six:pullOnly:noRetries:[trunk:29400014:rejected:firstRetry:notDiverged],/a:origin:one:inherit:inherit:[main:29400000:pushed:firstTry:notDiverged]]
+edit ba retries /b inherit -> changed four pushAndPull retrying(oneRetry,twoMinutes) [/b:backup:inherit:pullOnly:inherit:[trunk:29400014:rejected:firstRetry:notDiverged],/a:origin:one:inherit:inherit:[main:29400000:pushed:firstTry:notDiverged]]
+edit ba retries /b noRetries -> changed four pushAndPull retrying(oneRetry,twoMinutes) [/b:backup:inherit:pullOnly:noRetries:[trunk:29400014:rejected:firstRetry:notDiverged],/a:origin:one:inherit:inherit:[main:29400000:pushed:firstTry:notDiverged]]
+edit ba retries /b retrying(oneRetry,oneMinute) -> changed four pushAndPull retrying(oneRetry,twoMinutes) [/b:backup:inherit:pullOnly:retrying(oneRetry,oneMinute):[trunk:29400014:rejected:firstRetry:notDiverged],/a:origin:one:inherit:inherit:[main:29400000:pushed:firstTry:notDiverged]]
+edit ba retries /b retrying(oneRetry,twoMinutes) -> changed four pushAndPull retrying(oneRetry,twoMinutes) [/b:backup:inherit:pullOnly:retrying(oneRetry,twoMinutes):[trunk:29400014:rejected:firstRetry:notDiverged],/a:origin:one:inherit:inherit:[main:29400000:pushed:firstTry:notDiverged]]
+edit ba retries /b retrying(oneRetry,fiveMinutes) -> changed four pushAndPull retrying(oneRetry,twoMinutes) [/b:backup:inherit:pullOnly:retrying(oneRetry,fiveMinutes):[trunk:29400014:rejected:firstRetry:notDiverged],/a:origin:one:inherit:inherit:[main:29400000:pushed:firstTry:notDiverged]]
+edit ba retries /b retrying(twoRetries,oneMinute) -> changed four pushAndPull retrying(oneRetry,twoMinutes) [/b:backup:inherit:pullOnly:retrying(twoRetries,oneMinute):[trunk:29400014:rejected:firstRetry:notDiverged],/a:origin:one:inherit:inherit:[main:29400000:pushed:firstTry:notDiverged]]
+edit ba retries /b retrying(twoRetries,twoMinutes) -> changed four pushAndPull retrying(oneRetry,twoMinutes) [/b:backup:inherit:pullOnly:retrying(twoRetries,twoMinutes):[trunk:29400014:rejected:firstRetry:notDiverged],/a:origin:one:inherit:inherit:[main:29400000:pushed:firstTry:notDiverged]]
+edit ba retries /b retrying(twoRetries,fiveMinutes) -> changed four pushAndPull retrying(oneRetry,twoMinutes) [/b:backup:inherit:pullOnly:retrying(twoRetries,fiveMinutes):[trunk:29400014:rejected:firstRetry:notDiverged],/a:origin:one:inherit:inherit:[main:29400000:pushed:firstTry:notDiverged]]
+edit ba retries /b retrying(threeRetries,oneMinute) -> changed four pushAndPull retrying(oneRetry,twoMinutes) [/b:backup:inherit:pullOnly:retrying(threeRetries,oneMinute):[trunk:29400014:rejected:firstRetry:notDiverged],/a:origin:one:inherit:inherit:[main:29400000:pushed:firstTry:notDiverged]]
+edit ba retries /b retrying(threeRetries,twoMinutes) -> changed four pushAndPull retrying(oneRetry,twoMinutes) [/b:backup:inherit:pullOnly:retrying(threeRetries,twoMinutes):[trunk:29400014:rejected:firstRetry:notDiverged],/a:origin:one:inherit:inherit:[main:29400000:pushed:firstTry:notDiverged]]
+edit ba retries /b retrying(threeRetries,fiveMinutes) -> changed four pushAndPull retrying(oneRetry,twoMinutes) [/b:backup:inherit:pullOnly:retrying(threeRetries,fiveMinutes):[trunk:29400014:rejected:firstRetry:notDiverged],/a:origin:one:inherit:inherit:[main:29400000:pushed:firstTry:notDiverged]]
+edit ba direction /b inherit -> changed four pushAndPull retrying(oneRetry,twoMinutes) [/b:backup:inherit:inherit:noRetries:[trunk:29400014:rejected:firstRetry:notDiverged],/a:origin:one:inherit:inherit:[main:29400000:pushed:firstTry:notDiverged]]
+edit ba direction /b pushAndPull -> changed four pushAndPull retrying(oneRetry,twoMinutes) [/b:backup:inherit:pushAndPull:noRetries:[trunk:29400014:rejected:firstRetry:notDiverged],/a:origin:one:inherit:inherit:[main:29400000:pushed:firstTry:notDiverged]]
+edit ba direction /b pushOnly -> changed four pushAndPull retrying(oneRetry,twoMinutes) [/b:backup:inherit:pushOnly:noRetries:[trunk:29400014:rejected:firstRetry:notDiverged],/a:origin:one:inherit:inherit:[main:29400000:pushed:firstTry:notDiverged]]
+edit ba direction /b pullOnly -> changed four pushAndPull retrying(oneRetry,twoMinutes) [/b:backup:inherit:pullOnly:noRetries:[trunk:29400014:rejected:firstRetry:notDiverged],/a:origin:one:inherit:inherit:[main:29400000:pushed:firstTry:notDiverged]]
+edit ba remove /c -> notTracked
+edit ba rate /c inherit -> notTracked
+edit ba rate /c one -> notTracked
+edit ba rate /c two -> notTracked
+edit ba rate /c three -> notTracked
+edit ba rate /c four -> notTracked
+edit ba rate /c five -> notTracked
+edit ba rate /c six -> notTracked
+edit ba retries /c inherit -> notTracked
+edit ba retries /c noRetries -> notTracked
+edit ba retries /c retrying(oneRetry,oneMinute) -> notTracked
+edit ba retries /c retrying(oneRetry,twoMinutes) -> notTracked
+edit ba retries /c retrying(oneRetry,fiveMinutes) -> notTracked
+edit ba retries /c retrying(twoRetries,oneMinute) -> notTracked
+edit ba retries /c retrying(twoRetries,twoMinutes) -> notTracked
+edit ba retries /c retrying(twoRetries,fiveMinutes) -> notTracked
+edit ba retries /c retrying(threeRetries,oneMinute) -> notTracked
+edit ba retries /c retrying(threeRetries,twoMinutes) -> notTracked
+edit ba retries /c retrying(threeRetries,fiveMinutes) -> notTracked
+edit ba direction /c inherit -> notTracked
+edit ba direction /c pushAndPull -> notTracked
+edit ba direction /c pushOnly -> notTracked
+edit ba direction /c pullOnly -> notTracked
+edit ba globalRate one -> one pushAndPull retrying(oneRetry,twoMinutes) [/b:backup:inherit:pullOnly:noRetries:[trunk:29400014:rejected:firstRetry:notDiverged],/a:origin:one:inherit:inherit:[main:29400000:pushed:firstTry:notDiverged]]
+edit ba globalRate two -> two pushAndPull retrying(oneRetry,twoMinutes) [/b:backup:inherit:pullOnly:noRetries:[trunk:29400014:rejected:firstRetry:notDiverged],/a:origin:one:inherit:inherit:[main:29400000:pushed:firstTry:notDiverged]]
+edit ba globalRate three -> three pushAndPull retrying(oneRetry,twoMinutes) [/b:backup:inherit:pullOnly:noRetries:[trunk:29400014:rejected:firstRetry:notDiverged],/a:origin:one:inherit:inherit:[main:29400000:pushed:firstTry:notDiverged]]
+edit ba globalRate four -> four pushAndPull retrying(oneRetry,twoMinutes) [/b:backup:inherit:pullOnly:noRetries:[trunk:29400014:rejected:firstRetry:notDiverged],/a:origin:one:inherit:inherit:[main:29400000:pushed:firstTry:notDiverged]]
+edit ba globalRate five -> five pushAndPull retrying(oneRetry,twoMinutes) [/b:backup:inherit:pullOnly:noRetries:[trunk:29400014:rejected:firstRetry:notDiverged],/a:origin:one:inherit:inherit:[main:29400000:pushed:firstTry:notDiverged]]
+edit ba globalRate six -> six pushAndPull retrying(oneRetry,twoMinutes) [/b:backup:inherit:pullOnly:noRetries:[trunk:29400014:rejected:firstRetry:notDiverged],/a:origin:one:inherit:inherit:[main:29400000:pushed:firstTry:notDiverged]]
+edit ba globalRetries noRetries -> four pushAndPull noRetries [/b:backup:inherit:pullOnly:noRetries:[trunk:29400014:rejected:firstRetry:notDiverged],/a:origin:one:inherit:inherit:[main:29400000:pushed:firstTry:notDiverged]]
+edit ba globalRetries retrying(oneRetry,oneMinute) -> four pushAndPull retrying(oneRetry,oneMinute) [/b:backup:inherit:pullOnly:noRetries:[trunk:29400014:rejected:firstRetry:notDiverged],/a:origin:one:inherit:inherit:[main:29400000:pushed:firstTry:notDiverged]]
+edit ba globalRetries retrying(oneRetry,twoMinutes) -> four pushAndPull retrying(oneRetry,twoMinutes) [/b:backup:inherit:pullOnly:noRetries:[trunk:29400014:rejected:firstRetry:notDiverged],/a:origin:one:inherit:inherit:[main:29400000:pushed:firstTry:notDiverged]]
+edit ba globalRetries retrying(oneRetry,fiveMinutes) -> four pushAndPull retrying(oneRetry,fiveMinutes) [/b:backup:inherit:pullOnly:noRetries:[trunk:29400014:rejected:firstRetry:notDiverged],/a:origin:one:inherit:inherit:[main:29400000:pushed:firstTry:notDiverged]]
+edit ba globalRetries retrying(twoRetries,oneMinute) -> four pushAndPull retrying(twoRetries,oneMinute) [/b:backup:inherit:pullOnly:noRetries:[trunk:29400014:rejected:firstRetry:notDiverged],/a:origin:one:inherit:inherit:[main:29400000:pushed:firstTry:notDiverged]]
+edit ba globalRetries retrying(twoRetries,twoMinutes) -> four pushAndPull retrying(twoRetries,twoMinutes) [/b:backup:inherit:pullOnly:noRetries:[trunk:29400014:rejected:firstRetry:notDiverged],/a:origin:one:inherit:inherit:[main:29400000:pushed:firstTry:notDiverged]]
+edit ba globalRetries retrying(twoRetries,fiveMinutes) -> four pushAndPull retrying(twoRetries,fiveMinutes) [/b:backup:inherit:pullOnly:noRetries:[trunk:29400014:rejected:firstRetry:notDiverged],/a:origin:one:inherit:inherit:[main:29400000:pushed:firstTry:notDiverged]]
+edit ba globalRetries retrying(threeRetries,oneMinute) -> four pushAndPull retrying(threeRetries,oneMinute) [/b:backup:inherit:pullOnly:noRetries:[trunk:29400014:rejected:firstRetry:notDiverged],/a:origin:one:inherit:inherit:[main:29400000:pushed:firstTry:notDiverged]]
+edit ba globalRetries retrying(threeRetries,twoMinutes) -> four pushAndPull retrying(threeRetries,twoMinutes) [/b:backup:inherit:pullOnly:noRetries:[trunk:29400014:rejected:firstRetry:notDiverged],/a:origin:one:inherit:inherit:[main:29400000:pushed:firstTry:notDiverged]]
+edit ba globalRetries retrying(threeRetries,fiveMinutes) -> four pushAndPull retrying(threeRetries,fiveMinutes) [/b:backup:inherit:pullOnly:noRetries:[trunk:29400014:rejected:firstRetry:notDiverged],/a:origin:one:inherit:inherit:[main:29400000:pushed:firstTry:notDiverged]]
+edit ba globalDirection pushAndPull -> four pushAndPull retrying(oneRetry,twoMinutes) [/b:backup:inherit:pullOnly:noRetries:[trunk:29400014:rejected:firstRetry:notDiverged],/a:origin:one:inherit:inherit:[main:29400000:pushed:firstTry:notDiverged]]
+edit ba globalDirection pushOnly -> four pushOnly retrying(oneRetry,twoMinutes) [/b:backup:inherit:pullOnly:noRetries:[trunk:29400014:rejected:firstRetry:notDiverged],/a:origin:one:inherit:inherit:[main:29400000:pushed:firstTry:notDiverged]]
+edit ba globalDirection pullOnly -> four pullOnly retrying(oneRetry,twoMinutes) [/b:backup:inherit:pullOnly:noRetries:[trunk:29400014:rejected:firstRetry:notDiverged],/a:origin:one:inherit:inherit:[main:29400000:pushed:firstTry:notDiverged]]
+remote [main:tracked] /a notARepository origin -> remoteRefused notARepository
+remote [main:tracked] /b notARepository origin -> remoteNotTracked
+remote [main:tracked] /a notARepository backup -> remoteRefused notARepository
+remote [main:tracked] /b notARepository backup -> remoteNotTracked
+remote [main:tracked] /a noRemote origin -> remoteRefused noRemote
+remote [main:tracked] /b noRemote origin -> remoteNotTracked
+remote [main:tracked] /a noRemote backup -> remoteRefused noRemote
+remote [main:tracked] /b noRemote backup -> remoteNotTracked
+remote [main:tracked] /a detached origin -> remoteChanged four pushAndPull noRetries [/a:origin:inherit:inherit:inherit:[main:0:notYetAttempted:firstTry:notDiverged]]
+remote [main:tracked] /b detached origin -> remoteNotTracked
+remote [main:tracked] /a detached backup -> remoteRefused unknownRemote
+remote [main:tracked] /b detached backup -> remoteNotTracked
+remote [main:tracked] /a origin origin -> remoteChanged four pushAndPull noRetries [/a:origin:inherit:inherit:inherit:[main:0:notYetAttempted:firstTry:notDiverged]]
+remote [main:tracked] /b origin origin -> remoteNotTracked
+remote [main:tracked] /a origin backup -> remoteRefused unknownRemote
+remote [main:tracked] /b origin backup -> remoteNotTracked
+remote [main:tracked] /a originBackup origin -> remoteChanged four pushAndPull noRetries [/a:origin:inherit:inherit:inherit:[main:0:notYetAttempted:firstTry:notDiverged]]
+remote [main:tracked] /b originBackup origin -> remoteNotTracked
+remote [main:tracked] /a originBackup backup -> remoteChanged four pushAndPull noRetries [/a:backup:inherit:inherit:inherit:[main:0:notYetAttempted:firstTry:notDiverged]]
+remote [main:tracked] /b originBackup backup -> remoteNotTracked
+remote [main:tracked,feature:found(-60)] /a notARepository origin -> remoteRefused notARepository
+remote [main:tracked,feature:found(-60)] /b notARepository origin -> remoteNotTracked
+remote [main:tracked,feature:found(-60)] /a notARepository backup -> remoteRefused notARepository
+remote [main:tracked,feature:found(-60)] /b notARepository backup -> remoteNotTracked
+remote [main:tracked,feature:found(-60)] /a noRemote origin -> remoteRefused noRemote
+remote [main:tracked,feature:found(-60)] /b noRemote origin -> remoteNotTracked
+remote [main:tracked,feature:found(-60)] /a noRemote backup -> remoteRefused noRemote
+remote [main:tracked,feature:found(-60)] /b noRemote backup -> remoteNotTracked
+remote [main:tracked,feature:found(-60)] /a detached origin -> remoteChanged four pushAndPull noRetries [/a:origin:inherit:inherit:inherit:[main:0:notYetAttempted:firstTry:notDiverged|feature:0:notYetAttempted:firstTry:notDiverged]]
+remote [main:tracked,feature:found(-60)] /b detached origin -> remoteNotTracked
+remote [main:tracked,feature:found(-60)] /a detached backup -> remoteRefused unknownRemote
+remote [main:tracked,feature:found(-60)] /b detached backup -> remoteNotTracked
+remote [main:tracked,feature:found(-60)] /a origin origin -> remoteChanged four pushAndPull noRetries [/a:origin:inherit:inherit:inherit:[main:0:notYetAttempted:firstTry:notDiverged|feature:0:notYetAttempted:firstTry:notDiverged]]
+remote [main:tracked,feature:found(-60)] /b origin origin -> remoteNotTracked
+remote [main:tracked,feature:found(-60)] /a origin backup -> remoteRefused unknownRemote
+remote [main:tracked,feature:found(-60)] /b origin backup -> remoteNotTracked
+remote [main:tracked,feature:found(-60)] /a originBackup origin -> remoteChanged four pushAndPull noRetries [/a:origin:inherit:inherit:inherit:[main:0:notYetAttempted:firstTry:notDiverged|feature:0:notYetAttempted:firstTry:notDiverged]]
+remote [main:tracked,feature:found(-60)] /b originBackup origin -> remoteNotTracked
+remote [main:tracked,feature:found(-60)] /a originBackup backup -> remoteChanged four pushAndPull noRetries [/a:backup:inherit:inherit:inherit:[main:0:notYetAttempted:firstTry:notDiverged|feature:0:notYetAttempted:firstTry:notDiverged]]
+remote [main:tracked,feature:found(-60)] /b originBackup backup -> remoteNotTracked
+remote [main:tracked,feature:found(-59)] /a notARepository origin -> remoteRefused notARepository
+remote [main:tracked,feature:found(-59)] /b notARepository origin -> remoteNotTracked
+remote [main:tracked,feature:found(-59)] /a notARepository backup -> remoteRefused notARepository
+remote [main:tracked,feature:found(-59)] /b notARepository backup -> remoteNotTracked
+remote [main:tracked,feature:found(-59)] /a noRemote origin -> remoteRefused noRemote
+remote [main:tracked,feature:found(-59)] /b noRemote origin -> remoteNotTracked
+remote [main:tracked,feature:found(-59)] /a noRemote backup -> remoteRefused noRemote
+remote [main:tracked,feature:found(-59)] /b noRemote backup -> remoteNotTracked
+remote [main:tracked,feature:found(-59)] /a detached origin -> remoteChanged four pushAndPull noRetries [/a:origin:inherit:inherit:inherit:[main:0:notYetAttempted:firstTry:notDiverged|feature:0:notYetAttempted:firstTry:notDiverged]]
+remote [main:tracked,feature:found(-59)] /b detached origin -> remoteNotTracked
+remote [main:tracked,feature:found(-59)] /a detached backup -> remoteRefused unknownRemote
+remote [main:tracked,feature:found(-59)] /b detached backup -> remoteNotTracked
+remote [main:tracked,feature:found(-59)] /a origin origin -> remoteChanged four pushAndPull noRetries [/a:origin:inherit:inherit:inherit:[main:0:notYetAttempted:firstTry:notDiverged|feature:0:notYetAttempted:firstTry:notDiverged]]
+remote [main:tracked,feature:found(-59)] /b origin origin -> remoteNotTracked
+remote [main:tracked,feature:found(-59)] /a origin backup -> remoteRefused unknownRemote
+remote [main:tracked,feature:found(-59)] /b origin backup -> remoteNotTracked
+remote [main:tracked,feature:found(-59)] /a originBackup origin -> remoteChanged four pushAndPull noRetries [/a:origin:inherit:inherit:inherit:[main:0:notYetAttempted:firstTry:notDiverged|feature:0:notYetAttempted:firstTry:notDiverged]]
+remote [main:tracked,feature:found(-59)] /b originBackup origin -> remoteNotTracked
+remote [main:tracked,feature:found(-59)] /a originBackup backup -> remoteChanged four pushAndPull noRetries [/a:backup:inherit:inherit:inherit:[main:0:notYetAttempted:firstTry:notDiverged|feature:0:notYetAttempted:firstTry:notDiverged]]
+remote [main:tracked,feature:found(-59)] /b originBackup backup -> remoteNotTracked
+remote [main:tracked,feature:asked] /a notARepository origin -> remoteRefused notARepository
+remote [main:tracked,feature:asked] /b notARepository origin -> remoteNotTracked
+remote [main:tracked,feature:asked] /a notARepository backup -> remoteRefused notARepository
+remote [main:tracked,feature:asked] /b notARepository backup -> remoteNotTracked
+remote [main:tracked,feature:asked] /a noRemote origin -> remoteRefused noRemote
+remote [main:tracked,feature:asked] /b noRemote origin -> remoteNotTracked
+remote [main:tracked,feature:asked] /a noRemote backup -> remoteRefused noRemote
+remote [main:tracked,feature:asked] /b noRemote backup -> remoteNotTracked
+remote [main:tracked,feature:asked] /a detached origin -> remoteChanged four pushAndPull noRetries [/a:origin:inherit:inherit:inherit:[main:0:notYetAttempted:firstTry:notDiverged|feature:0:notYetAttempted:firstTry:notDiverged]]
+remote [main:tracked,feature:asked] /b detached origin -> remoteNotTracked
+remote [main:tracked,feature:asked] /a detached backup -> remoteRefused unknownRemote
+remote [main:tracked,feature:asked] /b detached backup -> remoteNotTracked
+remote [main:tracked,feature:asked] /a origin origin -> remoteChanged four pushAndPull noRetries [/a:origin:inherit:inherit:inherit:[main:0:notYetAttempted:firstTry:notDiverged|feature:0:notYetAttempted:firstTry:notDiverged]]
+remote [main:tracked,feature:asked] /b origin origin -> remoteNotTracked
+remote [main:tracked,feature:asked] /a origin backup -> remoteRefused unknownRemote
+remote [main:tracked,feature:asked] /b origin backup -> remoteNotTracked
+remote [main:tracked,feature:asked] /a originBackup origin -> remoteChanged four pushAndPull noRetries [/a:origin:inherit:inherit:inherit:[main:0:notYetAttempted:firstTry:notDiverged|feature:0:notYetAttempted:firstTry:notDiverged]]
+remote [main:tracked,feature:asked] /b originBackup origin -> remoteNotTracked
+remote [main:tracked,feature:asked] /a originBackup backup -> remoteChanged four pushAndPull noRetries [/a:backup:inherit:inherit:inherit:[main:0:notYetAttempted:firstTry:notDiverged|feature:0:notYetAttempted:firstTry:notDiverged]]
+remote [main:tracked,feature:asked] /b originBackup backup -> remoteNotTracked
+remote [main:tracked,feature:tracked] /a notARepository origin -> remoteRefused notARepository
+remote [main:tracked,feature:tracked] /b notARepository origin -> remoteNotTracked
+remote [main:tracked,feature:tracked] /a notARepository backup -> remoteRefused notARepository
+remote [main:tracked,feature:tracked] /b notARepository backup -> remoteNotTracked
+remote [main:tracked,feature:tracked] /a noRemote origin -> remoteRefused noRemote
+remote [main:tracked,feature:tracked] /b noRemote origin -> remoteNotTracked
+remote [main:tracked,feature:tracked] /a noRemote backup -> remoteRefused noRemote
+remote [main:tracked,feature:tracked] /b noRemote backup -> remoteNotTracked
+remote [main:tracked,feature:tracked] /a detached origin -> remoteChanged four pushAndPull noRetries [/a:origin:inherit:inherit:inherit:[main:0:notYetAttempted:firstTry:notDiverged|feature:0:notYetAttempted:firstTry:notDiverged]]
+remote [main:tracked,feature:tracked] /b detached origin -> remoteNotTracked
+remote [main:tracked,feature:tracked] /a detached backup -> remoteRefused unknownRemote
+remote [main:tracked,feature:tracked] /b detached backup -> remoteNotTracked
+remote [main:tracked,feature:tracked] /a origin origin -> remoteChanged four pushAndPull noRetries [/a:origin:inherit:inherit:inherit:[main:0:notYetAttempted:firstTry:notDiverged|feature:0:notYetAttempted:firstTry:notDiverged]]
+remote [main:tracked,feature:tracked] /b origin origin -> remoteNotTracked
+remote [main:tracked,feature:tracked] /a origin backup -> remoteRefused unknownRemote
+remote [main:tracked,feature:tracked] /b origin backup -> remoteNotTracked
+remote [main:tracked,feature:tracked] /a originBackup origin -> remoteChanged four pushAndPull noRetries [/a:origin:inherit:inherit:inherit:[main:0:notYetAttempted:firstTry:notDiverged|feature:0:notYetAttempted:firstTry:notDiverged]]
+remote [main:tracked,feature:tracked] /b originBackup origin -> remoteNotTracked
+remote [main:tracked,feature:tracked] /a originBackup backup -> remoteChanged four pushAndPull noRetries [/a:backup:inherit:inherit:inherit:[main:0:notYetAttempted:firstTry:notDiverged|feature:0:notYetAttempted:firstTry:notDiverged]]
+remote [main:tracked,feature:tracked] /b originBackup backup -> remoteNotTracked
+remote [main:tracked,feature:leftAlone] /a notARepository origin -> remoteRefused notARepository
+remote [main:tracked,feature:leftAlone] /b notARepository origin -> remoteNotTracked
+remote [main:tracked,feature:leftAlone] /a notARepository backup -> remoteRefused notARepository
+remote [main:tracked,feature:leftAlone] /b notARepository backup -> remoteNotTracked
+remote [main:tracked,feature:leftAlone] /a noRemote origin -> remoteRefused noRemote
+remote [main:tracked,feature:leftAlone] /b noRemote origin -> remoteNotTracked
+remote [main:tracked,feature:leftAlone] /a noRemote backup -> remoteRefused noRemote
+remote [main:tracked,feature:leftAlone] /b noRemote backup -> remoteNotTracked
+remote [main:tracked,feature:leftAlone] /a detached origin -> remoteChanged four pushAndPull noRetries [/a:origin:inherit:inherit:inherit:[main:0:notYetAttempted:firstTry:notDiverged|feature:0:notYetAttempted:firstTry:notDiverged]]
+remote [main:tracked,feature:leftAlone] /b detached origin -> remoteNotTracked
+remote [main:tracked,feature:leftAlone] /a detached backup -> remoteRefused unknownRemote
+remote [main:tracked,feature:leftAlone] /b detached backup -> remoteNotTracked
+remote [main:tracked,feature:leftAlone] /a origin origin -> remoteChanged four pushAndPull noRetries [/a:origin:inherit:inherit:inherit:[main:0:notYetAttempted:firstTry:notDiverged|feature:0:notYetAttempted:firstTry:notDiverged]]
+remote [main:tracked,feature:leftAlone] /b origin origin -> remoteNotTracked
+remote [main:tracked,feature:leftAlone] /a origin backup -> remoteRefused unknownRemote
+remote [main:tracked,feature:leftAlone] /b origin backup -> remoteNotTracked
+remote [main:tracked,feature:leftAlone] /a originBackup origin -> remoteChanged four pushAndPull noRetries [/a:origin:inherit:inherit:inherit:[main:0:notYetAttempted:firstTry:notDiverged|feature:0:notYetAttempted:firstTry:notDiverged]]
+remote [main:tracked,feature:leftAlone] /b originBackup origin -> remoteNotTracked
+remote [main:tracked,feature:leftAlone] /a originBackup backup -> remoteChanged four pushAndPull noRetries [/a:backup:inherit:inherit:inherit:[main:0:notYetAttempted:firstTry:notDiverged|feature:0:notYetAttempted:firstTry:notDiverged]]
+remote [main:tracked,feature:leftAlone] /b originBackup backup -> remoteNotTracked

@@ -1,0 +1,3 @@
+test rejectedProviderOffersRetryWithoutNotice
+  authTransition(authWorking, authUnsuccessful, providerAvailable)
+  returns (phase = authSignInFailed, request = noAuthRequest)

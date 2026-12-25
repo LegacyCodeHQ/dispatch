@@ -1,0 +1,3 @@
+test splitPublish
+  splitFetch(compatible, sourceCurrent, ahead)
+  returns ahead

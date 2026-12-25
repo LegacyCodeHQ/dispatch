@@ -1,0 +1,9 @@
+[
+  ["shape","BuildCommand","runBuild|bundleBuild|releaseBuild"],
+  ["shape","AppIdentity","development|production"],
+  ["prove","run is development","buildIdentity",["runBuild"],"development"],
+  ["prove","bundle is development","buildIdentity",["bundleBuild"],"development"],
+  ["prove","release is production","buildIdentity",["releaseBuild"],"production"],
+  ["prove","development profile","identityProfile",["development"],["","storage","developmentStore","applicationIcon","gridIcon","menuIcon","branchWithChevrons"]],
+  ["prove","production profile","identityProfile",["production"],["","storage","productionStore","applicationIcon","standardIcon","menuIcon","branchOnly"]]
+]

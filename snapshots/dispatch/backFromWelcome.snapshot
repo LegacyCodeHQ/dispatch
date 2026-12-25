@@ -1,0 +1,3 @@
+test backFromWelcome
+  backOnboarding((onboarding = onboardingAt(step = welcomeStep), policy = (pushesPerHour = four, direction = pushAndPull, retries = noRetries), repositories = []))
+  returns (onboarding = onboardingAt(step = welcomeStep), policy = (pushesPerHour = four, direction = pushAndPull, retries = noRetries), repositories = [])

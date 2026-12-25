@@ -1,0 +1,3 @@
+test independentTipsBlockAutomaticTransfers
+  reviewPlan(reviewRequired, automatic, starting(decision = sync))
+  returns standBy

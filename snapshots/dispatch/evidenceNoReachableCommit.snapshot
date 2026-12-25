@@ -1,0 +1,3 @@
+test evidenceNoReachableCommit
+  verifyRelocation(normalizedAddress(key = "same"), normalizedAddress(key = "same"), [(branch = "main", id = "a")], checkedHistory(ids = ["x"]))
+  returns identityUnverified

@@ -1,0 +1,5 @@
+test refreshReadsGranted
+  refreshOnboarding()
+  Notifications.permission()
+  LoginItem.status()
+  returns (permission = granted, login = loginEnabled)

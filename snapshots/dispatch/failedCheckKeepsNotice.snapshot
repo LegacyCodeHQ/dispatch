@@ -1,0 +1,3 @@
+test failedCheckKeepsNotice
+  authTransition(authChecking, authUnsuccessful, terminalRequired)
+  returns (phase = authStillUnavailable, request = noAuthRequest)

@@ -1,0 +1,3 @@
+test evidenceNoSavedCommits
+  verifyRelocation(normalizedAddress(key = "same"), normalizedAddress(key = "same"), [], checkedHistory(ids = ["a"]))
+  returns identityUnverified

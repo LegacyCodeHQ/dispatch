@@ -1,0 +1,3 @@
+test saveEarlierSelection
+  setupPlan((remotes = ["origin"], rows = [(branch = "main", binding = boundRoute(pull = (remote = "origin", branch = "base"), push = (remote = "origin", branch = "main")), choice = syncRoute(pull = (remote = "origin", branch = "base"), push = (remote = "origin", branch = "main"))), (branch = "topic", binding = unassigned, choice = ignoreBranch)]), assignPage)
+  returns (pages = [remotePage(remote = "origin"), assignPage], visible = [(branch = "topic", binding = unassigned, choice = ignoreBranch)], selection = nothingSelected, action = canAdd, summary = [])

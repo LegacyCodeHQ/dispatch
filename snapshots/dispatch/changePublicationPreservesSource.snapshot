@@ -1,0 +1,3 @@
+test changePublicationPreservesSource
+  publishTo((pull = (remote = "upstream", branch = "trunk"), push = (remote = "origin", branch = "release")), "fork")
+  returns (pull = (remote = "upstream", branch = "trunk"), push = (remote = "fork", branch = "release"))

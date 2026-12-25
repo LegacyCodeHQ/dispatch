@@ -1,0 +1,5 @@
+test startingAtLoginMayNeedApproval
+  startAtLogin(switchOn)
+  LoginItem.enable()
+  LoginItem.status()
+  returns needsApproval

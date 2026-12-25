@@ -1,0 +1,3 @@
+test trackPreservesSplit
+  destinationFor(["origin", "fork"], syncRoute(pull = (remote = "origin", branch = "develop"), push = (remote = "fork", branch = "topic")))
+  returns syncRoute(pull = (remote = "origin", branch = "develop"), push = (remote = "fork", branch = "topic"))

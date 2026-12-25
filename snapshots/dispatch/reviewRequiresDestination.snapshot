@@ -1,0 +1,3 @@
+test reviewRequiresDestination
+  reviewBranches(["origin", "upstream"], [(branch = "topic", choice = awaitingDestination)])
+  returns missingDestination

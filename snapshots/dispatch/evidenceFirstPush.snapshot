@@ -1,0 +1,3 @@
+test evidenceFirstPush
+  updateBranchEvidence([], "main", tracked, pushed, observedCommit(id = "a"))
+  returns [(branch = "main", id = "a")]

@@ -1,0 +1,3 @@
+test splitIndependent
+  splitFetch(independent, sourceNewer(count = 3), ahead)
+  returns pushReview

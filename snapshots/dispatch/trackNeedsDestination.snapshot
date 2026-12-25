@@ -1,0 +1,3 @@
+test trackNeedsDestination
+  destinationFor(["origin", "fork"], awaitingDestination)
+  returns awaitingDestination

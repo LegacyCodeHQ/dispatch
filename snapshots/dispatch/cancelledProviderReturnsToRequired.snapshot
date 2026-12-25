@@ -1,0 +1,3 @@
+test cancelledProviderReturnsToRequired
+  authTransition(authWorking, authCancelled, providerAvailable)
+  returns (phase = authPaused, request = noAuthRequest)

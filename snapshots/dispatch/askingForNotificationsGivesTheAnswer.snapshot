@@ -1,0 +1,5 @@
+test askingForNotificationsGivesTheAnswer
+  askForNotifications()
+  Notifications.askPermission()
+  Notifications.permission()
+  returns granted

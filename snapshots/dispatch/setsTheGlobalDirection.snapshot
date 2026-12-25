@@ -1,0 +1,3 @@
+test setsTheGlobalDirection
+  setDirection((onboarding = onboarded, policy = (pushesPerHour = four, direction = pushAndPull, retries = retrying(count = oneRetry, delay = oneMinute)), repositories = []), pushOnly)
+  returns (onboarding = onboarded, policy = (pushesPerHour = four, direction = pushOnly, retries = retrying(count = oneRetry, delay = oneMinute)), repositories = [])

@@ -1,0 +1,3 @@
+test reviewRejectsUnknownPush
+  reviewBranches(["origin", "upstream"], [(branch = "main", choice = syncRoute(pull = (remote = "origin", branch = "main"), push = (remote = "missing", branch = "main")))])
+  returns invalidEndpoint

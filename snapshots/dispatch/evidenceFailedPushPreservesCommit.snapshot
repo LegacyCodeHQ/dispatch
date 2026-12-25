@@ -1,0 +1,3 @@
+test evidenceFailedPushPreservesCommit
+  updateBranchEvidence([(branch = "main", id = "a")], "main", tracked, rejected, observedCommit(id = "c"))
+  returns [(branch = "main", id = "a")]

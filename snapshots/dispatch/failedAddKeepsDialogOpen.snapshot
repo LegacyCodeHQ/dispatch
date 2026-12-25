@@ -1,0 +1,4 @@
+test failedAddKeepsDialogOpen
+  repositoryDialog((onboarding = onboardingAt(step = repositoryStep), policy = (pushesPerHour = four, direction = pushAndPull, retries = noRetries), repositories = []), submitFolder(path = "/code/app", remote = "origin"))
+  Git.inspect("/code/app")
+  returns dialogRefused(configuration = (onboarding = onboardingAt(step = repositoryStep), policy = (pushesPerHour = four, direction = pushAndPull, retries = noRetries), repositories = []), path = "/code/app", remote = "origin", problem = unknownRemote)

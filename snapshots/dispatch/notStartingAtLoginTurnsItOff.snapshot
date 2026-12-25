@@ -1,0 +1,5 @@
+test notStartingAtLoginTurnsItOff
+  startAtLogin(switchOff)
+  LoginItem.disable()
+  LoginItem.status()
+  returns loginDisabled

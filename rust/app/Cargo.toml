@@ -1,0 +1,34 @@
+[package]
+name = "dispatch"
+version = "0.1.0"
+edition = "2024"
+license = "Apache-2.0"
+publish = false
+default-run = "dispatch"
+
+[features]
+production = []
+
+[dependencies]
+rune = { git = "https://github.com/anomalyco/rune", rev = "21f209d022f5ed65bfaf819e14a51bd9e2671925", features = ["native-file-dialog"] }
+rune-kit-core = { git = "https://github.com/anomalyco/rune", rev = "21f209d022f5ed65bfaf819e14a51bd9e2671925", default-features = false }
+rune-notify = { git = "https://github.com/anomalyco/rune", rev = "21f209d022f5ed65bfaf819e14a51bd9e2671925" }
+dispatch-agent = { path = "../agent" }
+dispatch-generated = { path = "../generated" }
+
+png = "0.18"
+
+# The library is `dispatch_app`: `dispatch` is the generated crate, the model.
+[lib]
+name = "dispatch_app"
+path = "src/lib.rs"
+
+[dev-dependencies]
+
+[[bin]]
+name = "dispatch"
+path = "src/main.rs"
+
+[[bin]]
+name = "snapcheck"
+path = "src/bin/snapcheck.rs"

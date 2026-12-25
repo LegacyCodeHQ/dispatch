@@ -1,0 +1,225 @@
+edit none check /a notARepository -> problem notARepository
+edit none add /a notARepository origin -> refused notARepository
+edit none add /a notARepository backup -> refused notARepository
+edit none check /a noRemote -> problem noRemote
+edit none add /a noRemote origin -> refused noRemote
+edit none add /a noRemote backup -> refused noRemote
+edit none check /a detached -> problem detachedHead
+edit none add /a detached origin -> refused detachedHead
+edit none add /a detached backup -> refused detachedHead
+edit none check /a origin -> ready [origin] trunk
+edit none add /a origin origin -> added four pushAndPull retrying(oneRetry,twoMinutes) [/a:origin:inherit:inherit:inherit:[trunk:0:notYetAttempted:firstTry:notDiverged]]
+edit none add /a origin backup -> refused unknownRemote
+edit none check /a originBackup -> ready [origin,backup] trunk
+edit none add /a originBackup origin -> added four pushAndPull retrying(oneRetry,twoMinutes) [/a:origin:inherit:inherit:inherit:[trunk:0:notYetAttempted:firstTry:notDiverged]]
+edit none add /a originBackup backup -> added four pushAndPull retrying(oneRetry,twoMinutes) [/a:backup:inherit:inherit:inherit:[trunk:0:notYetAttempted:firstTry:notDiverged]]
+edit none check /b notARepository -> problem notARepository
+edit none add /b notARepository origin -> refused notARepository
+edit none add /b notARepository backup -> refused notARepository
+edit none check /b noRemote -> problem noRemote
+edit none add /b noRemote origin -> refused noRemote
+edit none add /b noRemote backup -> refused noRemote
+edit none check /b detached -> problem detachedHead
+edit none add /b detached origin -> refused detachedHead
+edit none add /b detached backup -> refused detachedHead
+edit none check /b origin -> ready [origin] trunk
+edit none add /b origin origin -> added four pushAndPull retrying(oneRetry,twoMinutes) [/b:origin:inherit:inherit:inherit:[trunk:0:notYetAttempted:firstTry:notDiverged]]
+edit none add /b origin backup -> refused unknownRemote
+edit none check /b originBackup -> ready [origin,backup] trunk
+edit none add /b originBackup origin -> added four pushAndPull retrying(oneRetry,twoMinutes) [/b:origin:inherit:inherit:inherit:[trunk:0:notYetAttempted:firstTry:notDiverged]]
+edit none add /b originBackup backup -> added four pushAndPull retrying(oneRetry,twoMinutes) [/b:backup:inherit:inherit:inherit:[trunk:0:notYetAttempted:firstTry:notDiverged]]
+edit none check /c notARepository -> problem notARepository
+edit none add /c notARepository origin -> refused notARepository
+edit none add /c notARepository backup -> refused notARepository
+edit none check /c noRemote -> problem noRemote
+edit none add /c noRemote origin -> refused noRemote
+edit none add /c noRemote backup -> refused noRemote
+edit none check /c detached -> problem detachedHead
+edit none add /c detached origin -> refused detachedHead
+edit none add /c detached backup -> refused detachedHead
+edit none check /c origin -> ready [origin] trunk
+edit none add /c origin origin -> added four pushAndPull retrying(oneRetry,twoMinutes) [/c:origin:inherit:inherit:inherit:[trunk:0:notYetAttempted:firstTry:notDiverged]]
+edit none add /c origin backup -> refused unknownRemote
+edit none check /c originBackup -> ready [origin,backup] trunk
+edit none add /c originBackup origin -> added four pushAndPull retrying(oneRetry,twoMinutes) [/c:origin:inherit:inherit:inherit:[trunk:0:notYetAttempted:firstTry:notDiverged]]
+edit none add /c originBackup backup -> added four pushAndPull retrying(oneRetry,twoMinutes) [/c:backup:inherit:inherit:inherit:[trunk:0:notYetAttempted:firstTry:notDiverged]]
+edit a check /a notARepository -> problem alreadyTracked
+edit a add /a notARepository origin -> refused alreadyTracked
+edit a add /a notARepository backup -> refused alreadyTracked
+edit a check /a noRemote -> problem alreadyTracked
+edit a add /a noRemote origin -> refused alreadyTracked
+edit a add /a noRemote backup -> refused alreadyTracked
+edit a check /a detached -> problem alreadyTracked
+edit a add /a detached origin -> refused alreadyTracked
+edit a add /a detached backup -> refused alreadyTracked
+edit a check /a origin -> problem alreadyTracked
+edit a add /a origin origin -> refused alreadyTracked
+edit a add /a origin backup -> refused alreadyTracked
+edit a check /a originBackup -> problem alreadyTracked
+edit a add /a originBackup origin -> refused alreadyTracked
+edit a add /a originBackup backup -> refused alreadyTracked
+edit a check /b notARepository -> problem notARepository
+edit a add /b notARepository origin -> refused notARepository
+edit a add /b notARepository backup -> refused notARepository
+edit a check /b noRemote -> problem noRemote
+edit a add /b noRemote origin -> refused noRemote
+edit a add /b noRemote backup -> refused noRemote
+edit a check /b detached -> problem detachedHead
+edit a add /b detached origin -> refused detachedHead
+edit a add /b detached backup -> refused detachedHead
+edit a check /b origin -> ready [origin] trunk
+edit a add /b origin origin -> added four pushAndPull retrying(oneRetry,twoMinutes) [/a:origin:one:inherit:inherit:[main:29400000:pushed:firstTry:notDiverged],/b:origin:inherit:inherit:inherit:[trunk:0:notYetAttempted:firstTry:notDiverged]]
+edit a add /b origin backup -> refused unknownRemote
+edit a check /b originBackup -> ready [origin,backup] trunk
+edit a add /b originBackup origin -> added four pushAndPull retrying(oneRetry,twoMinutes) [/a:origin:one:inherit:inherit:[main:29400000:pushed:firstTry:notDiverged],/b:origin:inherit:inherit:inherit:[trunk:0:notYetAttempted:firstTry:notDiverged]]
+edit a add /b originBackup backup -> added four pushAndPull retrying(oneRetry,twoMinutes) [/a:origin:one:inherit:inherit:[main:29400000:pushed:firstTry:notDiverged],/b:backup:inherit:inherit:inherit:[trunk:0:notYetAttempted:firstTry:notDiverged]]
+edit a check /c notARepository -> problem notARepository
+edit a add /c notARepository origin -> refused notARepository
+edit a add /c notARepository backup -> refused notARepository
+edit a check /c noRemote -> problem noRemote
+edit a add /c noRemote origin -> refused noRemote
+edit a add /c noRemote backup -> refused noRemote
+edit a check /c detached -> problem detachedHead
+edit a add /c detached origin -> refused detachedHead
+edit a add /c detached backup -> refused detachedHead
+edit a check /c origin -> ready [origin] trunk
+edit a add /c origin origin -> added four pushAndPull retrying(oneRetry,twoMinutes) [/a:origin:one:inherit:inherit:[main:29400000:pushed:firstTry:notDiverged],/c:origin:inherit:inherit:inherit:[trunk:0:notYetAttempted:firstTry:notDiverged]]
+edit a add /c origin backup -> refused unknownRemote
+edit a check /c originBackup -> ready [origin,backup] trunk
+edit a add /c originBackup origin -> added four pushAndPull retrying(oneRetry,twoMinutes) [/a:origin:one:inherit:inherit:[main:29400000:pushed:firstTry:notDiverged],/c:origin:inherit:inherit:inherit:[trunk:0:notYetAttempted:firstTry:notDiverged]]
+edit a add /c originBackup backup -> added four pushAndPull retrying(oneRetry,twoMinutes) [/a:origin:one:inherit:inherit:[main:29400000:pushed:firstTry:notDiverged],/c:backup:inherit:inherit:inherit:[trunk:0:notYetAttempted:firstTry:notDiverged]]
+edit b check /a notARepository -> problem notARepository
+edit b add /a notARepository origin -> refused notARepository
+edit b add /a notARepository backup -> refused notARepository
+edit b check /a noRemote -> problem noRemote
+edit b add /a noRemote origin -> refused noRemote
+edit b add /a noRemote backup -> refused noRemote
+edit b check /a detached -> problem detachedHead
+edit b add /a detached origin -> refused detachedHead
+edit b add /a detached backup -> refused detachedHead
+edit b check /a origin -> ready [origin] trunk
+edit b add /a origin origin -> added four pushAndPull retrying(oneRetry,twoMinutes) [/b:backup:inherit:pullOnly:noRetries:[trunk:29400014:rejected:firstRetry:notDiverged],/a:origin:inherit:inherit:inherit:[trunk:0:notYetAttempted:firstTry:notDiverged]]
+edit b add /a origin backup -> refused unknownRemote
+edit b check /a originBackup -> ready [origin,backup] trunk
+edit b add /a originBackup origin -> added four pushAndPull retrying(oneRetry,twoMinutes) [/b:backup:inherit:pullOnly:noRetries:[trunk:29400014:rejected:firstRetry:notDiverged],/a:origin:inherit:inherit:inherit:[trunk:0:notYetAttempted:firstTry:notDiverged]]
+edit b add /a originBackup backup -> added four pushAndPull retrying(oneRetry,twoMinutes) [/b:backup:inherit:pullOnly:noRetries:[trunk:29400014:rejected:firstRetry:notDiverged],/a:backup:inherit:inherit:inherit:[trunk:0:notYetAttempted:firstTry:notDiverged]]
+edit b check /b notARepository -> problem alreadyTracked
+edit b add /b notARepository origin -> refused alreadyTracked
+edit b add /b notARepository backup -> refused alreadyTracked
+edit b check /b noRemote -> problem alreadyTracked
+edit b add /b noRemote origin -> refused alreadyTracked
+edit b add /b noRemote backup -> refused alreadyTracked
+edit b check /b detached -> problem alreadyTracked
+edit b add /b detached origin -> refused alreadyTracked
+edit b add /b detached backup -> refused alreadyTracked
+edit b check /b origin -> problem alreadyTracked
+edit b add /b origin origin -> refused alreadyTracked
+edit b add /b origin backup -> refused alreadyTracked
+edit b check /b originBackup -> problem alreadyTracked
+edit b add /b originBackup origin -> refused alreadyTracked
+edit b add /b originBackup backup -> refused alreadyTracked
+edit b check /c notARepository -> problem notARepository
+edit b add /c notARepository origin -> refused notARepository
+edit b add /c notARepository backup -> refused notARepository
+edit b check /c noRemote -> problem noRemote
+edit b add /c noRemote origin -> refused noRemote
+edit b add /c noRemote backup -> refused noRemote
+edit b check /c detached -> problem detachedHead
+edit b add /c detached origin -> refused detachedHead
+edit b add /c detached backup -> refused detachedHead
+edit b check /c origin -> ready [origin] trunk
+edit b add /c origin origin -> added four pushAndPull retrying(oneRetry,twoMinutes) [/b:backup:inherit:pullOnly:noRetries:[trunk:29400014:rejected:firstRetry:notDiverged],/c:origin:inherit:inherit:inherit:[trunk:0:notYetAttempted:firstTry:notDiverged]]
+edit b add /c origin backup -> refused unknownRemote
+edit b check /c originBackup -> ready [origin,backup] trunk
+edit b add /c originBackup origin -> added four pushAndPull retrying(oneRetry,twoMinutes) [/b:backup:inherit:pullOnly:noRetries:[trunk:29400014:rejected:firstRetry:notDiverged],/c:origin:inherit:inherit:inherit:[trunk:0:notYetAttempted:firstTry:notDiverged]]
+edit b add /c originBackup backup -> added four pushAndPull retrying(oneRetry,twoMinutes) [/b:backup:inherit:pullOnly:noRetries:[trunk:29400014:rejected:firstRetry:notDiverged],/c:backup:inherit:inherit:inherit:[trunk:0:notYetAttempted:firstTry:notDiverged]]
+edit ab check /a notARepository -> problem alreadyTracked
+edit ab add /a notARepository origin -> refused alreadyTracked
+edit ab add /a notARepository backup -> refused alreadyTracked
+edit ab check /a noRemote -> problem alreadyTracked
+edit ab add /a noRemote origin -> refused alreadyTracked
+edit ab add /a noRemote backup -> refused alreadyTracked
+edit ab check /a detached -> problem alreadyTracked
+edit ab add /a detached origin -> refused alreadyTracked
+edit ab add /a detached backup -> refused alreadyTracked
+edit ab check /a origin -> problem alreadyTracked
+edit ab add /a origin origin -> refused alreadyTracked
+edit ab add /a origin backup -> refused alreadyTracked
+edit ab check /a originBackup -> problem alreadyTracked
+edit ab add /a originBackup origin -> refused alreadyTracked
+edit ab add /a originBackup backup -> refused alreadyTracked
+edit ab check /b notARepository -> problem alreadyTracked
+edit ab add /b notARepository origin -> refused alreadyTracked
+edit ab add /b notARepository backup -> refused alreadyTracked
+edit ab check /b noRemote -> problem alreadyTracked
+edit ab add /b noRemote origin -> refused alreadyTracked
+edit ab add /b noRemote backup -> refused alreadyTracked
+edit ab check /b detached -> problem alreadyTracked
+edit ab add /b detached origin -> refused alreadyTracked
+edit ab add /b detached backup -> refused alreadyTracked
+edit ab check /b origin -> problem alreadyTracked
+edit ab add /b origin origin -> refused alreadyTracked
+edit ab add /b origin backup -> refused alreadyTracked
+edit ab check /b originBackup -> problem alreadyTracked
+edit ab add /b originBackup origin -> refused alreadyTracked
+edit ab add /b originBackup backup -> refused alreadyTracked
+edit ab check /c notARepository -> problem notARepository
+edit ab add /c notARepository origin -> refused notARepository
+edit ab add /c notARepository backup -> refused notARepository
+edit ab check /c noRemote -> problem noRemote
+edit ab add /c noRemote origin -> refused noRemote
+edit ab add /c noRemote backup -> refused noRemote
+edit ab check /c detached -> problem detachedHead
+edit ab add /c detached origin -> refused detachedHead
+edit ab add /c detached backup -> refused detachedHead
+edit ab check /c origin -> ready [origin] trunk
+edit ab add /c origin origin -> added four pushAndPull retrying(oneRetry,twoMinutes) [/a:origin:one:inherit:inherit:[main:29400000:pushed:firstTry:notDiverged],/b:backup:inherit:pullOnly:noRetries:[trunk:29400014:rejected:firstRetry:notDiverged],/c:origin:inherit:inherit:inherit:[trunk:0:notYetAttempted:firstTry:notDiverged]]
+edit ab add /c origin backup -> refused unknownRemote
+edit ab check /c originBackup -> ready [origin,backup] trunk
+edit ab add /c originBackup origin -> added four pushAndPull retrying(oneRetry,twoMinutes) [/a:origin:one:inherit:inherit:[main:29400000:pushed:firstTry:notDiverged],/b:backup:inherit:pullOnly:noRetries:[trunk:29400014:rejected:firstRetry:notDiverged],/c:origin:inherit:inherit:inherit:[trunk:0:notYetAttempted:firstTry:notDiverged]]
+edit ab add /c originBackup backup -> added four pushAndPull retrying(oneRetry,twoMinutes) [/a:origin:one:inherit:inherit:[main:29400000:pushed:firstTry:notDiverged],/b:backup:inherit:pullOnly:noRetries:[trunk:29400014:rejected:firstRetry:notDiverged],/c:backup:inherit:inherit:inherit:[trunk:0:notYetAttempted:firstTry:notDiverged]]
+edit ba check /a notARepository -> problem alreadyTracked
+edit ba add /a notARepository origin -> refused alreadyTracked
+edit ba add /a notARepository backup -> refused alreadyTracked
+edit ba check /a noRemote -> problem alreadyTracked
+edit ba add /a noRemote origin -> refused alreadyTracked
+edit ba add /a noRemote backup -> refused alreadyTracked
+edit ba check /a detached -> problem alreadyTracked
+edit ba add /a detached origin -> refused alreadyTracked
+edit ba add /a detached backup -> refused alreadyTracked
+edit ba check /a origin -> problem alreadyTracked
+edit ba add /a origin origin -> refused alreadyTracked
+edit ba add /a origin backup -> refused alreadyTracked
+edit ba check /a originBackup -> problem alreadyTracked
+edit ba add /a originBackup origin -> refused alreadyTracked
+edit ba add /a originBackup backup -> refused alreadyTracked
+edit ba check /b notARepository -> problem alreadyTracked
+edit ba add /b notARepository origin -> refused alreadyTracked
+edit ba add /b notARepository backup -> refused alreadyTracked
+edit ba check /b noRemote -> problem alreadyTracked
+edit ba add /b noRemote origin -> refused alreadyTracked
+edit ba add /b noRemote backup -> refused alreadyTracked
+edit ba check /b detached -> problem alreadyTracked
+edit ba add /b detached origin -> refused alreadyTracked
+edit ba add /b detached backup -> refused alreadyTracked
+edit ba check /b origin -> problem alreadyTracked
+edit ba add /b origin origin -> refused alreadyTracked
+edit ba add /b origin backup -> refused alreadyTracked
+edit ba check /b originBackup -> problem alreadyTracked
+edit ba add /b originBackup origin -> refused alreadyTracked
+edit ba add /b originBackup backup -> refused alreadyTracked
+edit ba check /c notARepository -> problem notARepository
+edit ba add /c notARepository origin -> refused notARepository
+edit ba add /c notARepository backup -> refused notARepository
+edit ba check /c noRemote -> problem noRemote
+edit ba add /c noRemote origin -> refused noRemote
+edit ba add /c noRemote backup -> refused noRemote
+edit ba check /c detached -> problem detachedHead
+edit ba add /c detached origin -> refused detachedHead
+edit ba add /c detached backup -> refused detachedHead
+edit ba check /c origin -> ready [origin] trunk
+edit ba add /c origin origin -> added four pushAndPull retrying(oneRetry,twoMinutes) [/b:backup:inherit:pullOnly:noRetries:[trunk:29400014:rejected:firstRetry:notDiverged],/a:origin:one:inherit:inherit:[main:29400000:pushed:firstTry:notDiverged],/c:origin:inherit:inherit:inherit:[trunk:0:notYetAttempted:firstTry:notDiverged]]
+edit ba add /c origin backup -> refused unknownRemote
+edit ba check /c originBackup -> ready [origin,backup] trunk
+edit ba add /c originBackup origin -> added four pushAndPull retrying(oneRetry,twoMinutes) [/b:backup:inherit:pullOnly:noRetries:[trunk:29400014:rejected:firstRetry:notDiverged],/a:origin:one:inherit:inherit:[main:29400000:pushed:firstTry:notDiverged],/c:origin:inherit:inherit:inherit:[trunk:0:notYetAttempted:firstTry:notDiverged]]
+edit ba add /c originBackup backup -> added four pushAndPull retrying(oneRetry,twoMinutes) [/b:backup:inherit:pullOnly:noRetries:[trunk:29400014:rejected:firstRetry:notDiverged],/a:origin:one:inherit:inherit:[main:29400000:pushed:firstTry:notDiverged],/c:backup:inherit:inherit:inherit:[trunk:0:notYetAttempted:firstTry:notDiverged]]

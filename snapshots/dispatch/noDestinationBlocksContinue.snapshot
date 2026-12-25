@@ -1,0 +1,3 @@
+test noDestinationBlocksContinue
+  setupPlan((remotes = ["origin", "upstream"], rows = [(branch = "main", binding = boundRoute(pull = (remote = "upstream", branch = "base"), push = (remote = "origin", branch = "main")), choice = syncRoute(pull = (remote = "upstream", branch = "base"), push = (remote = "origin", branch = "main"))), (branch = "topic", binding = unassigned, choice = awaitingDestination)]), assignPage)
+  returns (pages = [remotePage(remote = "origin"), assignPage, summaryPage], visible = [(branch = "topic", binding = unassigned, choice = awaitingDestination)], selection = incomplete, action = cannotContinue, summary = [])

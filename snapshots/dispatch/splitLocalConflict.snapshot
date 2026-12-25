@@ -1,0 +1,3 @@
+test splitLocalConflict
+  splitFetch(compatible, sourceConflict, upToDate)
+  returns pullReview

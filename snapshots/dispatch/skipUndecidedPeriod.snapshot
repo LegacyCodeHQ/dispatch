@@ -1,0 +1,3 @@
+test skipUndecidedPeriod
+  changePeriod((branch = "main", decision = found(foundAt = 2), state = (lastSuccess = noSuccess, lastAttemptAt = 0, lastLocalHour = 0, lastLocalMinute = 0, lastSlotStart = 0, lastOutcome = notYetAttempted, attempt = firstTry, divergence = notDiverged)), (pull = (remote = "origin", branch = "main"), push = (remote = "origin", branch = "main")), (pull = (remote = "upstream", branch = "main"), push = (remote = "upstream", branch = "main")))
+  returns resetUntracked

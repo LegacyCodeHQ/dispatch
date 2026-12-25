@@ -1,0 +1,3 @@
+test notificationStartsAuthentication
+  authTransition(authPaused, authNoticeAction, providerAvailable)
+  returns (phase = authWorking, request = startProvider)

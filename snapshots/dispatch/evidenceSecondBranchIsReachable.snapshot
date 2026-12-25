@@ -1,0 +1,3 @@
+test evidenceSecondBranchIsReachable
+  verifyRelocation(normalizedAddress(key = "same"), normalizedAddress(key = "same"), [(branch = "main", id = "a"), (branch = "dev", id = "b")], checkedHistory(ids = ["x", "b", "y"]))
+  returns inspectTrackedBranches

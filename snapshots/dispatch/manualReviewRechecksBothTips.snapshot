@@ -1,0 +1,3 @@
+test manualReviewRechecksBothTips
+  reviewPlan(reviewRequired, manual, starting(decision = sync))
+  returns starting(decision = sync)

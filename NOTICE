@@ -1,0 +1,6 @@
+Dispatch
+Copyright 2026 Legacy Code and Dispatch contributors
+
+Dispatch uses Buttermilk for application logic and Rune for the native
+interface. Third-party attributions and license texts are provided in
+THIRD_PARTY_LICENSES.md.

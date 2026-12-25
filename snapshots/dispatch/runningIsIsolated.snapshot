@@ -1,0 +1,3 @@
+test runningIsIsolated
+  checkIsolation(runBuild)
+  returns separateIdentities

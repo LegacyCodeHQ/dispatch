@@ -1,0 +1,3 @@
+test bundlingDispatchUsesDevelopment
+  applicationIdentity(bundleBuild)
+  returns (identity = development, name = "Dispatch Dev", bundle = "com.legacycode.dispatch.dev", location = "Library/Application Support/Dispatch Dev/configuration.json", applicationIcon = gridIcon, menuIcon = branchWithChevrons)

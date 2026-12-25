@@ -1,0 +1,3 @@
+test replaceOnlyMissingPushTarget
+  replaceRemovedRemote((pull = (remote = "A", branch = "trunk"), push = (remote = "B", branch = "release")), "B", "X")
+  returns (pull = (remote = "A", branch = "trunk"), push = (remote = "X", branch = "release"))

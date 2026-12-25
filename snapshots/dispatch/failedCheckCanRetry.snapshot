@@ -1,0 +1,3 @@
+test failedCheckCanRetry
+  authTransition(authStillUnavailable, checkAccess, terminalRequired)
+  returns (phase = authChecking, request = verifySilently)

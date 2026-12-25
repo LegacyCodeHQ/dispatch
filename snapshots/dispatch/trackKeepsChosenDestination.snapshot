@@ -1,0 +1,3 @@
+test trackKeepsChosenDestination
+  destinationFor(["origin", "fork"], assignRemote(remote = "fork"))
+  returns assignRemote(remote = "fork")

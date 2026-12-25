@@ -1,0 +1,5 @@
+test refreshReadsDenied
+  refreshOnboarding()
+  Notifications.permission()
+  LoginItem.status()
+  returns (permission = denied, login = needsApproval)

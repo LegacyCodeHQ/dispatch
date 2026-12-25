@@ -1,0 +1,170 @@
+[
+  ["shape", "BranchDecision", "found(foundAt:EpochMinutes)|asked|tracked|leftAlone"],
+  ["shape", "Divergence", "notDiverged|behindBy(count:CommitCount)|divergedBy(ahead:CommitCount,behind:CommitCount)"],
+  ["let", "@config", ["", "onboarding", "$onboarding", "policy", "$policy", "repositories", "$repos"]],
+  ["let", "@repo", ["", "path", "$path", "remote", "$remote", "overrides", "$overrides"]],
+  ["let", "@group", ["", "repository", "@repo", "branches", "$branches"]],
+  ["let", "@policy", ["", "pushesPerHour", "$rate", "direction", "$dir", "retries", "$retries"]],
+  [
+    "let",
+    "@state",
+    [
+      "",
+      "lastSuccess",
+      "$prior",
+      "lastAttemptAt",
+      "$time",
+      "lastLocalHour",
+      "$hour",
+      "lastLocalMinute",
+      "$minute",
+      "lastSlotStart",
+      "$start",
+      "lastOutcome",
+      "$outcome",
+      "attempt",
+      "$attempt",
+      "divergence",
+      "$counts"
+    ]
+  ],
+  ["let", "@tracked", ["", "branch", "$branch", "decision", "$decision", "state", "@state"]],
+  [
+    "let",
+    "@row",
+    [
+      "",
+      "path",
+      "$path",
+      "branch",
+      "$branch",
+      "status",
+      "$status",
+      "tone",
+      "$tone",
+      "next",
+      "$next",
+      "fix",
+      "$fix",
+      "divergence",
+      "$counts"
+    ]
+  ],
+  [
+    "prove",
+    "status for diverged",
+    "statusOf",
+    ["diverged", "$attempt", "$retries"],
+    "diverged",
+    ["given", "retryHelps", ["diverged"], "$help"],
+    ["given", "retriesLeft", ["$attempt", "$retries"], "$left"],
+    ["given", "retryWaitOf", ["$help", "$left"], "$waiting"]
+  ],
+  [
+    "prove",
+    "row status and counts use the same history",
+    "menuRowOf",
+    ["$policy", "@repo", "@tracked", "$now", "$previous"],
+    "@row",
+    ["given", "effectivePolicy", ["$policy", "$overrides"], "@policy"],
+    ["given", "statusOf", ["$outcome", "$attempt", "$retries"], "$status"],
+    ["given", "toneOf", ["$status"], "$tone"],
+    ["given", "nextSyncOf", ["@policy", "@state", "$now", "$previous"], "$next"],
+    ["given", "fixFor", ["$status"], "$fix"]
+  ],
+  [
+    "folds",
+    "menu",
+    ["$previous", "@config", "$now"],
+    ["", "state", "$menuState", "notice", "$notice", "rows", "$rows", "newBranches", "$found"],
+    [["Notifications", "permission", []], "rows", "found", "saved", "state"],
+    [
+      ["rows", "$repos", [], "$rows", [["@group", "$prefixrows", "$suffix", ["more"]]]],
+      [
+        "more",
+        "$branches",
+        "$prefixrows",
+        "$suffix",
+        [
+          [
+            ["", "branch", "$branch", "decision", "tracked", "state", "@state"],
+            "$a",
+            "$b",
+            [],
+            [
+              "given",
+              "menuRowOf",
+              ["$policy", "@repo", ["", "branch", "$branch", "decision", "tracked", "state", "@state"], "$now", "$previous"],
+              "@row"
+            ],
+            ["append", "$a", "@row", "$b"]
+          ],
+          [["", "branch", "$branch", "decision", ["found", "foundAt", "$when"], "state", "@state"], "$a", "$a", []],
+          [["", "branch", "$branch", "decision", "asked", "state", "@state"], "$a", "$a", []],
+          [["", "branch", "$branch", "decision", "leftAlone", "state", "@state"], "$a", "$a", []]
+        ]
+      ],
+      ["found", "$repos", [], "$found", [["@group", "$prefixfound", "$suffix", ["more"]]]],
+      [
+        "more",
+        "$branches",
+        "$prefixfound",
+        "$suffix",
+        [
+          [["", "branch", "$branch", "decision", "tracked", "state", "@state"], "$a", "$a", []],
+          [
+            ["", "branch", "$branch", "decision", ["found", "foundAt", "$when"], "state", "@state"],
+            "$a",
+            "$b",
+            [],
+            ["append", "$a", ["", "path", "$path", "branch", "$branch"], "$b"]
+          ],
+          [
+            ["", "branch", "$branch", "decision", "asked", "state", "@state"],
+            "$a",
+            "$b",
+            [],
+            ["append", "$a", ["", "path", "$path", "branch", "$branch"], "$b"]
+          ],
+          [["", "branch", "$branch", "decision", "leftAlone", "state", "@state"], "$a", "$a", []]
+        ]
+      ],
+      ["saved", "$repos", "noRepositories", "$saved", [["@group", "$before", ["someRepositories", "tone", "calm"], []]]],
+      [
+        "state",
+        "$rows",
+        "$saved",
+        "$menuState",
+        [
+          ["@row", "noRepositories", ["someRepositories", "tone", "$tone"], []],
+          [
+            "@row",
+            ["someRepositories", "tone", "$prior"],
+            ["someRepositories", "tone", "$loud"],
+            [],
+            ["given", "louder", ["$prior", "$tone"], "$loud"]
+          ]
+        ]
+      ]
+    ],
+    ["answer", "Notifications", "permission", [], "$permission"],
+    ["given", "noticeFor", ["$permission"], "$notice"]
+  ],
+  ["prove", "counts for upToDate", "divergenceOf", ["upToDate"], "notDiverged"],
+  ["prove", "counts for ahead", "divergenceOf", ["ahead"], "notDiverged"],
+  ["prove", "counts for behind", "divergenceOf", ["behind"], "notDiverged"],
+  ["prove", "incoming commits keep their count", "divergenceOf", [["incoming", "count", "$count"]], ["behindBy", "count", "$count"]],
+  [
+    "prove",
+    "counts for diverged",
+    "divergenceOf",
+    [["diverged", "ahead", "$ahead", "behind", "$behind"]],
+    ["divergedBy", "ahead", "$ahead", "behind", "$behind"]
+  ],
+  ["prove", "counts for fetchUnreachable", "divergenceOf", ["fetchUnreachable"], "notDiverged"],
+  ["prove", "counts for pushReview", "divergenceOf", ["pushReview"], "notDiverged"],
+  ["prove", "counts for pushReceived", "divergenceOf", ["pushReceived"], "notDiverged"],
+  ["prove", "counts for branchAbsent", "divergenceOf", ["branchAbsent"], "notDiverged"],
+  ["prove", "counts for transferAccepted", "divergenceOf", ["transferAccepted"], "notDiverged"],
+  ["prove", "counts for pullReview", "divergenceOf", ["pullReview"], "notDiverged"]
+]

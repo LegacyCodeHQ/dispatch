@@ -1,0 +1,3 @@
+test retryStartsProviderAgain
+  authTransition(authSignInFailed, authPanelAction, providerAvailable)
+  returns (phase = authWorking, request = startProvider)

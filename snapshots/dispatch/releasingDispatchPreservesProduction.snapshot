@@ -1,0 +1,3 @@
+test releasingDispatchPreservesProduction
+  applicationIdentity(releaseBuild)
+  returns (identity = production, name = "Dispatch", bundle = "com.legacycode.dispatch", location = "Library/Application Support/Dispatch/configuration.json", applicationIcon = standardIcon, menuIcon = branchOnly)

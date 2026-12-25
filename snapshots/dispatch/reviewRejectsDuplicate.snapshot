@@ -1,0 +1,3 @@
+test reviewRejectsDuplicate
+  reviewBranches(["origin", "upstream"], [(branch = "main", choice = assignRemote(remote = "origin")), (branch = "main", choice = ignoreBranch)])
+  returns duplicateBranch

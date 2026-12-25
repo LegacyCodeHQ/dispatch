@@ -1,0 +1,3 @@
+test evidenceReplacesOnlyOneBranch
+  updateBranchEvidence([(branch = "main", id = "a"), (branch = "dev", id = "b")], "main", tracked, fastForwarded, observedCommit(id = "c"))
+  returns [(branch = "dev", id = "b"), (branch = "main", id = "c")]

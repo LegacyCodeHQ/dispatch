@@ -1,0 +1,3 @@
+test developmentIsIsolated
+  checkIsolation(bundleBuild)
+  returns separateIdentities

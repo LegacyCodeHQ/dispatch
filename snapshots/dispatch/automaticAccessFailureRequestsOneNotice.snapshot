@@ -1,0 +1,3 @@
+test automaticAccessFailureRequestsOneNotice
+  authTransition(authReady, authNeeded, providerAvailable)
+  returns (phase = authPaused, request = postAccessNotice)

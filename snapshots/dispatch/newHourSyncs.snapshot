@@ -1,0 +1,7 @@
+test newHourSyncs
+  tick((instant = 29400063, localHour = 490001, localMinute = 3), (onboarding = onboarded, policy = (pushesPerHour = one, direction = pushAndPull, retries = retrying(count = oneRetry, delay = oneMinute)), repositories = [(repository = (path = "/code/app", remote = "origin", overrides = (pushesPerHour = inheritPushesPerHour, direction = inheritDirection, retries = inheritRetries)), branches = [(branch = "main", decision = tracked, state = (lastSuccess = noSuccess, lastAttemptAt = 29400000, lastLocalHour = 490000, lastLocalMinute = 0, lastSlotStart = 0, lastOutcome = pushed, attempt = firstTry, divergence = notDiverged))])]), (instant = 29400063, localHour = 490001, localMinute = 3), scheduled)
+  Git.local("/code/app", "origin")
+  Git.fetch("/code/app", "origin", "main")
+  Git.push("/code/app", "origin", "main")
+  Notifications.current("/code/app", "main")
+  returns (onboarding = onboarded, policy = (pushesPerHour = one, direction = pushAndPull, retries = retrying(count = oneRetry, delay = oneMinute)), repositories = [(repository = (path = "/code/app", remote = "origin", overrides = (pushesPerHour = inheritPushesPerHour, direction = inheritDirection, retries = inheritRetries)), branches = [(branch = "main", decision = tracked, state = (lastSuccess = noSuccess, lastAttemptAt = 29400063, lastLocalHour = 490001, lastLocalMinute = 3, lastSlotStart = 0, lastOutcome = unreachable, attempt = firstTry, divergence = notDiverged))])])

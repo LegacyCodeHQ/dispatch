@@ -1,0 +1,3 @@
+test setsTheGlobalRetries
+  setRetries((onboarding = onboarded, policy = (pushesPerHour = four, direction = pushAndPull, retries = noRetries), repositories = []), retrying(count = threeRetries, delay = oneMinute))
+  returns (onboarding = onboarded, policy = (pushesPerHour = four, direction = pushAndPull, retries = retrying(count = threeRetries, delay = oneMinute)), repositories = [])

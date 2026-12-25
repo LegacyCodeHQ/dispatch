@@ -1,0 +1,3 @@
+test reviewRejectsEmpty
+  reviewBranches(["origin", "upstream"], [(branch = "main", choice = ignoreBranch)])
+  returns noSelection

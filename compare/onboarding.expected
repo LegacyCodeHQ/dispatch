@@ -1,0 +1,125 @@
+launch none -> at(welcomeStep) window(welcomeStep) four pushAndPull retrying(oneRetry,oneMinute)
+launch onboarded -> menuBarOnly
+advance onboarded -> onboarded
+back onboarded -> onboarded
+dialog onboarded notARepository -> closed onboarded four pushAndPull noRetries []
+dialog onboarded notARepository -> closed onboarded four pushAndPull noRetries []
+dialog onboarded notARepository -> closed onboarded four pushAndPull noRetries []
+dialog onboarded notARepository -> closed onboarded four pushAndPull noRetries []
+dialog onboarded noRemote -> closed onboarded four pushAndPull noRetries []
+dialog onboarded noRemote -> closed onboarded four pushAndPull noRetries []
+dialog onboarded noRemote -> closed onboarded four pushAndPull noRetries []
+dialog onboarded noRemote -> closed onboarded four pushAndPull noRetries []
+dialog onboarded detached -> closed onboarded four pushAndPull noRetries []
+dialog onboarded detached -> closed onboarded four pushAndPull noRetries []
+dialog onboarded detached -> closed onboarded four pushAndPull noRetries []
+dialog onboarded detached -> closed onboarded four pushAndPull noRetries []
+dialog onboarded origin -> closed onboarded four pushAndPull noRetries []
+dialog onboarded origin -> closed onboarded four pushAndPull noRetries []
+dialog onboarded origin -> closed onboarded four pushAndPull noRetries []
+dialog onboarded origin -> closed onboarded four pushAndPull noRetries []
+dialog onboarded originBackup -> closed onboarded four pushAndPull noRetries []
+dialog onboarded originBackup -> closed onboarded four pushAndPull noRetries []
+dialog onboarded originBackup -> closed onboarded four pushAndPull noRetries []
+dialog onboarded originBackup -> closed onboarded four pushAndPull noRetries []
+launch at(welcomeStep) -> window(welcomeStep)
+advance at(welcomeStep) -> at(notificationsStep)
+back at(welcomeStep) -> at(welcomeStep)
+dialog at(welcomeStep) notARepository -> closed at(welcomeStep) four pushAndPull noRetries []
+dialog at(welcomeStep) notARepository -> closed at(welcomeStep) four pushAndPull noRetries []
+dialog at(welcomeStep) notARepository -> closed at(welcomeStep) four pushAndPull noRetries []
+dialog at(welcomeStep) notARepository -> closed at(welcomeStep) four pushAndPull noRetries []
+dialog at(welcomeStep) noRemote -> closed at(welcomeStep) four pushAndPull noRetries []
+dialog at(welcomeStep) noRemote -> closed at(welcomeStep) four pushAndPull noRetries []
+dialog at(welcomeStep) noRemote -> closed at(welcomeStep) four pushAndPull noRetries []
+dialog at(welcomeStep) noRemote -> closed at(welcomeStep) four pushAndPull noRetries []
+dialog at(welcomeStep) detached -> closed at(welcomeStep) four pushAndPull noRetries []
+dialog at(welcomeStep) detached -> closed at(welcomeStep) four pushAndPull noRetries []
+dialog at(welcomeStep) detached -> closed at(welcomeStep) four pushAndPull noRetries []
+dialog at(welcomeStep) detached -> closed at(welcomeStep) four pushAndPull noRetries []
+dialog at(welcomeStep) origin -> closed at(welcomeStep) four pushAndPull noRetries []
+dialog at(welcomeStep) origin -> closed at(welcomeStep) four pushAndPull noRetries []
+dialog at(welcomeStep) origin -> closed at(welcomeStep) four pushAndPull noRetries []
+dialog at(welcomeStep) origin -> closed at(welcomeStep) four pushAndPull noRetries []
+dialog at(welcomeStep) originBackup -> closed at(welcomeStep) four pushAndPull noRetries []
+dialog at(welcomeStep) originBackup -> closed at(welcomeStep) four pushAndPull noRetries []
+dialog at(welcomeStep) originBackup -> closed at(welcomeStep) four pushAndPull noRetries []
+dialog at(welcomeStep) originBackup -> closed at(welcomeStep) four pushAndPull noRetries []
+launch at(notificationsStep) -> window(notificationsStep)
+advance at(notificationsStep) -> at(loginStep)
+back at(notificationsStep) -> at(welcomeStep)
+dialog at(notificationsStep) notARepository -> closed at(notificationsStep) four pushAndPull noRetries []
+dialog at(notificationsStep) notARepository -> closed at(notificationsStep) four pushAndPull noRetries []
+dialog at(notificationsStep) notARepository -> closed at(notificationsStep) four pushAndPull noRetries []
+dialog at(notificationsStep) notARepository -> closed at(notificationsStep) four pushAndPull noRetries []
+dialog at(notificationsStep) noRemote -> closed at(notificationsStep) four pushAndPull noRetries []
+dialog at(notificationsStep) noRemote -> closed at(notificationsStep) four pushAndPull noRetries []
+dialog at(notificationsStep) noRemote -> closed at(notificationsStep) four pushAndPull noRetries []
+dialog at(notificationsStep) noRemote -> closed at(notificationsStep) four pushAndPull noRetries []
+dialog at(notificationsStep) detached -> closed at(notificationsStep) four pushAndPull noRetries []
+dialog at(notificationsStep) detached -> closed at(notificationsStep) four pushAndPull noRetries []
+dialog at(notificationsStep) detached -> closed at(notificationsStep) four pushAndPull noRetries []
+dialog at(notificationsStep) detached -> closed at(notificationsStep) four pushAndPull noRetries []
+dialog at(notificationsStep) origin -> closed at(notificationsStep) four pushAndPull noRetries []
+dialog at(notificationsStep) origin -> closed at(notificationsStep) four pushAndPull noRetries []
+dialog at(notificationsStep) origin -> closed at(notificationsStep) four pushAndPull noRetries []
+dialog at(notificationsStep) origin -> closed at(notificationsStep) four pushAndPull noRetries []
+dialog at(notificationsStep) originBackup -> closed at(notificationsStep) four pushAndPull noRetries []
+dialog at(notificationsStep) originBackup -> closed at(notificationsStep) four pushAndPull noRetries []
+dialog at(notificationsStep) originBackup -> closed at(notificationsStep) four pushAndPull noRetries []
+dialog at(notificationsStep) originBackup -> closed at(notificationsStep) four pushAndPull noRetries []
+launch at(loginStep) -> window(loginStep)
+advance at(loginStep) -> at(repositoryStep)
+back at(loginStep) -> at(notificationsStep)
+dialog at(loginStep) notARepository -> closed at(loginStep) four pushAndPull noRetries []
+dialog at(loginStep) notARepository -> closed at(loginStep) four pushAndPull noRetries []
+dialog at(loginStep) notARepository -> closed at(loginStep) four pushAndPull noRetries []
+dialog at(loginStep) notARepository -> closed at(loginStep) four pushAndPull noRetries []
+dialog at(loginStep) noRemote -> closed at(loginStep) four pushAndPull noRetries []
+dialog at(loginStep) noRemote -> closed at(loginStep) four pushAndPull noRetries []
+dialog at(loginStep) noRemote -> closed at(loginStep) four pushAndPull noRetries []
+dialog at(loginStep) noRemote -> closed at(loginStep) four pushAndPull noRetries []
+dialog at(loginStep) detached -> closed at(loginStep) four pushAndPull noRetries []
+dialog at(loginStep) detached -> closed at(loginStep) four pushAndPull noRetries []
+dialog at(loginStep) detached -> closed at(loginStep) four pushAndPull noRetries []
+dialog at(loginStep) detached -> closed at(loginStep) four pushAndPull noRetries []
+dialog at(loginStep) origin -> closed at(loginStep) four pushAndPull noRetries []
+dialog at(loginStep) origin -> closed at(loginStep) four pushAndPull noRetries []
+dialog at(loginStep) origin -> closed at(loginStep) four pushAndPull noRetries []
+dialog at(loginStep) origin -> closed at(loginStep) four pushAndPull noRetries []
+dialog at(loginStep) originBackup -> closed at(loginStep) four pushAndPull noRetries []
+dialog at(loginStep) originBackup -> closed at(loginStep) four pushAndPull noRetries []
+dialog at(loginStep) originBackup -> closed at(loginStep) four pushAndPull noRetries []
+dialog at(loginStep) originBackup -> closed at(loginStep) four pushAndPull noRetries []
+launch at(repositoryStep) -> window(repositoryStep)
+advance at(repositoryStep) -> onboarded
+back at(repositoryStep) -> at(loginStep)
+dialog at(repositoryStep) notARepository -> open at(repositoryStep)
+dialog at(repositoryStep) notARepository -> closed at(repositoryStep) four pushAndPull noRetries []
+dialog at(repositoryStep) notARepository -> inline notARepository /code/app backup at(repositoryStep) four pushAndPull noRetries []
+dialog at(repositoryStep) notARepository -> inline notARepository /code/app origin at(repositoryStep) four pushAndPull noRetries []
+dialog at(repositoryStep) noRemote -> open at(repositoryStep)
+dialog at(repositoryStep) noRemote -> closed at(repositoryStep) four pushAndPull noRetries []
+dialog at(repositoryStep) noRemote -> inline noRemote /code/app backup at(repositoryStep) four pushAndPull noRetries []
+dialog at(repositoryStep) noRemote -> inline noRemote /code/app origin at(repositoryStep) four pushAndPull noRetries []
+dialog at(repositoryStep) detached -> open at(repositoryStep)
+dialog at(repositoryStep) detached -> closed at(repositoryStep) four pushAndPull noRetries []
+dialog at(repositoryStep) detached -> inline detachedHead /code/app backup at(repositoryStep) four pushAndPull noRetries []
+dialog at(repositoryStep) detached -> inline detachedHead /code/app origin at(repositoryStep) four pushAndPull noRetries []
+dialog at(repositoryStep) origin -> open at(repositoryStep)
+dialog at(repositoryStep) origin -> closed at(repositoryStep) four pushAndPull noRetries []
+dialog at(repositoryStep) origin -> inline unknownRemote /code/app backup at(repositoryStep) four pushAndPull noRetries []
+dialog at(repositoryStep) origin -> closed onboarded four pushAndPull noRetries [/code/app:origin:inherit:inherit:inherit:[trunk:0:notYetAttempted:firstTry:notDiverged]]
+dialog at(repositoryStep) originBackup -> open at(repositoryStep)
+dialog at(repositoryStep) originBackup -> closed at(repositoryStep) four pushAndPull noRetries []
+dialog at(repositoryStep) originBackup -> closed onboarded four pushAndPull noRetries [/code/app:backup:inherit:inherit:inherit:[trunk:0:notYetAttempted:firstTry:notDiverged]]
+dialog at(repositoryStep) originBackup -> closed onboarded four pushAndPull noRetries [/code/app:origin:inherit:inherit:inherit:[trunk:0:notYetAttempted:firstTry:notDiverged]]
+refresh notAsked loginEnabled
+refresh notAsked loginDisabled
+refresh notAsked needsApproval
+refresh granted loginEnabled
+refresh granted loginDisabled
+refresh granted needsApproval
+refresh denied loginEnabled
+refresh denied loginDisabled
+refresh denied needsApproval

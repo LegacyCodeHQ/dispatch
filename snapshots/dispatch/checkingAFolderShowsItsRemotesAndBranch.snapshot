@@ -1,0 +1,4 @@
+test checkingAFolderShowsItsRemotesAndBranch
+  checkRepository((onboarding = onboarded, policy = (pushesPerHour = four, direction = pushAndPull, retries = noRetries), repositories = [(repository = (path = "/code/app", remote = "origin", overrides = (pushesPerHour = inheritPushesPerHour, direction = inheritDirection, retries = inheritRetries)), branches = [(branch = "main", decision = tracked, state = (lastSuccess = noSuccess, lastAttemptAt = 29400000, lastLocalHour = 490000, lastLocalMinute = 0, lastSlotStart = 0, lastOutcome = pushed, attempt = firstTry, divergence = notDiverged))])]), "/code/notes")
+  Git.inspect("/code/notes")
+  returns ready(remotes = ["origin", "backup"], branch = "trunk")

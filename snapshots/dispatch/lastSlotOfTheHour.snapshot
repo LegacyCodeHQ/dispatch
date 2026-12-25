@@ -1,0 +1,8 @@
+test lastSlotOfTheHour
+  tick((instant = 29400059, localHour = 490000, localMinute = 59), (onboarding = onboarded, policy = (pushesPerHour = six, direction = pushAndPull, retries = retrying(count = oneRetry, delay = oneMinute)), repositories = [(repository = (path = "/code/app", remote = "origin", overrides = (pushesPerHour = inheritPushesPerHour, direction = inheritDirection, retries = inheritRetries)), branches = [(branch = "main", decision = tracked, state = (lastSuccess = noSuccess, lastAttemptAt = 29400040, lastLocalHour = 490000, lastLocalMinute = 40, lastSlotStart = 40, lastOutcome = pushed, attempt = firstTry, divergence = notDiverged))])]), (instant = 29400059, localHour = 490000, localMinute = 59), scheduled)
+  Git.local("/code/app", "origin")
+  Git.fetch("/code/app", "origin", "main")
+  Git.push("/code/app", "origin", "main")
+  Notifications.current("/code/app", "main")
+  Notifications.summarize(somethingMoved(repositories = [(path = "/code/app", branch = "main", outcome = pushed)]))
+  returns (onboarding = onboarded, policy = (pushesPerHour = six, direction = pushAndPull, retries = retrying(count = oneRetry, delay = oneMinute)), repositories = [(repository = (path = "/code/app", remote = "origin", overrides = (pushesPerHour = inheritPushesPerHour, direction = inheritDirection, retries = inheritRetries)), branches = [(branch = "main", decision = tracked, state = (lastSuccess = syncedAt(instant = 29400059), lastAttemptAt = 29400059, lastLocalHour = 490000, lastLocalMinute = 59, lastSlotStart = 50, lastOutcome = pushed, attempt = firstTry, divergence = notDiverged))])])

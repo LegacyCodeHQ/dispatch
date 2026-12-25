@@ -1,0 +1,3 @@
+test evidenceStopTrackingClearsCommit
+  updateBranchEvidence([(branch = "main", id = "a"), (branch = "dev", id = "b")], "main", leftAlone, upToDate, observedCommit(id = "c"))
+  returns [(branch = "dev", id = "b")]

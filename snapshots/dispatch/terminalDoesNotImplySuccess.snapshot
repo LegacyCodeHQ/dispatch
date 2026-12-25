@@ -1,0 +1,3 @@
+test terminalDoesNotImplySuccess
+  authTransition(authPaused, authPanelAction, terminalRequired)
+  returns (phase = authPaused, request = openAccessTerminal)

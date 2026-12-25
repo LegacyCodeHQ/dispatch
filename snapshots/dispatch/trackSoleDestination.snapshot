@@ -1,0 +1,3 @@
+test trackSoleDestination
+  destinationFor(["origin"], awaitingDestination)
+  returns assignRemote(remote = "origin")

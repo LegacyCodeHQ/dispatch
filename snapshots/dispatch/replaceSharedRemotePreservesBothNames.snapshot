@@ -1,0 +1,3 @@
+test replaceSharedRemotePreservesBothNames
+  replaceRemovedRemote((pull = (remote = "A", branch = "trunk"), push = (remote = "A", branch = "release")), "A", "X")
+  returns (pull = (remote = "X", branch = "trunk"), push = (remote = "X", branch = "release"))

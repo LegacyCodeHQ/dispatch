@@ -1,0 +1,46 @@
+# Navigation plus the four repository dialog fixtures at step four.
+dispatch.bm
+firstConfiguration
+4
+step=advanceOnboarding
+step=backOnboarding
+case=successfulAddFinishesSetup:configuration
+case=failedAddKeepsDialogOpen:configuration
+case=cancellingReturnsToStepFour:configuration
+case=openingKeepsStepFour:configuration
+when=successfulAddFinishesSetup:onboarding.step:repositoryStep
+when=failedAddKeepsDialogOpen:onboarding.step:repositoryStep
+when=cancellingReturnsToStepFour:onboarding.step:repositoryStep
+when=openingKeepsStepFour:onboarding.step:repositoryStep
+probe=refreshReadsGranted:permission:granted
+probe=refreshReadsDenied:permission:denied
+probe=refreshReadsDenied:login:needsApproval
+probe=refreshReadsNotAsked:permission:notAsked
+deadlock
+keep=failedAddKeepsDialogOpen:policy
+keep=failedAddKeepsDialogOpen:repositories
+sticky=onboarding:onboarded
+goal=onboarding:onboarded
+replay=advanceOnboarding,advanceOnboarding,advanceOnboarding,failedAddKeepsDialogOpen
+
+# Navigation and recovery
+reach=onboarding.step:welcomeStep
+reach=onboarding.step:notificationsStep
+reach=onboarding.step:loginStep
+reach=onboarding.step:repositoryStep
+keep=backOnboarding:policy
+keep=backOnboarding:repositories
+keep=cancellingReturnsToStepFour:$
+keep=openingKeepsStepFour:$
+probe=refreshReadsGranted:login:loginEnabled
+probe=refreshReadsNotAsked:login:loginDisabled
+
+# Before step four, a submission must preserve the whole configuration.
+case=earlyAddIsIgnored:configuration
+when=earlyAddIsIgnored:onboarding.step:welcomeStep
+keep=earlyAddIsIgnored:$
+probe=successfulAddFinishesSetup:configuration.onboarding:onboarded
+probe=failedAddKeepsDialogOpen:$:dialogRefused
+probe=failedAddKeepsDialogOpen:problem:unknownRemote
+probe=failedAddKeepsDialogOpen:configuration.onboarding.step:repositoryStep
+coverage=onboarding.step

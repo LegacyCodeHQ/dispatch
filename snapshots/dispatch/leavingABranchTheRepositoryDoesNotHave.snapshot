@@ -1,0 +1,3 @@
+test leavingABranchTheRepositoryDoesNotHave
+  leaveBranchAlone((onboarding = onboarded, policy = (pushesPerHour = four, direction = pushAndPull, retries = retrying(count = oneRetry, delay = oneMinute)), repositories = [(repository = (path = "/code/app", remote = "origin", overrides = (pushesPerHour = inheritPushesPerHour, direction = inheritDirection, retries = inheritRetries)), branches = [(branch = "main", decision = tracked, state = (lastSuccess = noSuccess, lastAttemptAt = 29400015, lastLocalHour = 490000, lastLocalMinute = 15, lastSlotStart = 15, lastOutcome = pushed, attempt = firstTry, divergence = notDiverged))])]), "/code/app", "feature")
+  returns branchMissing

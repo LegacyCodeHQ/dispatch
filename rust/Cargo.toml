@@ -1,0 +1,14 @@
+# The Dispatch workspace. buttermilk-rust rewrites `generated` and `tests` from dispatch.bm on
+# every run and writes a file in `agent` only where none is; the Rune app joins as `app`.
+[workspace]
+members = ["generated", "tests", "agent", "app"]
+resolver = "3"
+
+# Rune and the other dependencies build optimised even in debug builds, so headless
+# snapshots and the snapshot check stay fast; the workspace's own crates do not.
+[profile.dev.package."*"]
+opt-level = 2
+
+# The snapshot check compares images pixel by pixel; it needs optimising to stay quick.
+[profile.dev.package.dispatch]
+opt-level = 2
