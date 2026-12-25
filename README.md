@@ -13,8 +13,14 @@ whether to recreate it. You can explore the rules behind decisions like
 this in [dispatch.bm](dispatch.bm) and see how the [native app](rust/app)
 uses them.
 
-Buttermilk is under active development. As the language and Dispatch evolve,
-we’ll keep updating this example to reflect what we learn.
+> [!IMPORTANT]
+> **Buttermilk is under active development.** Dispatch uses experimental builds
+> of the Buttermilk compiler from the latest development branch. The language
+> syntax, compiler behavior, APIs, and generated code are subject to change
+> without notice.
+>
+> This repository will evolve alongside Buttermilk and may use features that
+> are not yet available in a stable release.
 
 ## License
 
