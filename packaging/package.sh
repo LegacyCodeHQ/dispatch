@@ -54,6 +54,7 @@ fi
 plutil -insert SUPublicEDKey -string "$public" "$plist"
 plutil -insert SUFeedURL -string "$base/latest/download/appcast.xml" "$plist"
 plutil -insert SUEnableAutomaticChecks -bool YES "$plist"
+plutil -insert SUAutomaticallyUpdate -bool YES "$plist"
 plutil -insert SURequireSignedFeed -bool YES "$plist"
 plutil -insert SURequireFeedBundleIdentifier -bool YES "$plist"
 plutil -insert SUVerifyUpdateBeforeExtraction -bool YES "$plist"
