@@ -20,6 +20,16 @@ when evaluating sync. Both app variants can perform real Git operations.
 Run `make release` to build the production app in rust/target/bundle.
 Distribution signing and notarization are separate steps.
 
+## Release version
+
+Set the three-part version in `rust/app/Cargo.toml` and increment `BUILD`
+in `rust/app/src/version.rs` for each release. Refresh `rust/Cargo.lock`
+after changing the package version. About shows both values.
+
+After `make release`, run `rust/target/release/dispatch --release-info`
+to print the version, build number, Git tag and disk image filename.
+The command only reports names. It creates no tags or disk images.
+
 ## Test
 
 Run `make app` with Python 3 available for the application tests, screenshot

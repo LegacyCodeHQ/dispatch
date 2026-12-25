@@ -494,7 +494,7 @@ pub fn view(t: &Theme, s: &Settings, on: On<'_, A>) -> El {
             .child(title(
                 t,
                 "About Dispatch",
-                concat!("Version ", env!("CARGO_PKG_VERSION")),
+                &crate::version::about(),
             ))
             .child(info(
                 t,

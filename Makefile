@@ -53,12 +53,17 @@ bundle release: notices $(RUNE_CLI)
 	cd rust && set -eu; \
 	bin=target/$(if $(filter release,$@),release,debug)/dispatch; \
 	name=$$("$$bin" --bundle-name); id=$$("$$bin" --bundle-id); \
+	version=$$("$$bin" --version); build=$$("$$bin" --build-number); \
 	icon=$$("$$bin" --bundle-icon); \
 	./target/tools/bin/rune bundle -p dispatch --bin dispatch --bin-path "$$bin" --name "$$name" --id "$$id" \
+		--version "$$version" --build-version "$$build" \
 		--resource ../LICENSE:Licenses/LICENSE --resource ../NOTICE:Licenses/NOTICE \
 		--resource ../TRADEMARKS.md:Licenses/TRADEMARKS.md \
 		--resource ../THIRD_PARTY_LICENSES.md:Licenses/THIRD_PARTY_LICENSES.md \
-		--icon "$$icon" --usage LSUIElement=1 --format app --out-dir "$(BUNDLE_OUT)"
+		--icon "$$icon" --usage LSUIElement=1 --format app --out-dir "$(BUNDLE_OUT)"; \
+	plist="$(BUNDLE_OUT)/$$name.app/Contents/Info.plist"; \
+	test "$$(plutil -extract CFBundleShortVersionString raw "$$plist")" = "$$version"; \
+	test "$$(plutil -extract CFBundleVersion raw "$$plist")" = "$$build"
 
 run: bundle
 	cd rust && open "$(BUNDLE_OUT)/$$(target/debug/dispatch --bundle-name).app"

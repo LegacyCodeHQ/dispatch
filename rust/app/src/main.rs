@@ -12,8 +12,18 @@ const HEADLESS_FLAGS: &[&str] = &[
 ];
 
 fn main() {
+    use dispatch_app::version;
     let identity = &dispatch_app::identity::BUILD;
     match std::env::args().nth(1).as_deref() {
+        Some("--version") => return println!("{}", version::VERSION),
+        Some("--build-number") => return println!("{}", version::BUILD),
+        Some("--release-info") => {
+            println!("version={}", version::VERSION);
+            println!("build={}", version::BUILD);
+            println!("tag={}", version::tag());
+            println!("dmg={}", version::dmg());
+            return;
+        }
         Some("--bundle-name") => return println!("{}", identity.name.0),
         Some("--bundle-id") => return println!("{}", identity.bundle.0),
         Some("--bundle-icon") => return println!("{}", dispatch_app::identity::icon_path()),

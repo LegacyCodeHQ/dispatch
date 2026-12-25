@@ -233,7 +233,7 @@ fn about(t: &Theme, pane: El) -> El {
         row().gap(10.0).items_center().child(icon(glyph, 16.0).color(t.accent))
             .child(line(words, ty::BODY).color(t.text))
     };
-    pane.child(title(t, "About Dispatch", line(concat!("Version ", env!("CARGO_PKG_VERSION")), ty::CALLOUT).color(t.text_2)))
+    pane.child(title(t, "About Dispatch", line(crate::version::about(), ty::CALLOUT).color(t.text_2)))
         .child(text("Manage every repo,\nback up every branch").font(ty::DISPLAY).color(t.text))
         .child(col().w_full().gap(10.0).px(14.0).py(14.0).radius(radius::MD).fill(t.surface_2)
             .child(promise(&icons::ARROW_UP_FROM_LINE, "Pushes your local commits"))

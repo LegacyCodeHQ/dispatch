@@ -20,6 +20,7 @@ pub mod gallery;
 mod review_examples;
 pub mod icons;
 pub mod identity;
+pub mod version;
 pub mod present;
 pub mod screens;
 pub mod shell;
