@@ -37,8 +37,17 @@ print(key.publicKey.rawRepresentation.base64EncodedString())' "$work/key")
     keys=(--ed-key-file "$work/key")
     base=https://example.invalid/releases
 else
-    public=$("$sdk/bin/generate_keys" --account com.legacycode.dispatch -p)
-    keys=(--account com.legacycode.dispatch)
+    if [[ -n ${DISPATCH_UPDATE_KEY:-} ]]; then
+        public=$(swift packaging/public-key.swift "$DISPATCH_UPDATE_KEY")
+        keys=(--ed-key-file "$DISPATCH_UPDATE_KEY")
+    else
+        public=$("$sdk/bin/generate_keys" --account com.legacycode.dispatch -p)
+        keys=(--account com.legacycode.dispatch)
+    fi
+    if [[ "$public" != "$(cat packaging/update-public-key)" ]]; then
+        echo "Signing key does not match the installed update key" >&2
+        exit 1
+    fi
     base="https://github.com/$repo/releases"
 fi
 [[ "$public" =~ ^[A-Za-z0-9+/]{43}=$ ]] || exit 1
@@ -49,7 +58,11 @@ plutil -insert SURequireSignedFeed -bool YES "$plist"
 plutil -insert SUVerifyUpdateBeforeExtraction -bool YES "$plist"
 sign() { codesign --force "${signing[@]}" --sign "$identity" "$1"; }
 notarize() {
-    xcrun notarytool submit "$1" --keychain-profile "$NOTARY_PROFILE" --wait --output-format plist > "$work/result.plist"
+    local args=(--keychain-profile "$NOTARY_PROFILE")
+    if [[ -n ${DISPATCH_NOTARY_CHAIN:-} ]]; then
+        args+=(--keychain "$DISPATCH_NOTARY_CHAIN")
+    fi
+    xcrun notarytool submit "$1" "${args[@]}" --wait --output-format plist > "$work/result.plist"
     if [[ $(plutil -extract status raw "$work/result.plist") != Accepted ]]; then
         plutil -p "$work/result.plist" >&2
         exit 1
@@ -80,6 +93,8 @@ hdiutil create -fs HFS+ -format UDZO -volname Dispatch -srcfolder "$work/image" 
 if [[ $mode == distribution ]]; then
     codesign --timestamp --sign "$identity" "$dmg"
     notarize "$dmg" "$dmg"
+    spctl -a -vv -t execute "$app"
+    spctl -a -vv -t open --context context:primary-signature "$dmg"
 fi
 hdiutil verify "$dmg"
 "$sdk/bin/generate_appcast" "${keys[@]}" --maximum-deltas 0 \

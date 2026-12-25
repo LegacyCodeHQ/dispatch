@@ -1,0 +1,55 @@
+name: Draft macOS release
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: dispatch-release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    if: github.repository == 'LegacyCodeHQ/dispatch'
+    runs-on: macos-15
+    timeout-minutes: 60
+    environment: release
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Check source and architecture
+        run: |
+          test "$(uname -m)" = arm64
+          git merge-base --is-ancestor HEAD origin/main
+          test "$(git rev-parse HEAD)" = "$(git rev-parse "$GITHUB_REF^{commit}")"
+      - name: Build and test the tagged version
+        run: |
+          make release
+          bash packaging/check-tag.sh "$GITHUB_REF_NAME"
+          bash packaging/test-release.sh
+          (cd rust && cargo test --locked -p dispatch)
+          make sparkle-sdk
+          bash packaging/link.sh "$PWD/rust/target/sparkle-$(cat packaging/sparkle-version)"
+      - name: Sign, notarize and verify
+        env:
+          CERTIFICATE_BASE64: ${{ secrets.CERTIFICATE_BASE64 }}
+          CERTIFICATE_PASSWORD: ${{ secrets.CERTIFICATE_PASSWORD }}
+          NOTARY_KEY_BASE64: ${{ secrets.NOTARY_KEY_BASE64 }}
+          NOTARY_KEY_ID: ${{ secrets.NOTARY_KEY_ID }}
+          NOTARY_ISSUER: ${{ secrets.NOTARY_ISSUER }}
+          SPARKLE_KEY: ${{ secrets.SPARKLE_KEY }}
+        run: bash packaging/ci-sign.sh
+      - name: Create draft for review
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cd "rust/target/distribution/$GITHUB_REF_NAME"
+          gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" \
+            --draft --verify-tag --title "Dispatch ${GITHUB_REF_NAME#v}" \
+            --generate-notes "Dispatch-${GITHUB_REF_NAME#v}.dmg" appcast.xml

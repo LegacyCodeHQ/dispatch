@@ -85,3 +85,28 @@ to the matching GitHub release and mark it latest. The build never publishes.
 Dispatch checks releases/latest/download/appcast.xml automatically. The feed
 references the versioned DMG for that release. Sparkle prompts before installation.
 Test an upgrade from the previous installed version before rollout.
+
+### GitHub draft releases
+
+Protect the `release` environment with a required reviewer and restrict it
+to version tags. Restrict creation and movement of `v*` tags to trusted
+maintainers. Review the tagged commit and workflow before approving a run.
+Configure these environment secrets only in the release repository.
+
+| Secret | Value |
+| --- | --- |
+| CERTIFICATE_BASE64 | Base64 of the password-protected Developer ID Application .p12 including its signing key |
+| CERTIFICATE_PASSWORD | Password for that .p12 |
+| NOTARY_KEY_BASE64 | Base64 of the App Store Connect team .p8 file |
+| NOTARY_KEY_ID | App Store Connect key ID |
+| NOTARY_ISSUER | Issuer ID for that team key |
+| SPARKLE_KEY | Contents of the Sparkle key export, already base64 encoded |
+
+Keep signing material outside the checkout. The public key in
+`packaging/update-public-key` must match the key trusted by installed apps.
+The signing job uses a temporary Keychain on a GitHub-hosted Apple Silicon
+runner. The version tag must match the package version and point to a
+commit on main. Run `make release && bash packaging/test-release.sh` locally
+to check tag validation. Pushing the version tag triggers the workflow.
+Review the draft and test its assets before manually publishing it.
+A draft's assets are unavailable to the public updater.
