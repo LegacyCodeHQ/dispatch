@@ -57,3 +57,31 @@ Dependencies, fonts and third-party icons retain their own licenses.
 See [Third-party licenses](THIRD_PARTY_LICENSES.md). After changing the
 dependency lockfile or bundled assets, run `python3 rust/notices.py --write`
 and review the result before committing.
+
+## Disk images and updates
+
+Run `make dmg` on macOS with Xcode installed for a local preview under
+`rust/target/preview/`. It uses ad hoc code signing, a disposable Sparkle
+key and an inactive feed URL. Never distribute the preview. It uses the
+production bundle identifier and storage.
+
+For distribution, use a dedicated signing Mac with a Developer ID Application
+certificate and a saved notarytool Keychain profile. Run `make sparkle-sdk`,
+then create the signing key once and securely back it up following the
+[Sparkle instructions](https://sparkle-project.org/documentation/).
+
+    rust/target/sparkle-$(cat packaging/sparkle-version)/bin/generate_keys --account com.legacycode.dispatch
+
+Keep this key and the public repository URL stable across releases. Set
+`DEVELOPER_ID` to the full certificate name, `NOTARY_PROFILE` to the profile
+name and `GITHUB_REPOSITORY` to the public owner/repository. Run
+`make distribution` to sign, submit the app and image to Apple for
+notarization, staple the tickets and generate a signed Sparkle feed.
+The image targets the build Mac's architecture. Use the same architecture
+for every release on this feed.
+
+After verification, attach both files under `rust/target/distribution/<tag>/`
+to the matching GitHub release and mark it latest. The build never publishes.
+Dispatch checks releases/latest/download/appcast.xml automatically. The feed
+references the versioned DMG for that release. Sparkle prompts before installation.
+Test an upgrade from the previous installed version before rollout.

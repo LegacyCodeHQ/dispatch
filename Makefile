@@ -67,3 +67,11 @@ bundle release: notices $(RUNE_CLI)
 
 run: bundle
 	cd rust && open "$(BUNDLE_OUT)/$$(target/debug/dispatch --bundle-name).app"
+
+.PHONY: sparkle-sdk dmg distribution
+sparkle-sdk:
+	bash packaging/sdk.sh
+
+dmg distribution: release sparkle-sdk
+	bash packaging/link.sh "$(CURDIR)/rust/target/sparkle-$$(cat packaging/sparkle-version)"
+	bash packaging/package.sh $(if $(filter distribution,$@),distribution,preview)
