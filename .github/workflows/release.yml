@@ -1,4 +1,4 @@
-name: Draft macOS release
+name: Publish macOS release
 on:
   push:
     tags: ['v*']
@@ -12,7 +12,7 @@ concurrency:
 
 jobs:
   release:
-    if: github.repository == 'LegacyCodeHQ/dispatch'
+    if: github.repository == 'LegacyCodeHQ/dispatch' && github.event.deleted == false
     runs-on: macos-15
     timeout-minutes: 60
     environment: release
@@ -45,11 +45,11 @@ jobs:
           NOTARY_ISSUER: ${{ secrets.NOTARY_ISSUER }}
           SPARKLE_KEY: ${{ secrets.SPARKLE_KEY }}
         run: bash packaging/ci-sign.sh
-      - name: Create draft for review
+      - name: Publish signed release and update feed
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           cd "rust/target/distribution/$GITHUB_REF_NAME"
           gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" \
-            --draft --verify-tag --title "Dispatch ${GITHUB_REF_NAME#v}" \
+            --verify-tag --title "Dispatch ${GITHUB_REF_NAME#v}" \
             --generate-notes "Dispatch-${GITHUB_REF_NAME#v}.dmg" appcast.xml

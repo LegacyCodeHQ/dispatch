@@ -80,17 +80,15 @@ notarization, staple the tickets and generate a signed Sparkle feed.
 The image targets the build Mac's architecture. Use the same architecture
 for every release on this feed.
 
-After verification, attach both files under `rust/target/distribution/<tag>/`
-to the matching GitHub release and mark it latest. The build never publishes.
-Dispatch checks releases/latest/download/appcast.xml automatically. The feed
+Local builds write files under `rust/target/distribution/<tag>/` without publishing.
+Dispatch checks `releases/latest/download/appcast.xml` automatically. The feed
 references the versioned DMG for that release. Sparkle prompts before installation.
-Test an upgrade from the previous installed version before rollout.
 
-### GitHub draft releases
+### Automatic GitHub releases
 
-Protect the `release` environment with a required reviewer and restrict it
-to version tags. Restrict creation and movement of `v*` tags to trusted
-maintainers. Review the tagged commit and workflow before approving a run.
+Restrict the `release` environment to `v*` tags without required reviewers.
+Only repository administrators should be able to create, move or delete
+these tags. Pushing a version tag authorizes publication.
 Configure these environment secrets only in the release repository.
 
 | Secret | Value |
@@ -108,5 +106,7 @@ The signing job uses a temporary Keychain on a GitHub-hosted Apple Silicon
 runner. The version tag must match the package version and point to a
 commit on main. Run `make release && bash packaging/test-release.sh` locally
 to check tag validation. Pushing the version tag triggers the workflow.
-Review the draft and test its assets before manually publishing it.
-A draft's assets are unavailable to the public updater.
+After testing, signing, notarization and verification succeed, GitHub CLI
+uploads the DMG and signed appcast and publishes the release automatically.
+GitHub selects the latest release based on version and date. Use a new,
+increasing version for each public release. Never move a published tag.
