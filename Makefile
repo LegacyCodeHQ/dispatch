@@ -58,7 +58,7 @@ bundle release: notices $(RUNE_CLI)
 	./target/tools/bin/rune bundle -p dispatch --bin dispatch --bin-path "$$bin" --name "$$name" --id "$$id" \
 		--version "$$version" --build-version "$$build" \
 		--resource ../LICENSE:Licenses/LICENSE --resource ../NOTICE:Licenses/NOTICE \
-		--resource ../TRADEMARKS.md:Licenses/TRADEMARKS.md \
+		--resource ../BRANDING.md:Licenses/BRANDING.md \
 		--resource ../THIRD_PARTY_LICENSES.md:Licenses/THIRD_PARTY_LICENSES.md \
 		--icon "$$icon" --usage LSUIElement=1 --format app --out-dir "$(BUNDLE_OUT)"; \
 	plist="$(BUNDLE_OUT)/$$name.app/Contents/Info.plist"; \

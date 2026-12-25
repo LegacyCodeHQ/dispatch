@@ -20,4 +20,4 @@ we’ll keep updating this example to reflect what we learn.
 
 Dispatch is licensed under the [Apache License 2.0](LICENSE).
 See [NOTICE](NOTICE), [third-party licenses](THIRD_PARTY_LICENSES.md),
-and [trademarks](TRADEMARKS.md) for details.
+and [branding guidelines](BRANDING.md) for details.
