@@ -46,6 +46,7 @@ plutil -insert SUPublicEDKey -string "$public" "$plist"
 plutil -insert SUFeedURL -string "$base/latest/download/appcast.xml" "$plist"
 plutil -insert SUEnableAutomaticChecks -bool YES "$plist"
 plutil -insert SURequireSignedFeed -bool YES "$plist"
+plutil -insert SUVerifyUpdateBeforeExtraction -bool YES "$plist"
 sign() { codesign --force "${signing[@]}" --sign "$identity" "$1"; }
 notarize() {
     xcrun notarytool submit "$1" --keychain-profile "$NOTARY_PROFILE" --wait --output-format plist > "$work/result.plist"
@@ -62,6 +63,8 @@ for part in "$b"/XPCServices/*.xpc "$b/Autoupdate" "$b/Updater.app" "$framework"
 done
 codesign --verify --strict --deep "$app"
 bin="$contents/MacOS/dispatch"
+strings "$bin" | grep -Fx -- '--verify-updater-startup' >/dev/null
+"$bin" --verify-updater-startup
 "$bin" --release-info > "$work/info"
 tag=$(sed -n 's/^tag=//p' "$work/info")
 file=$(sed -n 's/^dmg=//p' "$work/info")
