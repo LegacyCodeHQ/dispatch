@@ -1191,6 +1191,8 @@ mod tests {
         assert_eq!(schedule(Some((50,true)), Some(65), 55), "Manually synced 5 minutes ago  ·  Next in 10 minutes");
         assert_eq!(schedule(Some((50,true)), None, 55), "Manually synced 5 minutes ago");
         assert_eq!(schedule(Some((55,false)), None, 55), "Synced just now");
+        assert_eq!(schedule(Some((55,true)), None, 55), "Manually synced just now");
+        assert_eq!(schedule(Some((55,true)), None, 56), "Manually synced 1 minute ago");
         let mut s = snapshot();
         let instant = s.now.instant.clone();
         s.configuration.repositories.0[1].branches.0[0].state.last_success = m::LastSuccess::ManuallySyncedAt { instant };

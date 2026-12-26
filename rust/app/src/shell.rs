@@ -3091,7 +3091,19 @@ mod tests {
         assert!(!rt.find_by_role("button","Sync now").unwrap().disabled);
         git(&work, &["commit","-q","--allow-empty","-m","manual"]);
         rt.click_by_role("button","Sync now");
-        frames_until(&mut rt, "manual sync while paused", |r| shows(r,"Manually synced just now"));
+        // The attempt and the redraw can fall on opposite sides of a minute boundary.
+        frames_until(&mut rt, "manual sync while paused", |r| {
+            matches!(branch(&r.state.snapshot, "main").map(|b| b.state.last_success),
+                Some(m::LastSuccess::ManuallySyncedAt { .. }))
+                && r.elements().iter().any(|e| e.text.as_deref()
+                    .is_some_and(|text| text.starts_with("Manually synced ") && !text.contains("Next")))
+        });
+        let head = |dir: &Path| {
+            let out = Process::new("git").arg("-C").arg(dir).args(["rev-parse", "refs/heads/main"]).output().unwrap();
+            assert!(out.status.success());
+            out.stdout
+        };
+        assert_eq!(head(&work), head(&dir.join("remote.git")));
         assert!(shows(&rt,"Auto-sync paused"));
         send(Command::SetPaused {path,paused:false});
         frames_until(&mut rt, "resumed", |r| !shows(r,"Auto-sync paused") && r.state.snapshot.paused.is_empty());
