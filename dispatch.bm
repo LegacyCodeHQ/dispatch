@@ -5923,3 +5923,242 @@ test rejectedProviderOffersRetryWithoutNotice {
 test retryStartsProviderAgain {
   authTransition(authSignInFailed, authPanelAction, providerAvailable)
 }
+
+test downloadAloneDoesNotOfferRestart {
+  updateTransition(updateChecking, downloadStarted, workIdle)
+}
+test preparedUpdateIsReady {
+  updateTransition(updateDownloading, updatePrepared, workIdle)
+}
+test restartWaitsForAllWork {
+  updateTransition(updateReady, restartRequested, workActive)
+}
+test cancelKeepsPreparedUpdate {
+  updateTransition(updateWaiting, cancelRestart, workActive)
+}
+test restartAfterLastOperation {
+  updateTransition(updateWaiting, workFinished, workIdle)
+}
+test duplicateRestartDoesNothing {
+  updateTransition(updateInstalling, restartRequested, workIdle)
+}
+test installErrorAllowsRetry {
+  updateTransition(updateInstalling, installationFailed, workIdle)
+}
+test retryWaitsForAllWork {
+  updateTransition(updateFailed, retryInstallation, workActive)
+}
+test cancelledAuthorizationRestoresAccess {
+  updateTransition(updateInstalling, installationCancelled, workIdle)
+}
+
+type UpdatePhase: updateIdle | updateChecking | updateDownloading | updateReady | updateWaiting | updateInstalling | updateFailed | retryWaiting
+type UpdateEvent: checkScheduled | downloadStarted | updatePrepared | backgroundEnded | restartRequested | retryInstallation | cancelRestart | workFinished | installationCancelled | installationFailed | relaunched
+type UpdateWork: workIdle | workActive
+type UpdateRequest: noUpdateRequest | checkSilently | installPrepared | retryPrepared
+type UpdatePlan: (phase: UpdatePhase, request: UpdateRequest)
+
+fn beginInstallation(work: UpdateWork, waiting: UpdatePhase, action: UpdateRequest): UpdatePlan {
+  return match work {
+    workActive => (phase = waiting, request = noUpdateRequest)
+    workIdle => (phase = updateInstalling, request = action)
+  }
+}
+
+entry fn updateTransition(phase: UpdatePhase, event: UpdateEvent, work: UpdateWork): UpdatePlan {
+  let unchanged: UpdatePlan = (phase = phase, request = noUpdateRequest)
+  let idle: UpdatePlan = (phase = updateIdle, request = noUpdateRequest)
+  let ready: UpdatePlan = (phase = updateReady, request = noUpdateRequest)
+  let failed: UpdatePlan = (phase = updateFailed, request = noUpdateRequest)
+  return match phase {
+    updateIdle => match event {
+      checkScheduled => (phase = updateChecking, request = checkSilently)
+      downloadStarted => unchanged
+      updatePrepared => ready
+      backgroundEnded => unchanged
+      restartRequested => unchanged
+      retryInstallation => unchanged
+      cancelRestart => unchanged
+      workFinished => unchanged
+      installationCancelled => unchanged
+      installationFailed => unchanged
+      relaunched => unchanged
+    }
+    updateChecking => match event {
+      checkScheduled => unchanged
+      downloadStarted => (phase = updateDownloading, request = noUpdateRequest)
+      updatePrepared => ready
+      backgroundEnded => idle
+      restartRequested => unchanged
+      retryInstallation => unchanged
+      cancelRestart => unchanged
+      workFinished => unchanged
+      installationCancelled => unchanged
+      installationFailed => unchanged
+      relaunched => unchanged
+    }
+    updateDownloading => match event {
+      checkScheduled => unchanged
+      downloadStarted => unchanged
+      updatePrepared => ready
+      backgroundEnded => idle
+      restartRequested => unchanged
+      retryInstallation => unchanged
+      cancelRestart => unchanged
+      workFinished => unchanged
+      installationCancelled => unchanged
+      installationFailed => unchanged
+      relaunched => unchanged
+    }
+    updateReady => match event {
+      checkScheduled => unchanged
+      downloadStarted => unchanged
+      updatePrepared => unchanged
+      backgroundEnded => unchanged
+      restartRequested => beginInstallation(work, updateWaiting, installPrepared)
+      retryInstallation => unchanged
+      cancelRestart => unchanged
+      workFinished => unchanged
+      installationCancelled => unchanged
+      installationFailed => unchanged
+      relaunched => unchanged
+    }
+    updateWaiting => match event {
+      checkScheduled => unchanged
+      downloadStarted => unchanged
+      updatePrepared => unchanged
+      backgroundEnded => unchanged
+      restartRequested => unchanged
+      retryInstallation => unchanged
+      cancelRestart => ready
+      workFinished => beginInstallation(work, updateWaiting, installPrepared)
+      installationCancelled => unchanged
+      installationFailed => unchanged
+      relaunched => unchanged
+    }
+    updateInstalling => match event {
+      checkScheduled => unchanged
+      downloadStarted => unchanged
+      updatePrepared => unchanged
+      backgroundEnded => unchanged
+      restartRequested => unchanged
+      retryInstallation => unchanged
+      cancelRestart => unchanged
+      workFinished => unchanged
+      installationCancelled => ready
+      installationFailed => failed
+      relaunched => idle
+    }
+    updateFailed => match event {
+      checkScheduled => unchanged
+      downloadStarted => unchanged
+      updatePrepared => unchanged
+      backgroundEnded => unchanged
+      restartRequested => unchanged
+      retryInstallation => beginInstallation(work, retryWaiting, retryPrepared)
+      cancelRestart => unchanged
+      workFinished => unchanged
+      installationCancelled => unchanged
+      installationFailed => unchanged
+      relaunched => unchanged
+    }
+    retryWaiting => match event {
+      checkScheduled => unchanged
+      downloadStarted => unchanged
+      updatePrepared => unchanged
+      backgroundEnded => unchanged
+      restartRequested => unchanged
+      retryInstallation => unchanged
+      cancelRestart => failed
+      workFinished => beginInstallation(work, retryWaiting, retryPrepared)
+      installationCancelled => unchanged
+      installationFailed => unchanged
+      relaunched => unchanged
+    }
+  }
+}
+
+test pendingRestartBlocksScheduledAndManualWork {
+  updateAccess(updateWaiting)
+}
+test installerCanQuitWhileCommandsAreLocked {
+  updateAccess(updateInstalling)
+}
+test readyDoesNotBlockApplicationCommands {
+  updateAccess(updateReady)
+}
+test failedInstallationRestoresApplicationAccess {
+  updateAccess(updateFailed)
+}
+
+type UpdateSurface: noUpdateNotice | readyNotice | waitingNotice | installationScreen | failureNotice
+type UpdateGate: normalAccess | drainOnly | installerOnly
+type UpdateAccess: (surface: UpdateSurface, gate: UpdateGate)
+
+entry fn updateAccess(phase: UpdatePhase): UpdateAccess {
+  return accessForPhase(phase)
+}
+
+fn accessForPhase(phase: UpdatePhase): UpdateAccess {
+  let background: UpdateAccess = (surface = noUpdateNotice, gate = normalAccess)
+  let waiting: UpdateAccess = (surface = waitingNotice, gate = drainOnly)
+  return match phase {
+    updateIdle => background
+    updateChecking => background
+    updateDownloading => background
+    updateReady => (surface = readyNotice, gate = normalAccess)
+    updateWaiting => waiting
+    retryWaiting => waiting
+    updateInstalling => (surface = installationScreen, gate = installerOnly)
+    updateFailed => (surface = failureNotice, gate = normalAccess)
+  }
+}
+
+type DispatchOperation: scheduledSync | manualSync | retrySync | backgroundCheck | addFolder | editSettings | navigatePanel | notificationClick | keyboardCommand | brandingLink | quitCommand | finishExistingWork | installerQuit | installerAuthorization
+type DispatchAdmission: passUpdateGate | blockedByUpdate
+
+entry fn admitDuringUpdate(phase: UpdatePhase, operation: DispatchOperation): DispatchAdmission {
+  let access: UpdateAccess = accessForPhase(phase)
+  let ordinary: DispatchAdmission = match access.gate {
+    normalAccess => passUpdateGate
+    drainOnly => blockedByUpdate
+    installerOnly => blockedByUpdate
+  }
+  let installer: DispatchAdmission = match access.gate {
+    normalAccess => blockedByUpdate
+    drainOnly => blockedByUpdate
+    installerOnly => passUpdateGate
+  }
+  return match operation {
+    scheduledSync => ordinary
+    manualSync => ordinary
+    retrySync => ordinary
+    backgroundCheck => ordinary
+    addFolder => ordinary
+    editSettings => ordinary
+    navigatePanel => ordinary
+    notificationClick => ordinary
+    keyboardCommand => ordinary
+    brandingLink => ordinary
+    quitCommand => ordinary
+    finishExistingWork => passUpdateGate
+    installerQuit => installer
+    installerAuthorization => installer
+  }
+}
+
+test waitingDoesNotStartRetry {
+  admitDuringUpdate(retryWaiting, retrySync)
+}
+test waitingLetsActiveSyncFinish {
+  admitDuringUpdate(updateWaiting, finishExistingWork)
+}
+test installationBlocksOpenSettingsEdits {
+  admitDuringUpdate(updateInstalling, editSettings)
+}
+test installationAcceptsInstallerQuit {
+  admitDuringUpdate(updateInstalling, installerQuit)
+}
+test backgroundCannotRequestAuthorization {
+  admitDuringUpdate(updateDownloading, installerAuthorization)
+}

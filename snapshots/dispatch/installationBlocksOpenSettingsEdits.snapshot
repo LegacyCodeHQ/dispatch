@@ -1,0 +1,3 @@
+test installationBlocksOpenSettingsEdits
+  admitDuringUpdate(updateInstalling, editSettings)
+  returns blockedByUpdate

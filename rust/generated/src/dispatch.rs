@@ -6232,6 +6232,276 @@ impl std::fmt::Display for AuthPlan {
     }
 }
 
+#[derive(Clone, Debug, PartialEq, Eq, Hash)]
+pub enum UpdatePhase {
+    UpdateIdle,
+    UpdateChecking,
+    UpdateDownloading,
+    UpdateReady,
+    UpdateWaiting,
+    UpdateInstalling,
+    UpdateFailed,
+    RetryWaiting,
+}
+
+impl Show for UpdatePhase {
+    fn show(&self) -> String {
+        match self {
+            UpdatePhase::UpdateIdle => String::from("updateIdle"),
+            UpdatePhase::UpdateChecking => String::from("updateChecking"),
+            UpdatePhase::UpdateDownloading => String::from("updateDownloading"),
+            UpdatePhase::UpdateReady => String::from("updateReady"),
+            UpdatePhase::UpdateWaiting => String::from("updateWaiting"),
+            UpdatePhase::UpdateInstalling => String::from("updateInstalling"),
+            UpdatePhase::UpdateFailed => String::from("updateFailed"),
+            UpdatePhase::RetryWaiting => String::from("retryWaiting"),
+        }
+    }
+}
+
+impl std::fmt::Display for UpdatePhase {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str(&self.show())
+    }
+}
+
+#[derive(Clone, Debug, PartialEq, Eq, Hash)]
+pub enum UpdateEvent {
+    CheckScheduled,
+    DownloadStarted,
+    UpdatePrepared,
+    BackgroundEnded,
+    RestartRequested,
+    RetryInstallation,
+    CancelRestart,
+    WorkFinished,
+    InstallationCancelled,
+    InstallationFailed,
+    Relaunched,
+}
+
+impl Show for UpdateEvent {
+    fn show(&self) -> String {
+        match self {
+            UpdateEvent::CheckScheduled => String::from("checkScheduled"),
+            UpdateEvent::DownloadStarted => String::from("downloadStarted"),
+            UpdateEvent::UpdatePrepared => String::from("updatePrepared"),
+            UpdateEvent::BackgroundEnded => String::from("backgroundEnded"),
+            UpdateEvent::RestartRequested => String::from("restartRequested"),
+            UpdateEvent::RetryInstallation => String::from("retryInstallation"),
+            UpdateEvent::CancelRestart => String::from("cancelRestart"),
+            UpdateEvent::WorkFinished => String::from("workFinished"),
+            UpdateEvent::InstallationCancelled => String::from("installationCancelled"),
+            UpdateEvent::InstallationFailed => String::from("installationFailed"),
+            UpdateEvent::Relaunched => String::from("relaunched"),
+        }
+    }
+}
+
+impl std::fmt::Display for UpdateEvent {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str(&self.show())
+    }
+}
+
+#[derive(Clone, Debug, PartialEq, Eq, Hash)]
+pub enum UpdateWork {
+    WorkIdle,
+    WorkActive,
+}
+
+impl Show for UpdateWork {
+    fn show(&self) -> String {
+        match self {
+            UpdateWork::WorkIdle => String::from("workIdle"),
+            UpdateWork::WorkActive => String::from("workActive"),
+        }
+    }
+}
+
+impl std::fmt::Display for UpdateWork {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str(&self.show())
+    }
+}
+
+#[derive(Clone, Debug, PartialEq, Eq, Hash)]
+pub enum UpdateRequest {
+    NoUpdateRequest,
+    CheckSilently,
+    InstallPrepared,
+    RetryPrepared,
+}
+
+impl Show for UpdateRequest {
+    fn show(&self) -> String {
+        match self {
+            UpdateRequest::NoUpdateRequest => String::from("noUpdateRequest"),
+            UpdateRequest::CheckSilently => String::from("checkSilently"),
+            UpdateRequest::InstallPrepared => String::from("installPrepared"),
+            UpdateRequest::RetryPrepared => String::from("retryPrepared"),
+        }
+    }
+}
+
+impl std::fmt::Display for UpdateRequest {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str(&self.show())
+    }
+}
+
+#[derive(Clone, Debug, PartialEq, Eq, Hash)]
+pub struct UpdatePlan {
+    pub phase: UpdatePhase,
+    pub request: UpdateRequest,
+}
+
+impl Show for UpdatePlan {
+    fn show(&self) -> String {
+        format!("(phase = {}, request = {})", self.phase.show(), self.request.show())
+    }
+}
+
+impl std::fmt::Display for UpdatePlan {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str(&self.show())
+    }
+}
+
+#[derive(Clone, Debug, PartialEq, Eq, Hash)]
+pub enum UpdateSurface {
+    NoUpdateNotice,
+    ReadyNotice,
+    WaitingNotice,
+    InstallationScreen,
+    FailureNotice,
+}
+
+impl Show for UpdateSurface {
+    fn show(&self) -> String {
+        match self {
+            UpdateSurface::NoUpdateNotice => String::from("noUpdateNotice"),
+            UpdateSurface::ReadyNotice => String::from("readyNotice"),
+            UpdateSurface::WaitingNotice => String::from("waitingNotice"),
+            UpdateSurface::InstallationScreen => String::from("installationScreen"),
+            UpdateSurface::FailureNotice => String::from("failureNotice"),
+        }
+    }
+}
+
+impl std::fmt::Display for UpdateSurface {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str(&self.show())
+    }
+}
+
+#[derive(Clone, Debug, PartialEq, Eq, Hash)]
+pub enum UpdateGate {
+    NormalAccess,
+    DrainOnly,
+    InstallerOnly,
+}
+
+impl Show for UpdateGate {
+    fn show(&self) -> String {
+        match self {
+            UpdateGate::NormalAccess => String::from("normalAccess"),
+            UpdateGate::DrainOnly => String::from("drainOnly"),
+            UpdateGate::InstallerOnly => String::from("installerOnly"),
+        }
+    }
+}
+
+impl std::fmt::Display for UpdateGate {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str(&self.show())
+    }
+}
+
+#[derive(Clone, Debug, PartialEq, Eq, Hash)]
+pub struct UpdateAccess {
+    pub surface: UpdateSurface,
+    pub gate: UpdateGate,
+}
+
+impl Show for UpdateAccess {
+    fn show(&self) -> String {
+        format!("(surface = {}, gate = {})", self.surface.show(), self.gate.show())
+    }
+}
+
+impl std::fmt::Display for UpdateAccess {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str(&self.show())
+    }
+}
+
+#[derive(Clone, Debug, PartialEq, Eq, Hash)]
+pub enum DispatchOperation {
+    ScheduledSync,
+    ManualSync,
+    RetrySync,
+    BackgroundCheck,
+    AddFolder,
+    EditSettings,
+    NavigatePanel,
+    NotificationClick,
+    KeyboardCommand,
+    BrandingLink,
+    QuitCommand,
+    FinishExistingWork,
+    InstallerQuit,
+    InstallerAuthorization,
+}
+
+impl Show for DispatchOperation {
+    fn show(&self) -> String {
+        match self {
+            DispatchOperation::ScheduledSync => String::from("scheduledSync"),
+            DispatchOperation::ManualSync => String::from("manualSync"),
+            DispatchOperation::RetrySync => String::from("retrySync"),
+            DispatchOperation::BackgroundCheck => String::from("backgroundCheck"),
+            DispatchOperation::AddFolder => String::from("addFolder"),
+            DispatchOperation::EditSettings => String::from("editSettings"),
+            DispatchOperation::NavigatePanel => String::from("navigatePanel"),
+            DispatchOperation::NotificationClick => String::from("notificationClick"),
+            DispatchOperation::KeyboardCommand => String::from("keyboardCommand"),
+            DispatchOperation::BrandingLink => String::from("brandingLink"),
+            DispatchOperation::QuitCommand => String::from("quitCommand"),
+            DispatchOperation::FinishExistingWork => String::from("finishExistingWork"),
+            DispatchOperation::InstallerQuit => String::from("installerQuit"),
+            DispatchOperation::InstallerAuthorization => String::from("installerAuthorization"),
+        }
+    }
+}
+
+impl std::fmt::Display for DispatchOperation {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str(&self.show())
+    }
+}
+
+#[derive(Clone, Debug, PartialEq, Eq, Hash)]
+pub enum DispatchAdmission {
+    PassUpdateGate,
+    BlockedByUpdate,
+}
+
+impl Show for DispatchAdmission {
+    fn show(&self) -> String {
+        match self {
+            DispatchAdmission::PassUpdateGate => String::from("passUpdateGate"),
+            DispatchAdmission::BlockedByUpdate => String::from("blockedByUpdate"),
+        }
+    }
+}
+
+impl std::fmt::Display for DispatchAdmission {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str(&self.show())
+    }
+}
+
 impl std::ops::Add for EpochMinutes {
     type Output = EpochMinutes;
 
@@ -10648,6 +10918,52 @@ pub fn auth_action(route: AuthRoute) -> AuthPlan {
     }
 }
 
+pub fn begin_installation(work: UpdateWork, waiting: UpdatePhase, action: UpdateRequest) -> UpdatePlan {
+    match work.clone() {
+        UpdateWork::WorkActive => {
+            let bm_match0_: UpdatePhase = waiting.clone();
+            let bm_match1_: UpdateRequest = UpdateRequest::NoUpdateRequest;
+            UpdatePlan { phase: bm_match0_.clone(), request: bm_match1_.clone() }
+        }
+        UpdateWork::WorkIdle => {
+            let bm_match2_: UpdatePhase = UpdatePhase::UpdateInstalling;
+            let bm_match3_: UpdateRequest = action.clone();
+            UpdatePlan { phase: bm_match2_.clone(), request: bm_match3_.clone() }
+        }
+    }
+}
+
+pub fn access_for_phase(phase: UpdatePhase) -> UpdateAccess {
+    let bm_match0_: UpdateSurface = UpdateSurface::NoUpdateNotice;
+    let bm_match1_: UpdateGate = UpdateGate::NormalAccess;
+    let background: UpdateAccess = UpdateAccess { surface: bm_match0_.clone(), gate: bm_match1_.clone() };
+    let bm_match2_: UpdateSurface = UpdateSurface::WaitingNotice;
+    let bm_match3_: UpdateGate = UpdateGate::DrainOnly;
+    let waiting: UpdateAccess = UpdateAccess { surface: bm_match2_.clone(), gate: bm_match3_.clone() };
+    match phase.clone() {
+        UpdatePhase::UpdateIdle => background.clone(),
+        UpdatePhase::UpdateChecking => background.clone(),
+        UpdatePhase::UpdateDownloading => background.clone(),
+        UpdatePhase::UpdateReady => {
+            let bm_match4_: UpdateSurface = UpdateSurface::ReadyNotice;
+            let bm_match5_: UpdateGate = UpdateGate::NormalAccess;
+            UpdateAccess { surface: bm_match4_.clone(), gate: bm_match5_.clone() }
+        }
+        UpdatePhase::UpdateWaiting => waiting.clone(),
+        UpdatePhase::RetryWaiting => waiting.clone(),
+        UpdatePhase::UpdateInstalling => {
+            let bm_match6_: UpdateSurface = UpdateSurface::InstallationScreen;
+            let bm_match7_: UpdateGate = UpdateGate::InstallerOnly;
+            UpdateAccess { surface: bm_match6_.clone(), gate: bm_match7_.clone() }
+        }
+        UpdatePhase::UpdateFailed => {
+            let bm_match8_: UpdateSurface = UpdateSurface::FailureNotice;
+            let bm_match9_: UpdateGate = UpdateGate::NormalAccess;
+            UpdateAccess { surface: bm_match8_.clone(), gate: bm_match9_.clone() }
+        }
+    }
+}
+
 pub static FRESH_STATE: std::sync::LazyLock<SyncState> = std::sync::LazyLock::new(|| SyncState { last_success: LastSuccess::NoSuccess, last_attempt_at: EpochMinutes(0), last_local_hour: LocalHour(0), last_local_minute: Minute(0), last_slot_start: Minute(0), last_outcome: SyncOutcome::NotYetAttempted, attempt: Attempt::FirstTry, divergence: Divergence::NotDiverged });
 
 pub static FIRST_CONFIGURATION: std::sync::LazyLock<Configuration> = std::sync::LazyLock::new(|| Configuration { onboarding: Onboarding::OnboardingAt { step: OnboardingStep::WelcomeStep }, policy: Policy { pushes_per_hour: PushesPerHour::Four, direction: Direction::PushAndPull, retries: Retries::Retrying { count: RetryCount::OneRetry, delay: RetryDelay::OneMinute } }, repositories: TrackedRepositories(Vec::new()) });
@@ -13916,5 +14232,212 @@ pub fn auth_transition(phase: AuthPhase, event: AuthEvent, route: AuthRoute) -> 
                 AuthEvent::CheckAccess => idle.clone(),
             }
         }
+    }
+}
+
+/// An entry point (dispatch.bm, line 5968): the platform calls it.
+pub fn update_transition(phase: UpdatePhase, event: UpdateEvent, work: UpdateWork) -> UpdatePlan {
+    let bm_match0_: UpdatePhase = phase.clone();
+    let bm_match1_: UpdateRequest = UpdateRequest::NoUpdateRequest;
+    let unchanged: UpdatePlan = UpdatePlan { phase: bm_match0_.clone(), request: bm_match1_.clone() };
+    let bm_match2_: UpdatePhase = UpdatePhase::UpdateIdle;
+    let bm_match3_: UpdateRequest = UpdateRequest::NoUpdateRequest;
+    let idle: UpdatePlan = UpdatePlan { phase: bm_match2_.clone(), request: bm_match3_.clone() };
+    let bm_match4_: UpdatePhase = UpdatePhase::UpdateReady;
+    let bm_match5_: UpdateRequest = UpdateRequest::NoUpdateRequest;
+    let ready: UpdatePlan = UpdatePlan { phase: bm_match4_.clone(), request: bm_match5_.clone() };
+    let bm_match6_: UpdatePhase = UpdatePhase::UpdateFailed;
+    let bm_match7_: UpdateRequest = UpdateRequest::NoUpdateRequest;
+    let failed: UpdatePlan = UpdatePlan { phase: bm_match6_.clone(), request: bm_match7_.clone() };
+    match phase.clone() {
+        UpdatePhase::UpdateIdle => {
+            match event.clone() {
+                UpdateEvent::CheckScheduled => {
+                    let bm_match8_: UpdatePhase = UpdatePhase::UpdateChecking;
+                    let bm_match9_: UpdateRequest = UpdateRequest::CheckSilently;
+                    UpdatePlan { phase: bm_match8_.clone(), request: bm_match9_.clone() }
+                }
+                UpdateEvent::DownloadStarted => unchanged.clone(),
+                UpdateEvent::UpdatePrepared => ready.clone(),
+                UpdateEvent::BackgroundEnded => unchanged.clone(),
+                UpdateEvent::RestartRequested => unchanged.clone(),
+                UpdateEvent::RetryInstallation => unchanged.clone(),
+                UpdateEvent::CancelRestart => unchanged.clone(),
+                UpdateEvent::WorkFinished => unchanged.clone(),
+                UpdateEvent::InstallationCancelled => unchanged.clone(),
+                UpdateEvent::InstallationFailed => unchanged.clone(),
+                UpdateEvent::Relaunched => unchanged.clone(),
+            }
+        }
+        UpdatePhase::UpdateChecking => {
+            match event.clone() {
+                UpdateEvent::CheckScheduled => unchanged.clone(),
+                UpdateEvent::DownloadStarted => {
+                    let bm_match11_: UpdatePhase = UpdatePhase::UpdateDownloading;
+                    let bm_match12_: UpdateRequest = UpdateRequest::NoUpdateRequest;
+                    UpdatePlan { phase: bm_match11_.clone(), request: bm_match12_.clone() }
+                }
+                UpdateEvent::UpdatePrepared => ready.clone(),
+                UpdateEvent::BackgroundEnded => idle.clone(),
+                UpdateEvent::RestartRequested => unchanged.clone(),
+                UpdateEvent::RetryInstallation => unchanged.clone(),
+                UpdateEvent::CancelRestart => unchanged.clone(),
+                UpdateEvent::WorkFinished => unchanged.clone(),
+                UpdateEvent::InstallationCancelled => unchanged.clone(),
+                UpdateEvent::InstallationFailed => unchanged.clone(),
+                UpdateEvent::Relaunched => unchanged.clone(),
+            }
+        }
+        UpdatePhase::UpdateDownloading => {
+            match event.clone() {
+                UpdateEvent::CheckScheduled => unchanged.clone(),
+                UpdateEvent::DownloadStarted => unchanged.clone(),
+                UpdateEvent::UpdatePrepared => ready.clone(),
+                UpdateEvent::BackgroundEnded => idle.clone(),
+                UpdateEvent::RestartRequested => unchanged.clone(),
+                UpdateEvent::RetryInstallation => unchanged.clone(),
+                UpdateEvent::CancelRestart => unchanged.clone(),
+                UpdateEvent::WorkFinished => unchanged.clone(),
+                UpdateEvent::InstallationCancelled => unchanged.clone(),
+                UpdateEvent::InstallationFailed => unchanged.clone(),
+                UpdateEvent::Relaunched => unchanged.clone(),
+            }
+        }
+        UpdatePhase::UpdateReady => {
+            match event.clone() {
+                UpdateEvent::CheckScheduled => unchanged.clone(),
+                UpdateEvent::DownloadStarted => unchanged.clone(),
+                UpdateEvent::UpdatePrepared => unchanged.clone(),
+                UpdateEvent::BackgroundEnded => unchanged.clone(),
+                UpdateEvent::RestartRequested => {
+                    let bm_match15_: UpdateWork = work.clone();
+                    let bm_match16_: UpdatePhase = UpdatePhase::UpdateWaiting;
+                    let bm_match17_: UpdateRequest = UpdateRequest::InstallPrepared;
+                    begin_installation(bm_match15_.clone(), bm_match16_.clone(), bm_match17_.clone())
+                }
+                UpdateEvent::RetryInstallation => unchanged.clone(),
+                UpdateEvent::CancelRestart => unchanged.clone(),
+                UpdateEvent::WorkFinished => unchanged.clone(),
+                UpdateEvent::InstallationCancelled => unchanged.clone(),
+                UpdateEvent::InstallationFailed => unchanged.clone(),
+                UpdateEvent::Relaunched => unchanged.clone(),
+            }
+        }
+        UpdatePhase::UpdateWaiting => {
+            match event.clone() {
+                UpdateEvent::CheckScheduled => unchanged.clone(),
+                UpdateEvent::DownloadStarted => unchanged.clone(),
+                UpdateEvent::UpdatePrepared => unchanged.clone(),
+                UpdateEvent::BackgroundEnded => unchanged.clone(),
+                UpdateEvent::RestartRequested => unchanged.clone(),
+                UpdateEvent::RetryInstallation => unchanged.clone(),
+                UpdateEvent::CancelRestart => ready.clone(),
+                UpdateEvent::WorkFinished => {
+                    let bm_match19_: UpdateWork = work.clone();
+                    let bm_match20_: UpdatePhase = UpdatePhase::UpdateWaiting;
+                    let bm_match21_: UpdateRequest = UpdateRequest::InstallPrepared;
+                    begin_installation(bm_match19_.clone(), bm_match20_.clone(), bm_match21_.clone())
+                }
+                UpdateEvent::InstallationCancelled => unchanged.clone(),
+                UpdateEvent::InstallationFailed => unchanged.clone(),
+                UpdateEvent::Relaunched => unchanged.clone(),
+            }
+        }
+        UpdatePhase::UpdateInstalling => {
+            match event.clone() {
+                UpdateEvent::CheckScheduled => unchanged.clone(),
+                UpdateEvent::DownloadStarted => unchanged.clone(),
+                UpdateEvent::UpdatePrepared => unchanged.clone(),
+                UpdateEvent::BackgroundEnded => unchanged.clone(),
+                UpdateEvent::RestartRequested => unchanged.clone(),
+                UpdateEvent::RetryInstallation => unchanged.clone(),
+                UpdateEvent::CancelRestart => unchanged.clone(),
+                UpdateEvent::WorkFinished => unchanged.clone(),
+                UpdateEvent::InstallationCancelled => ready.clone(),
+                UpdateEvent::InstallationFailed => failed.clone(),
+                UpdateEvent::Relaunched => idle.clone(),
+            }
+        }
+        UpdatePhase::UpdateFailed => {
+            match event.clone() {
+                UpdateEvent::CheckScheduled => unchanged.clone(),
+                UpdateEvent::DownloadStarted => unchanged.clone(),
+                UpdateEvent::UpdatePrepared => unchanged.clone(),
+                UpdateEvent::BackgroundEnded => unchanged.clone(),
+                UpdateEvent::RestartRequested => unchanged.clone(),
+                UpdateEvent::RetryInstallation => {
+                    let bm_match24_: UpdateWork = work.clone();
+                    let bm_match25_: UpdatePhase = UpdatePhase::RetryWaiting;
+                    let bm_match26_: UpdateRequest = UpdateRequest::RetryPrepared;
+                    begin_installation(bm_match24_.clone(), bm_match25_.clone(), bm_match26_.clone())
+                }
+                UpdateEvent::CancelRestart => unchanged.clone(),
+                UpdateEvent::WorkFinished => unchanged.clone(),
+                UpdateEvent::InstallationCancelled => unchanged.clone(),
+                UpdateEvent::InstallationFailed => unchanged.clone(),
+                UpdateEvent::Relaunched => unchanged.clone(),
+            }
+        }
+        UpdatePhase::RetryWaiting => {
+            match event.clone() {
+                UpdateEvent::CheckScheduled => unchanged.clone(),
+                UpdateEvent::DownloadStarted => unchanged.clone(),
+                UpdateEvent::UpdatePrepared => unchanged.clone(),
+                UpdateEvent::BackgroundEnded => unchanged.clone(),
+                UpdateEvent::RestartRequested => unchanged.clone(),
+                UpdateEvent::RetryInstallation => unchanged.clone(),
+                UpdateEvent::CancelRestart => failed.clone(),
+                UpdateEvent::WorkFinished => {
+                    let bm_match28_: UpdateWork = work.clone();
+                    let bm_match29_: UpdatePhase = UpdatePhase::RetryWaiting;
+                    let bm_match30_: UpdateRequest = UpdateRequest::RetryPrepared;
+                    begin_installation(bm_match28_.clone(), bm_match29_.clone(), bm_match30_.clone())
+                }
+                UpdateEvent::InstallationCancelled => unchanged.clone(),
+                UpdateEvent::InstallationFailed => unchanged.clone(),
+                UpdateEvent::Relaunched => unchanged.clone(),
+            }
+        }
+    }
+}
+
+/// An entry point (dispatch.bm, line 6098): the platform calls it.
+pub fn update_access(phase: UpdatePhase) -> UpdateAccess {
+    access_for_phase(phase.clone())
+}
+
+/// An entry point (dispatch.bm, line 6120): the platform calls it.
+pub fn admit_during_update(phase: UpdatePhase, operation: DispatchOperation) -> DispatchAdmission {
+    let bm_match0_: UpdatePhase = phase.clone();
+    let access: UpdateAccess = access_for_phase(bm_match0_.clone());
+    let access_gate: UpdateGate = access.gate.clone();
+    let bm_match1_: DispatchAdmission = match access_gate.clone() {
+        UpdateGate::NormalAccess => DispatchAdmission::PassUpdateGate,
+        UpdateGate::DrainOnly => DispatchAdmission::BlockedByUpdate,
+        UpdateGate::InstallerOnly => DispatchAdmission::BlockedByUpdate,
+    };
+    let ordinary: DispatchAdmission = bm_match1_.clone();
+    let access_gate2: UpdateGate = access.gate.clone();
+    let bm_match2_: DispatchAdmission = match access_gate2.clone() {
+        UpdateGate::NormalAccess => DispatchAdmission::BlockedByUpdate,
+        UpdateGate::DrainOnly => DispatchAdmission::BlockedByUpdate,
+        UpdateGate::InstallerOnly => DispatchAdmission::PassUpdateGate,
+    };
+    let installer: DispatchAdmission = bm_match2_.clone();
+    match operation.clone() {
+        DispatchOperation::ScheduledSync => ordinary.clone(),
+        DispatchOperation::ManualSync => ordinary.clone(),
+        DispatchOperation::RetrySync => ordinary.clone(),
+        DispatchOperation::BackgroundCheck => ordinary.clone(),
+        DispatchOperation::AddFolder => ordinary.clone(),
+        DispatchOperation::EditSettings => ordinary.clone(),
+        DispatchOperation::NavigatePanel => ordinary.clone(),
+        DispatchOperation::NotificationClick => ordinary.clone(),
+        DispatchOperation::KeyboardCommand => ordinary.clone(),
+        DispatchOperation::BrandingLink => ordinary.clone(),
+        DispatchOperation::QuitCommand => ordinary.clone(),
+        DispatchOperation::FinishExistingWork => DispatchAdmission::PassUpdateGate,
+        DispatchOperation::InstallerQuit => installer.clone(),
+        DispatchOperation::InstallerAuthorization => installer.clone(),
     }
 }

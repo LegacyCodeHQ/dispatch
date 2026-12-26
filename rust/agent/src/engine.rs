@@ -159,12 +159,15 @@ pub enum Command {
     Stop,
 }
 
+type Queued = (Command, Option<crate::updates::WorkLease>);
+
 /// The interface's handle on the engine.
 #[derive(Clone)]
 pub struct Engine {
     disconnected: Arc<std::sync::atomic::AtomicBool>,
     redraw: Arc<Mutex<dyn Fn() + Send>>,
-    commands: Arc<Sender<Command>>,
+    commands: Arc<Sender<Queued>>,
+    pub updates: crate::updates::Updates,
     snapshot: Arc<Mutex<Snapshot>>,
 }
 
@@ -221,7 +224,10 @@ impl Engine {
         work.refresh_history(&configuration, &mut activity);
         work.reconcile_periods(&configuration);
         let snapshot = Arc::new(Mutex::new(Snapshot { paused: work.paused.clone(), missing_local: work.missing_local.clone(), missing_folders: Default::default(), settings_failure: None, recovery: Default::default(), unavailable_remotes: Default::default(), manual: Default::default(), access: vec![], auth:vec![], access_success:None, offline: false, notification_periods: work.notification_periods.clone(), reviews: work.reviews.clone(), routes: work.routes.clone(), destinations: work.destinations.clone(), configuration: configuration.clone(), menu, now: now.clone(), syncing: false, storage_warning: StorageWarning::HideStorageWarning, startup_notice: notice.clone(), activity, queued: Default::default() }));
-        let (commands, inbox) = mpsc::channel();
+        let (commands, inbox) = mpsc::channel::<Queued>();
+        let updates = crate::updates::Updates::default();
+        let gate = updates.clone();
+        let startup = gate.begin(dispatch::DispatchOperation::BackgroundCheck);
         let redraw:Arc<Mutex<dyn Fn()+Send>>=Arc::new(Mutex::new(changed));
         let notify=redraw.clone();
         let worker = Worker {
@@ -249,7 +255,7 @@ impl Engine {
             // Start neither the scheduler nor the network monitor while the
             // notice is open. A retry reads the original path again.
             while dispatch::startup_access(worker.startup_notice.clone()) == SyncAvailability::Disabled {
-                match inbox.recv() {
+                match inbox.recv().map(|(command, _)| command) {
                     Ok(Command::RetryConfiguration) => {}
                     Ok(Command::Stop) | Err(_) => return,
                     _ => continue,
@@ -270,7 +276,7 @@ impl Engine {
                 signal.store(network==Network::Offline,std::sync::atomic::Ordering::Release);
                 if first.send(network.clone()).is_ok() { return; }
                 if let Some(channel) = weak.upgrade() {
-                    let _ = channel.send(Command::Connectivity(network));
+                    let _ = channel.send((Command::Connectivity(network), None));
                 }
             });
             let network = match &monitor {
@@ -280,9 +286,10 @@ impl Engine {
             drop(initial);
             if !worker.configuration.repositories.0.is_empty() { worker.inspect_addresses(); worker.notifications.restore_delivered(&worker.configuration, &worker.work.destinations, &worker.recovery); }
             worker.handle(Command::Connectivity(network));
-            worker.run(inbox);
+            drop(startup);
+            worker.run(inbox, gate);
         }).expect("the engine thread starts");
-        (Engine { commands, snapshot, disconnected, redraw }, window)
+        (Engine { commands, snapshot, disconnected, redraw, updates }, window)
     }
 
     pub fn snapshot(&self) -> Snapshot {
@@ -290,6 +297,16 @@ impl Engine {
     }
 
     pub fn send(&self, command: Command) {
+        use dispatch::DispatchOperation::*;
+        let operation = match &command {
+            Command::SyncNow { .. } | Command::Transfer { .. } => ManualSync,
+            Command::Refresh | Command::Connectivity(_) => BackgroundCheck,
+            Command::AddSelection { .. } | Command::AddRepository { .. } | Command::AddReviewed { .. } => AddFolder,
+            Command::Stop => QuitCommand,
+            _ => EditSettings,
+        };
+        let lease = self.updates.begin(operation);
+        if lease.is_none() && !matches!(command, Command::Stop) { return; }
         if !matches!(command, Command::RetryConfiguration | Command::Stop) {
             let snapshot = self.snapshot.lock().unwrap_or_else(|e| e.into_inner());
             if dispatch::startup_access(snapshot.startup_notice.clone()) == SyncAvailability::Disabled { return; }
@@ -321,7 +338,7 @@ impl Engine {
             }
             snapshot.queued.insert((path.clone(), branch.clone()));
         }
-        let _ = self.commands.send(command);
+        let _ = self.commands.send((command, lease));
     }
 
     /// Checks a folder for the add-repository sheet without waiting for a running sync: it only
@@ -369,24 +386,38 @@ fn until_next_minute() -> Duration {
 }
 
 impl Worker {
-    fn run(mut self, inbox: Receiver<Command>) {
+    fn run(mut self, inbox: Receiver<Queued>, gate: crate::updates::Updates) {
+        use dispatch::DispatchOperation::{BackgroundCheck, ScheduledSync};
+        let mut pending_network = None;
         loop {
-            match self.wait(&inbox, Instant::now() + until_next_minute()) {
-                Ok(Command::Stop) | Err(RecvTimeoutError::Disconnected) => return,
-                Ok(command) => self.handle(command),
-                Err(RecvTimeoutError::Timeout) => self.tick(Request::Scheduled),
+            if pending_network.is_some() && let Some(_lease) = gate.begin(BackgroundCheck) {
+                self.handle(Command::Connectivity(pending_network.take().unwrap()));
+            }
+            let scheduled = gate.allows(ScheduledSync);
+            let delay = if scheduled { until_next_minute() } else { Duration::from_millis(250) };
+            match self.wait(&inbox, Instant::now() + delay, &gate) {
+                Ok((Command::Stop, _)) | Err(RecvTimeoutError::Disconnected) => return,
+                Ok((Command::Connectivity(network), None)) => pending_network = Some(network),
+                Ok((command, _lease)) => self.handle(command),
+                Err(RecvTimeoutError::Timeout) if !scheduled => continue,
+                Err(RecvTimeoutError::Timeout) => {
+                    if let Some(_lease) = gate.begin(ScheduledSync) { self.tick(Request::Scheduled); }
+                }
             }
         }
     }
 
     // A save timeout stays inside this wait. Only the original minute
     // deadline can return Timeout to the scheduler.
-    fn wait(&mut self, inbox: &Receiver<Command>, tick: Instant) -> Result<Command, RecvTimeoutError> {
+    fn wait(&mut self, inbox: &Receiver<Queued>, tick: Instant, gate: &crate::updates::Updates) -> Result<Queued, RecvTimeoutError> {
         loop {
             let now = Instant::now();
             if now >= tick { return Err(RecvTimeoutError::Timeout); }
             let Some((due, _)) = self.pending_save else { return inbox.recv_timeout(tick - now); };
             if due <= now {
+                let Some(_lease) = gate.begin(dispatch::DispatchOperation::BackgroundCheck) else {
+                    return inbox.recv_timeout(tick - now);
+                };
                 self.try_save(true);
                 // Refresh the banner without running Git or refreshing the clock.
                 let warning = dispatch::storage_warning(self.save_retry());
@@ -1009,7 +1040,7 @@ mod tests {
             let now = Instant::now();
             worker.pending_save.as_mut().unwrap().0 = now + Duration::from_millis(5);
             let tick = now + Duration::from_millis(100);
-            assert!(matches!(worker.wait(&rx, tick), Err(RecvTimeoutError::Timeout)));
+            assert!(matches!(worker.wait(&rx, tick, &Default::default()), Err(RecvTimeoutError::Timeout)));
             assert!(Instant::now() >= tick);
         };
         wake(&mut worker);

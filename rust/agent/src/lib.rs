@@ -10,6 +10,7 @@ mod update_branch_evidence;
 mod change_period;
 mod change_branch_remote;
 pub mod engine;
+pub mod updates;
 mod open_setup;
 mod edit_setup;
 mod commit_setup;

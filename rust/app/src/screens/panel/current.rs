@@ -1,5 +1,6 @@
 //! The 400 pt menu-bar panel. Row indices always refer to the original menu.
 use super::*;
+mod update;
 use crate::view_model::{Fix, RepositoryStatus, RepositorySummary};
 use dispatch::{self as m, PanelPriority::*, RepositoryAttention::*, SyncPhase::*};
 use rune::{Family, Icon, ScrollSpec};
@@ -179,6 +180,10 @@ fn summary(t: &Theme, p: &Panel, repo: &RepositorySummary) -> El {
 }
 
 pub(crate) fn repository(t: &Theme, p: &Panel, repo: &RepositorySummary, actions: On<'_, PanelAct>) -> El {
+    repository_row(t,p,repo,actions,false)
+}
+
+fn repository_row(t:&Theme,p:&Panel,repo:&RepositorySummary,actions:On<'_,PanelAct>,read_only:bool)->El {
     let name = present::repository_name(&repo.path);
     let count: usize = repo.remotes.iter().map(|(_, rows)| rows.len()).sum();
     let new = p.menu.new_branches.iter().filter(|b| b.path == repo.path).count();
@@ -199,21 +204,21 @@ pub(crate) fn repository(t: &Theme, p: &Panel, repo: &RepositorySummary, actions
     if let Some(total) = repo.pending_pushes(&p.copy) {
         title = title.child(commit_badge(t, CommitMark::Outgoing, total));
     }
-    let item = on(
-        row()
+    let item = row()
             .key(format!("repo-{}", repo.path))
             .fill(t.pull_warning.alpha(0.20 * repo.flash_opacity))
-            .role("button")
-            .label(format!("Open {name}"))
+
             .w_full()
             .h(68.0)
             .px(16.0)
             .gap(10.0)
             .items_center()
+            .child(icon(&icons::FOLDER, 16.0).color(t.text_2).group_press().press_color(t.surface))
+            .child(col().grow(1.0).shrink().pb(1.0).gap(2.5).child(title).child(summary(t, p, repo)));
+    if read_only {return item;}
+    let item = on(item.role("button").label(format!("Open {name}"))
             .hover_fill(t.line)
             .press_group().press_fill(t.text_2)
-            .child(icon(&icons::FOLDER, 16.0).color(t.text_2).group_press().press_color(t.surface))
-            .child(col().grow(1.0).shrink().pb(1.0).gap(2.5).child(title).child(summary(t, p, repo)))
             .child(el().size(16.0, 16.0).center().child(icon(&icons::CHEVRON_RIGHT, 12.0).color(t.text_2).group_press().press_color(t.surface))),
         actions,
         PanelAct::OpenRepository(repo.path.clone()),
@@ -858,6 +863,17 @@ pub fn repository_panel(
     actions: On<'_, PanelAct>,
     rows: PanelRows<'_>,
 ) -> El {
+    panel_with_update(theme,p,page,actions,rows,(m::UpdateSurface::NoUpdateNotice,String::new()))
+}
+
+pub fn panel_with_update(
+    theme: &Theme,
+    p: &Panel,
+    page: &m::PanelPage,
+    actions: On<'_, PanelAct>,
+    rows: PanelRows<'_>,
+    state:(m::UpdateSurface,String),
+) -> El {
     let PanelRows { discovery_flash, drafts, ignored, stopped, untracked, observe_home } = rows;
     let mut palette = crate::theme::repository_theme(theme);
     if palette.dark {
@@ -873,6 +889,12 @@ pub fn repository_panel(
         .stroke(1.0, t.line)
         .clip_rounded(12.0);
 
+    match state.0 {
+        m::UpdateSurface::InstallationScreen => return update::installing(body,t),
+        m::UpdateSurface::WaitingNotice => return update::waiting(body,t,p,actions),
+        _ => {}
+    }
+    let notice=update::notice(t,&state.0,&state.1,actions);
     if matches!(p.menu.state, MenuState::NoRepositories) {
         body = body
             .child(
@@ -884,6 +906,7 @@ pub fn repository_panel(
                     .child(icon(&icons::GIT_BRANCH, 20.0).color(t.accent))
                     .child(line("Dispatch", NAME).color(t.text)),
             );
+        if let Some(update)=notice {body=body.child(update.key("update-inset"));}
         if p.storage_warning { body=body.child(storage_banner(t,true)); }
         if let Some(banner) = permission_banner(t,p.menu.notice,actions) { body=body.child(banner); }
         return body
@@ -1047,6 +1070,7 @@ pub fn repository_panel(
         body = body.child(header(t, p));
         // Six complete rows and five separators. The footer owns the final line.
         let mut max = 6.0 * 68.0 + 5.0;
+        if let Some(update)=notice {body=body.child(update.key("update-inset"));max-=64.;}
         if p.storage_warning {
             body=body.child(storage_banner(t,false));
             max-=116.0;

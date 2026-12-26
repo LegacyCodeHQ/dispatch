@@ -1,0 +1,3 @@
+test installationAcceptsInstallerQuit
+  admitDuringUpdate(updateInstalling, installerQuit)
+  returns passUpdateGate

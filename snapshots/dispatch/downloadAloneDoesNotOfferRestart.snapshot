@@ -1,0 +1,3 @@
+test downloadAloneDoesNotOfferRestart
+  updateTransition(updateChecking, downloadStarted, workIdle)
+  returns (phase = updateDownloading, request = noUpdateRequest)

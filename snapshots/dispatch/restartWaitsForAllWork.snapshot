@@ -1,0 +1,3 @@
+test restartWaitsForAllWork
+  updateTransition(updateReady, restartRequested, workActive)
+  returns (phase = updateWaiting, request = noUpdateRequest)

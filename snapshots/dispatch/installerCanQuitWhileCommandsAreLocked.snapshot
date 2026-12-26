@@ -1,0 +1,3 @@
+test installerCanQuitWhileCommandsAreLocked
+  updateAccess(updateInstalling)
+  returns (surface = installationScreen, gate = installerOnly)

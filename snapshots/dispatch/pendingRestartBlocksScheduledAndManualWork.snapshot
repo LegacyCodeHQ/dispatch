@@ -1,0 +1,3 @@
+test pendingRestartBlocksScheduledAndManualWork
+  updateAccess(updateWaiting)
+  returns (surface = waitingNotice, gate = drainOnly)

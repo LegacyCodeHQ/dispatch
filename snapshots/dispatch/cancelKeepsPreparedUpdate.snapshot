@@ -1,0 +1,3 @@
+test cancelKeepsPreparedUpdate
+  updateTransition(updateWaiting, cancelRestart, workActive)
+  returns (phase = updateReady, request = noUpdateRequest)

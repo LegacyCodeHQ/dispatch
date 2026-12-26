@@ -1,0 +1,3 @@
+test failedInstallationRestoresApplicationAccess
+  updateAccess(updateFailed)
+  returns (surface = failureNotice, gate = normalAccess)

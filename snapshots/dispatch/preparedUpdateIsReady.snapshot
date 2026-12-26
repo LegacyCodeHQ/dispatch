@@ -1,0 +1,3 @@
+test preparedUpdateIsReady
+  updateTransition(updateDownloading, updatePrepared, workIdle)
+  returns (phase = updateReady, request = noUpdateRequest)

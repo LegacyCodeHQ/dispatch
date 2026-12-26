@@ -1,0 +1,3 @@
+test duplicateRestartDoesNothing
+  updateTransition(updateInstalling, restartRequested, workIdle)
+  returns (phase = updateInstalling, request = noUpdateRequest)

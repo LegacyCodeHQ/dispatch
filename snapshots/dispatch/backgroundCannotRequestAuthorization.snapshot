@@ -1,0 +1,3 @@
+test backgroundCannotRequestAuthorization
+  admitDuringUpdate(updateDownloading, installerAuthorization)
+  returns blockedByUpdate

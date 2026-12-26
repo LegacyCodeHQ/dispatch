@@ -27,7 +27,7 @@ use crate::present;
 use crate::screens::Chrome;
 use crate::screens::add_repository::{AddAct, REMOTE_KEY, add_repository_with};
 use crate::screens::onboarding::{OnboardingAct, settings_notice};
-use crate::screens::panel::{PanelAct, TrackingDraft, repository_panel};
+use crate::screens::panel::{PanelAct, TrackingDraft, panel_with_update};
 use crate::screens::settings::{SettingsAct, popup_key, settings_with};
 use crate::theme::{Theme, grid};
 use crate::tray_icon;
@@ -67,13 +67,26 @@ fn shared() -> &'static Shared {
     try_shared().expect("the app's windows exist before anything is pressed")
 }
 
+fn admitted(op:m::DispatchOperation)->bool {
+    shared().engine.updates.allows(op)
+}
+
 fn send(command: Command) {
     shared().engine.send(command);
 }
 
+// Reserve before spawning, so even a queued folder scan is visible to the restart gate.
+fn background(task: impl FnOnce() + Send + 'static) {
+    let Some(lease) = shared().engine.updates.begin(m::DispatchOperation::BackgroundCheck) else {return};
+    std::thread::spawn(move || {
+        let _lease = lease;
+        task();
+    });
+}
+
 /// Runs `then` with the answer to a command once it comes, on a thread of its own.
 fn when<T: Send + 'static>(answer: Receiver<T>, then: impl FnOnce(T) + Send + 'static) {
-    std::thread::spawn(move || {
+    background(move || {
         if let Ok(value) = answer.recv() {
             then(value);
         }
@@ -87,6 +100,7 @@ pub fn store_path() -> PathBuf {
 
 /// Opens Buttermilk's page: "Built with Buttermilk" is a link the interface follows itself.
 fn open_buttermilk(tx: &mut Tx) {
+    if !admitted(m::DispatchOperation::BrandingLink) { return; }
     if let Err(err) = tx.open_url(BUTTERMILK_URL) {
         eprintln!("dispatch: couldn't open {BUTTERMILK_URL}: {err:?}");
     }
@@ -606,6 +620,7 @@ fn begin_flash(s: &mut PanelWindow, tx: &mut Tx, viewport: &'static str) {
 }
 
 fn poll_panel(s: &mut PanelWindow, now: f64, tx: &mut Tx) -> bool {
+    if !admitted(m::DispatchOperation::NavigatePanel) {return false;}
     let mut fading=false;
     if let Some((_,at))=&s.snapshot.access_success {
         let elapsed=at.elapsed().as_secs_f64();
@@ -740,7 +755,7 @@ impl PanelWindow {
         if self.snapshot.syncing || !PANEL_OPEN.load(Ordering::Relaxed) { return; }
         let request = self.count_request;
         let snapshot = self.snapshot.clone();
-        std::thread::spawn(move || {
+        background(move || {
             let labels = from_model::pending_labels(&snapshot);
             shared().panel.update(move |s, _| {
                 // A sync or a repository edit can replace the menu during the scan.
@@ -852,7 +867,7 @@ fn panel_view(s: &PanelWindow, cx: &mut Cx<PanelWindow>) -> El {
             tx.live_only();
         })),
     };
-    let body = repository_panel(&t, &model, &s.page, &panel_handler, rows);
+    let body = panel_with_update(&t, &model, &s.page, &panel_handler, rows, shared().engine.updates.view());
     let body = body.on_layout_tx(|s: &mut PanelWindow, rect, tx| {
         if (rect[3] - s.height).abs() > 0.5 {
             s.height = rect[3];
@@ -882,7 +897,7 @@ fn resolve_tracking(
     let path = m::RepositoryPath(path);
     let branch = m::Branch(branch);
     let saved = snapshot.destinations.get(&(path.clone(), branch.clone())).cloned();
-    std::thread::spawn(move || {
+    background(move || {
         let engine = &shared().engine;
         let remotes = engine.remotes(path.clone());
         let known = saved.or_else(|| engine.upstream(&path, &branch));
@@ -933,7 +948,7 @@ impl PanelWindow {
         let id = self.next_tracking_id;
         self.tracking.push(TrackingDraft {id,path:path.clone(),branch:branch.clone(),
             state:m::InboxDraft::Picking,lookup_failed:false,remotes:Vec::new(),selected:None});
-        std::thread::spawn(move || {
+        background(move || {
             let result = shared().engine.ignored_destination(&m::RepositoryPath(path),&m::Branch(branch));
             shared().panel.update(move |s,_| {
                 let Some(d) = s.tracking.iter_mut().find(|d| d.id==id) else {return};
@@ -1066,8 +1081,12 @@ impl PanelWindow {
 }
 
 fn panel_do(s: &mut PanelWindow, act: PanelAct, tx: &mut Tx) {
+    if !matches!(act,PanelAct::Update(_)) && !admitted(m::DispatchOperation::NavigatePanel) {return;}
     let path = m::RepositoryPath;
     match act {
+        PanelAct::Update(event) => {
+            shared().engine.updates.event(event);
+        }
         PanelAct::PickReplacement {path:p,removed} => {
             let key=(path(p),m::Remote(removed));
             let Some(review)=s.snapshot.recovery.get(&key).cloned() else{return};
@@ -1237,12 +1256,14 @@ fn panel_do(s: &mut PanelWindow, act: PanelAct, tx: &mut Tx) {
 }
 
 fn quit(tx: &mut Tx) {
+    if !admitted(m::DispatchOperation::QuitCommand) { return; }
     send(Command::Stop);
     tx.quit();
 }
 
 /// ⌘N, ⌘, and ⌘Q, as the panel's items show; Escape closes it.
 fn panel_key(s: &mut PanelWindow, ev: &KeyEvent, tx: &mut Tx) -> bool {
+    if !admitted(m::DispatchOperation::KeyboardCommand) { return true; }
     if s.picking_folder { return false; }
     match ev.key {
         Key::Command('n') => panel_do(s, PanelAct::AddRepository, tx),
@@ -1278,6 +1299,7 @@ struct SettingsWindow {
 
 /// Opens the settings window, on `pane` when one is given.
 fn open_settings(pane: Option<SettingsPane>) {
+    if !admitted(m::DispatchOperation::EditSettings) { return; }
     let sh = shared();
     send(Command::Refresh);
     let login = sh.engine.login_status();
@@ -1378,7 +1400,7 @@ fn pop_up<S: 'static>(
         menu = menu.item(PopupItem::new(id, label).checked(checked));
     }
     tx.popup_menu(menu, key, move |s: &mut S, picked, _| {
-        if let Some(id) = picked {
+        if admitted(m::DispatchOperation::EditSettings) && let Some(id) = picked {
             then(s, id);
         }
     });
@@ -1438,6 +1460,7 @@ fn remote_pair(s:&SettingsWindow,path:&str,branch:&str)->Option<(String,String)>
 }
 
 fn settings_do(s: &mut SettingsWindow, act: SettingsAct, tx: &mut Tx) {
+    if !admitted(m::DispatchOperation::EditSettings) { return; }
     let configuration = s.snapshot.configuration.clone();
     let global = configuration.policy.clone();
     let repository = |path: &str| {
@@ -1593,7 +1616,7 @@ fn settings_do(s: &mut SettingsWindow, act: SettingsAct, tx: &mut Tx) {
         SettingsAct::Remote {path,branch} | SettingsAct::Pick{path,branch,..} => {
             let Some(before)=remote_pair(s,&path,&branch) else{return};
             s.remote_problem=None;
-            std::thread::spawn(move || {
+            background(move || {
                 let remotes=shared().engine.remotes(m::RepositoryPath(path.clone()));
                 shared().settings.update(move |s,tx|{
                     if !matches!(&s.pane, SettingsPane::Repository { path: p } if p == &path) || remote_pair(s,&path,&branch).as_ref()!=Some(&before){return}
@@ -1682,7 +1705,7 @@ fn settings_do(s: &mut SettingsWindow, act: SettingsAct, tx: &mut Tx) {
 // The prompt can outlive a sync cycle. Never wait for a human on the engine or UI thread.
 fn request_notifications(then: impl FnOnce(m::Permission) + Send + 'static) {
     let engine = shared().engine.clone();
-    std::thread::spawn(move || {
+    background(move || {
         let permission = m::ask_for_notifications(&mut dispatch_agent::new_notifications_impl());
         dispatch_agent::platform_log::record(&format!("notifications.decision result={permission:?}"));
         then(permission);
@@ -1720,6 +1743,7 @@ fn review_handler(act: Act) -> Option<TxHandler> {
 }
 
 fn review_do(s: &mut AddWindow, act: Act, tx: &mut Tx) {
+    if !admitted(m::DispatchOperation::AddFolder) { return; }
     // The dialog resizes immediately. Land its new page in the same frame.
     if matches!(act, Act::Back | Act::Skip | Act::Next) { tx.settle(); }
     let can_add = from_model::can_add_repository(&s.snapshot);
@@ -1781,7 +1805,7 @@ fn review_do(s: &mut AddWindow, act: Act, tx: &mut Tx) {
                 let (reply, answer) = mpsc::channel();
                 send(Command::AddSelection { setup, page, reply });
                 let window = &shared().add;
-                std::thread::spawn(move || {
+                background(move || {
                     let result = answer.recv().unwrap_or(Err(dispatch_agent::engine::SetupFailure::Storage));
                     window.update(move |s, tx| {
                         let Some(r) = s.review.as_mut() else { return };
@@ -1824,12 +1848,13 @@ fn open_add<S: 'static>(tx: &mut Tx, source: AddSource, returned: impl FnOnce(&m
     }, |path, check, review, number| {
         shared().add.update(move |s, tx| {
             tx.settle();
-            if number != CHECKS.load(Ordering::Relaxed) { return; }
+            if number != CHECKS.load(Ordering::Relaxed) || !admitted(m::DispatchOperation::AddFolder) { return; }
             finish_check(s, path, check, review);
             shared().add.open();
             shared().add.focus();
         });
     }, || {
+        if !admitted(m::DispatchOperation::AddFolder) { return; }
         shared().add.open();
         shared().add.focus();
     });
@@ -1879,18 +1904,19 @@ fn choose_folder<S: 'static>(
 ) {
     let options = FileDialogOptions { title: "Choose a Git repository".into(), ..FileDialogOptions::default() };
     tx.open_folder(options, move |s: &mut S, result, tx| {
+        if !admitted(m::DispatchOperation::AddFolder) { return; }
         let path = result.ok().flatten().map(|folder| folder.to_string_lossy().into_owned());
         returned(s, path.clone(), tx);
         let Some(path) = path else { return };
         let number = CHECKS.fetch_add(1, Ordering::Relaxed) + 1;
         let (done, pending) = mpsc::channel();
-        std::thread::spawn(move || {
+        background(move || {
             if matches!(pending.recv_timeout(std::time::Duration::from_millis(300)), Err(mpsc::RecvTimeoutError::Timeout))
                 && number == CHECKS.load(Ordering::Relaxed) {
                 slow();
             }
         });
-        std::thread::spawn(move || {
+        background(move || {
             let (check, review) = match shared().engine.preview(m::RepositoryPath(path.clone())) {
                 Ok(setup) => (m::RepositoryCheck::Ready { remotes: setup.draft().remotes.clone(), branch: setup.current().clone() }, Some(Review::new(setup))),
                 Err(problem) => (m::RepositoryCheck::Problem { problem }, None),
@@ -1902,6 +1928,7 @@ fn choose_folder<S: 'static>(
 }
 
 fn add_do(s: &mut AddWindow, act: AddAct, tx: &mut Tx) {
+    if !admitted(m::DispatchOperation::AddFolder) { return; }
     match act {
         AddAct::Choose => choose_folder(
             tx,
@@ -1951,6 +1978,7 @@ fn add_do(s: &mut AddWindow, act: AddAct, tx: &mut Tx) {
 
 /// Escape cancels the sheet, Return adds the repository when it can.
 fn add_key(s: &mut AddWindow, ev: &KeyEvent, tx: &mut Tx) -> bool {
+    if !admitted(m::DispatchOperation::KeyboardCommand) { return true; }
     if s.review.as_ref().is_some_and(|r| r.saving.is_some()) { return true; }
     match ev.key {
         Key::Escape => add_do(s, AddAct::Cancel, tx),
@@ -2015,6 +2043,7 @@ fn onboarding_handler(act: OnboardingAct) -> Option<TxHandler> {
 }
 
 fn onboarding_do(s: &mut OnboardingState, act: OnboardingAct, tx: &mut Tx) {
+    if !admitted(m::DispatchOperation::NavigatePanel) { return; }
     match act {
         OnboardingAct::Back => send(Command::BackOnboarding),
         OnboardingAct::RetryConfiguration => send(Command::RetryConfiguration),
@@ -2053,6 +2082,7 @@ fn onboarding_do(s: &mut OnboardingState, act: OnboardingAct, tx: &mut Tx) {
 /// Ignore stale failure clicks before touching window focus, selection or scroll.
 fn notification_clicked(click: rune_notify::Click) {
     let Some(sh) = try_shared() else { return };
+    if !sh.engine.updates.allows(m::DispatchOperation::NotificationClick) { return; }
     if let Some(id)=click.get("access-id") {
         if click.id!=id {return}
         let id=id.to_owned();
@@ -2106,7 +2136,7 @@ fn notification_clicked(click: rune_notify::Click) {
                 }
                 m::FailureClick::OpenLiveBranch { .. } => {}
             }
-            std::thread::spawn(move || {
+            background(move || {
                 let missing = dispatch_agent::new_git_impl().missing_local_branch(&path, &branch);
                 sh.panel.update(move |s, tx| {
                     if let m::FailureClick::OpenLiveBranch { .. } = sh.engine.snapshot().failure_click(&path, &branch, missing, period.as_deref()) {
@@ -2150,7 +2180,7 @@ fn windows(engine: Engine, scale: f32) -> Windows {
     let settings_app = App::new(settings_spec)
         .init(move || SettingsWindow { ignored_expanded:false, relocation_error:None, separated: Default::default(), asking: false, paused: None, remote_problem: None, snapshot: first, pane: SettingsPane::General, login: settings_login })
         .on_focus(|s, focused, _| {
-            if focused {
+            if focused && admitted(m::DispatchOperation::EditSettings) {
                 s.login = shared().engine.login_status();
                 send(Command::Refresh);
             }
@@ -2219,6 +2249,19 @@ fn windows(engine: Engine, scale: f32) -> Windows {
         scale,
     };
     *SHARED.lock().unwrap_or_else(|e| e.into_inner()) = Some(Box::leak(Box::new(handles)));
+    shared().engine.updates.listen(|request| {
+        let sh=shared();
+        if !admitted(m::DispatchOperation::NavigatePanel) {
+            sh.settings.close();
+            sh.add.close();
+            sh.onboarding.close();
+        }
+        sh.panel.update(|_,_|{});
+        if matches!(request,m::UpdateRequest::InstallPrepared | m::UpdateRequest::RetryPrepared)
+            && let Some(handoff) = INSTALL.get() {
+            handoff(request == m::UpdateRequest::RetryPrepared);
+        }
+    });
     // The worker can publish between the initial snapshot and registration of these handles.
     // Replay its current state now so a quiet engine never leaves the panel on an old snapshot.
     changed();
@@ -2226,7 +2269,28 @@ fn windows(engine: Engine, scale: f32) -> Windows {
 }
 
 
-pub fn run() {
+// Production packaging supplies the platform callbacks. Development builds
+// and gallery renders never request or install a release.
+static INSTALL: std::sync::OnceLock<fn(bool)> = std::sync::OnceLock::new();
+
+pub fn run_with_updater(connect: fn(fn(String), fn(bool)), install: fn(bool)) {
+    INSTALL.set(install).expect("one application updater");
+    run_windows(Some(connect));
+}
+
+fn prepared(version:String) {
+    if let Some(sh) = try_shared() {sh.engine.updates.prepared(version);}
+}
+
+fn aborted(cancelled:bool) {
+    if let Some(sh) = try_shared() {
+        sh.engine.updates.event(if cancelled {m::UpdateEvent::InstallationCancelled} else {m::UpdateEvent::InstallationFailed});
+    }
+}
+
+pub fn run() { run_windows(None); }
+
+fn run_windows(connect:Option<fn(fn(String),fn(bool))>) {
     // The identity notifications post under; macOS reads it from the bundle, so this matters
     // elsewhere only.
     dispatch_agent::platform_log::start(&BUILD.bundle.0);
@@ -2235,11 +2299,12 @@ pub fn run() {
     // Before the app runs, so a click that launches it is delivered too.
     rune_notify::on_click(notification_clicked);
 
-    rune::run_windows(|displays| {
+    rune::run_windows(move |displays| {
         let scale = displays.iter().find(|d| d.primary).or(displays.first()).map_or(2.0, |d| d.scale as f32);
         let (engine, window) = Engine::start(store_path(), changed);
         let needs = needs_you(&engine.snapshot());
         let Windows { panel_app, settings_app, add_app, onboarding_app } = windows(engine, scale);
+        if let Some(start)=connect {start(prepared,aborted);}
         if let m::LaunchWindow::OnboardingWindow { .. } = window {
             // Opened, not shown at launch: an accessory app's launch doesn't activate it, and the
             // first click on a window of an inactive app only activates it, so Continue or Allow
@@ -2726,6 +2791,40 @@ mod tests {
 
     }
 
+    #[test]
+    fn update_panel_drains_cancels_retries_and_locks() {
+        let _turn = TURN.lock().unwrap_or_else(|e| e.into_inner());
+        let dir = temp("update-panel");
+        let work = repository(&dir);
+        let engine = tracking(dir.join("configuration.json"), &work);
+        let updates = engine.updates.clone();
+        let apps = windows(engine, 2.0);
+        let mut rt = apps.panel_app.headless_runtime((400.,720.), Env::new(true, 2.));
+        frames_until(&mut rt, "idle", |r| !r.state.snapshot.menu.rows.0.is_empty() && !r.state.snapshot.syncing);
+        let lease=updates.begin(m::DispatchOperation::ManualSync).unwrap();
+        updates.prepared("0.1.2".into());
+        rt.update(|_,_|{});
+        rt.frame(0.1);
+        assert!(rt.find_by_role("button","Restart to Update").is_ok());
+        rt.click_by_role("button","Restart to Update");
+        rt.frame(0.2);
+        assert!(rt.find_by_role("button","Cancel Restart").is_ok());
+        assert!(rt.find_by_role("menuitem","Settings…").is_err());
+        rt.click_by_role("button","Cancel Restart");
+        rt.frame(0.3);
+        assert!(rt.find_by_role("menuitem","Settings…").is_ok());
+        rt.click_by_role("button","Restart to Update");
+        drop(lease);
+        frames_until(&mut rt,"installing",|r|r.find("update-installing").is_some());
+        assert!(rt.find("panel-menu").is_none());
+        assert!(rt.find_by_role("link","Built with Buttermilk").is_err());
+        rt.frame(0.5); assert!((rt.state.height-186.).abs()<1., "height {} brand {:?}",rt.state.height,rt.find("panel-brand"));
+        updates.event(m::UpdateEvent::InstallationFailed);
+        frames_until(&mut rt,"retry",|r|r.find_by_role("button","Try Again").is_ok());
+        rt.click_by_role("button","Try Again");
+        frames_until(&mut rt,"retrying",|r|r.find("update-installing").is_some());
+        send(Command::Stop);
+    }
     #[test]
     fn repository_navigation_scopes_branches_and_restores_the_home_offset() {
         let _turn = TURN.lock().unwrap_or_else(|e| e.into_inner());

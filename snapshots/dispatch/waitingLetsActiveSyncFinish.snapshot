@@ -1,0 +1,3 @@
+test waitingLetsActiveSyncFinish
+  admitDuringUpdate(updateWaiting, finishExistingWork)
+  returns passUpdateGate

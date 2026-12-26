@@ -1,0 +1,3 @@
+test installErrorAllowsRetry
+  updateTransition(updateInstalling, installationFailed, workIdle)
+  returns (phase = updateFailed, request = noUpdateRequest)

@@ -1,0 +1,3 @@
+test retryWaitsForAllWork
+  updateTransition(updateFailed, retryInstallation, workActive)
+  returns (phase = retryWaiting, request = noUpdateRequest)

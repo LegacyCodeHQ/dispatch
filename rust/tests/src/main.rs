@@ -1541,6 +1541,78 @@ mod values {
     pub fn retry_starts_provider_again() -> (dispatch::AuthPhase, dispatch::AuthEvent, dispatch::AuthRoute) {
         (dispatch::AuthPhase::AuthSignInFailed, dispatch::AuthEvent::AuthPanelAction, dispatch::AuthRoute::ProviderAvailable)
     }
+
+    pub fn download_alone_does_not_offer_restart() -> (dispatch::UpdatePhase, dispatch::UpdateEvent, dispatch::UpdateWork) {
+        (dispatch::UpdatePhase::UpdateChecking, dispatch::UpdateEvent::DownloadStarted, dispatch::UpdateWork::WorkIdle)
+    }
+
+    pub fn prepared_update_is_ready() -> (dispatch::UpdatePhase, dispatch::UpdateEvent, dispatch::UpdateWork) {
+        (dispatch::UpdatePhase::UpdateDownloading, dispatch::UpdateEvent::UpdatePrepared, dispatch::UpdateWork::WorkIdle)
+    }
+
+    pub fn restart_waits_for_all_work() -> (dispatch::UpdatePhase, dispatch::UpdateEvent, dispatch::UpdateWork) {
+        (dispatch::UpdatePhase::UpdateReady, dispatch::UpdateEvent::RestartRequested, dispatch::UpdateWork::WorkActive)
+    }
+
+    pub fn cancel_keeps_prepared_update() -> (dispatch::UpdatePhase, dispatch::UpdateEvent, dispatch::UpdateWork) {
+        (dispatch::UpdatePhase::UpdateWaiting, dispatch::UpdateEvent::CancelRestart, dispatch::UpdateWork::WorkActive)
+    }
+
+    pub fn restart_after_last_operation() -> (dispatch::UpdatePhase, dispatch::UpdateEvent, dispatch::UpdateWork) {
+        (dispatch::UpdatePhase::UpdateWaiting, dispatch::UpdateEvent::WorkFinished, dispatch::UpdateWork::WorkIdle)
+    }
+
+    pub fn duplicate_restart_does_nothing() -> (dispatch::UpdatePhase, dispatch::UpdateEvent, dispatch::UpdateWork) {
+        (dispatch::UpdatePhase::UpdateInstalling, dispatch::UpdateEvent::RestartRequested, dispatch::UpdateWork::WorkIdle)
+    }
+
+    pub fn install_error_allows_retry() -> (dispatch::UpdatePhase, dispatch::UpdateEvent, dispatch::UpdateWork) {
+        (dispatch::UpdatePhase::UpdateInstalling, dispatch::UpdateEvent::InstallationFailed, dispatch::UpdateWork::WorkIdle)
+    }
+
+    pub fn retry_waits_for_all_work() -> (dispatch::UpdatePhase, dispatch::UpdateEvent, dispatch::UpdateWork) {
+        (dispatch::UpdatePhase::UpdateFailed, dispatch::UpdateEvent::RetryInstallation, dispatch::UpdateWork::WorkActive)
+    }
+
+    pub fn cancelled_authorization_restores_access() -> (dispatch::UpdatePhase, dispatch::UpdateEvent, dispatch::UpdateWork) {
+        (dispatch::UpdatePhase::UpdateInstalling, dispatch::UpdateEvent::InstallationCancelled, dispatch::UpdateWork::WorkIdle)
+    }
+
+    pub fn pending_restart_blocks_scheduled_and_manual_work() -> dispatch::UpdatePhase {
+        dispatch::UpdatePhase::UpdateWaiting
+    }
+
+    pub fn installer_can_quit_while_commands_are_locked() -> dispatch::UpdatePhase {
+        dispatch::UpdatePhase::UpdateInstalling
+    }
+
+    pub fn ready_does_not_block_application_commands() -> dispatch::UpdatePhase {
+        dispatch::UpdatePhase::UpdateReady
+    }
+
+    pub fn failed_installation_restores_application_access() -> dispatch::UpdatePhase {
+        dispatch::UpdatePhase::UpdateFailed
+    }
+
+    pub fn waiting_does_not_start_retry() -> (dispatch::UpdatePhase, dispatch::DispatchOperation) {
+        (dispatch::UpdatePhase::RetryWaiting, dispatch::DispatchOperation::RetrySync)
+    }
+
+    pub fn waiting_lets_active_sync_finish() -> (dispatch::UpdatePhase, dispatch::DispatchOperation) {
+        (dispatch::UpdatePhase::UpdateWaiting, dispatch::DispatchOperation::FinishExistingWork)
+    }
+
+    pub fn installation_blocks_open_settings_edits() -> (dispatch::UpdatePhase, dispatch::DispatchOperation) {
+        (dispatch::UpdatePhase::UpdateInstalling, dispatch::DispatchOperation::EditSettings)
+    }
+
+    pub fn installation_accepts_installer_quit() -> (dispatch::UpdatePhase, dispatch::DispatchOperation) {
+        (dispatch::UpdatePhase::UpdateInstalling, dispatch::DispatchOperation::InstallerQuit)
+    }
+
+    pub fn background_cannot_request_authorization() -> (dispatch::UpdatePhase, dispatch::DispatchOperation) {
+        (dispatch::UpdatePhase::UpdateDownloading, dispatch::DispatchOperation::InstallerAuthorization)
+    }
 }
 
 /// Records a test's name and its call to an entry point, with its values.
@@ -3040,6 +3112,114 @@ fn main() {
         let (phase, event, route) = values::retry_starts_provider_again();
         start("retryStartsProviderAgain", "authTransition", &[&phase, &event, &route]);
         let result = dispatch::auth_transition(phase, event, route);
+        returns(&result);
+    }
+    {
+        let (phase, event, work) = values::download_alone_does_not_offer_restart();
+        start("downloadAloneDoesNotOfferRestart", "updateTransition", &[&phase, &event, &work]);
+        let result = dispatch::update_transition(phase, event, work);
+        returns(&result);
+    }
+    {
+        let (phase, event, work) = values::prepared_update_is_ready();
+        start("preparedUpdateIsReady", "updateTransition", &[&phase, &event, &work]);
+        let result = dispatch::update_transition(phase, event, work);
+        returns(&result);
+    }
+    {
+        let (phase, event, work) = values::restart_waits_for_all_work();
+        start("restartWaitsForAllWork", "updateTransition", &[&phase, &event, &work]);
+        let result = dispatch::update_transition(phase, event, work);
+        returns(&result);
+    }
+    {
+        let (phase, event, work) = values::cancel_keeps_prepared_update();
+        start("cancelKeepsPreparedUpdate", "updateTransition", &[&phase, &event, &work]);
+        let result = dispatch::update_transition(phase, event, work);
+        returns(&result);
+    }
+    {
+        let (phase, event, work) = values::restart_after_last_operation();
+        start("restartAfterLastOperation", "updateTransition", &[&phase, &event, &work]);
+        let result = dispatch::update_transition(phase, event, work);
+        returns(&result);
+    }
+    {
+        let (phase, event, work) = values::duplicate_restart_does_nothing();
+        start("duplicateRestartDoesNothing", "updateTransition", &[&phase, &event, &work]);
+        let result = dispatch::update_transition(phase, event, work);
+        returns(&result);
+    }
+    {
+        let (phase, event, work) = values::install_error_allows_retry();
+        start("installErrorAllowsRetry", "updateTransition", &[&phase, &event, &work]);
+        let result = dispatch::update_transition(phase, event, work);
+        returns(&result);
+    }
+    {
+        let (phase, event, work) = values::retry_waits_for_all_work();
+        start("retryWaitsForAllWork", "updateTransition", &[&phase, &event, &work]);
+        let result = dispatch::update_transition(phase, event, work);
+        returns(&result);
+    }
+    {
+        let (phase, event, work) = values::cancelled_authorization_restores_access();
+        start("cancelledAuthorizationRestoresAccess", "updateTransition", &[&phase, &event, &work]);
+        let result = dispatch::update_transition(phase, event, work);
+        returns(&result);
+    }
+    {
+        let phase = values::pending_restart_blocks_scheduled_and_manual_work();
+        start("pendingRestartBlocksScheduledAndManualWork", "updateAccess", &[&phase]);
+        let result = dispatch::update_access(phase);
+        returns(&result);
+    }
+    {
+        let phase = values::installer_can_quit_while_commands_are_locked();
+        start("installerCanQuitWhileCommandsAreLocked", "updateAccess", &[&phase]);
+        let result = dispatch::update_access(phase);
+        returns(&result);
+    }
+    {
+        let phase = values::ready_does_not_block_application_commands();
+        start("readyDoesNotBlockApplicationCommands", "updateAccess", &[&phase]);
+        let result = dispatch::update_access(phase);
+        returns(&result);
+    }
+    {
+        let phase = values::failed_installation_restores_application_access();
+        start("failedInstallationRestoresApplicationAccess", "updateAccess", &[&phase]);
+        let result = dispatch::update_access(phase);
+        returns(&result);
+    }
+    {
+        let (phase, operation) = values::waiting_does_not_start_retry();
+        start("waitingDoesNotStartRetry", "admitDuringUpdate", &[&phase, &operation]);
+        let result = dispatch::admit_during_update(phase, operation);
+        returns(&result);
+    }
+    {
+        let (phase, operation) = values::waiting_lets_active_sync_finish();
+        start("waitingLetsActiveSyncFinish", "admitDuringUpdate", &[&phase, &operation]);
+        let result = dispatch::admit_during_update(phase, operation);
+        returns(&result);
+    }
+    {
+        let (phase, operation) = values::installation_blocks_open_settings_edits();
+        start("installationBlocksOpenSettingsEdits", "admitDuringUpdate", &[&phase, &operation]);
+        let result = dispatch::admit_during_update(phase, operation);
+        returns(&result);
+    }
+    {
+        let (phase, operation) = values::installation_accepts_installer_quit();
+        start("installationAcceptsInstallerQuit", "admitDuringUpdate", &[&phase, &operation]);
+        let result = dispatch::admit_during_update(phase, operation);
+        returns(&result);
+    }
+    {
+        let (phase, operation) = values::background_cannot_request_authorization();
+        start("backgroundCannotRequestAuthorization", "admitDuringUpdate", &[&phase, &operation]);
+        let result = dispatch::admit_during_update(phase, operation);
         returns(&result);
     }
 }

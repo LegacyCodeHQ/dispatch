@@ -9,6 +9,7 @@ check: notices
 	$(BIN)/buttermilk test dispatch.bm
 	$(BIN)/buttermilk-model --equations dispatch.bm identity.equations.json
 	$(BIN)/buttermilk-model --equations dispatch.bm authentication.equations.json
+	$(BIN)/buttermilk-model --equations dispatch.bm updates.equations.json
 	$(BIN)/buttermilk-model --equations dispatch.bm onboarding.equations.json
 	$(BIN)/buttermilk-model --equations dispatch.bm add-repository.equations.json
 	$(BIN)/buttermilk-model --equations dispatch.bm management.equations.json

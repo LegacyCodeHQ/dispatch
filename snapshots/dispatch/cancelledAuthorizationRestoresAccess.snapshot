@@ -1,0 +1,3 @@
+test cancelledAuthorizationRestoresAccess
+  updateTransition(updateInstalling, installationCancelled, workIdle)
+  returns (phase = updateReady, request = noUpdateRequest)

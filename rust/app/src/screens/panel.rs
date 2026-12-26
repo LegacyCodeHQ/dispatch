@@ -13,6 +13,7 @@ use crate::view_model::{MenuState, NotificationNotice, Panel, RowCopy};
 /// turn none, leaving the panel inert.
 #[derive(Clone, Debug, PartialEq)]
 pub enum PanelAct {
+    Update(dispatch::UpdateEvent),
     PickReplacement {path:String, removed:String},
     ConfirmReplacement {path:String, removed:String},
     ApproveAddress { path:String, remote:String, reviewed:dispatch::AddressKey },
@@ -55,7 +56,7 @@ fn add_repository(control: El, p: &Panel, actions: On<'_, PanelAct>) -> El {
 
 mod current;
 pub(crate) use current::{branch,repository,section,recovery_banner,restored_banner};
-pub use current::{inactive_branch,discovery_rows,repository_panel,PanelRows,readonly_sample};
+pub use current::{panel_with_update,inactive_branch,discovery_rows,repository_panel,PanelRows,readonly_sample};
 
 /// Original 360 pt comparison scenes, kept for the original reference suite.
 pub fn panel(t: &Theme, p: &Panel, actions: On<'_, PanelAct>) -> El {

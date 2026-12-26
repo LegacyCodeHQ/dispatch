@@ -68,6 +68,10 @@ pub const SCENES: &[Scene] = scenes![
     "s-toast-warning",
     "s-toast-error",
     "s-home-overflow-details",
+    "s-update-ready",
+    "s-update-waiting",
+    "s-update-failed",
+    "s-update-installing",
     "s-home-calm-home",
     "s-home-calm-details",
     "s-home-paused-details",
@@ -382,6 +386,18 @@ pub fn screen(t: &Theme, name: &str) -> El {
     use crate::view_model::RepositoryProblem::*;
     let window = |w: El| el().w_full().h_full().child(w);
     match name {
+        "update-ready" | "update-waiting" | "update-failed" | "update-installing" => {
+            use dispatch::UpdateSurface::*;
+            let surface = match name {
+                "update-ready" => ReadyNotice,
+                "update-waiting" => WaitingNotice,
+                "update-failed" => FailureNotice,
+                _ => InstallationScreen,
+            };
+            let p=fixtures::home_panel(if surface==WaitingNotice {"home-syncing-home"} else {"home-calm-home"});
+            stage(t,6.0,"Thu 10:47",false,screens::panel::panel_with_update(
+                t,&p,&dispatch::PanelPage::PanelList,&inert,Default::default(),(surface,"0.1.2".into())))
+        }
         name if name.starts_with("stop-") => {
             use crate::components::{button, ButtonKind, ButtonSize};
             let mut p = fixtures::missing_panel(if name == "stop-readonly" { "remote-missing-readonly-details" } else { "remote-missing-writable-details" });

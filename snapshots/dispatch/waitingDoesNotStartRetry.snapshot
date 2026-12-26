@@ -1,0 +1,3 @@
+test waitingDoesNotStartRetry
+  admitDuringUpdate(retryWaiting, retrySync)
+  returns blockedByUpdate

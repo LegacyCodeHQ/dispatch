@@ -1,0 +1,3 @@
+test readyDoesNotBlockApplicationCommands
+  updateAccess(updateReady)
+  returns (surface = readyNotice, gate = normalAccess)
