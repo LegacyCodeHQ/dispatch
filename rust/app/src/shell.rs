@@ -3599,7 +3599,10 @@ mod tests {
         rt.click_by_role("button","Restart to Update");
         assert_eq!(updates.view().0,m::UpdateSurface::WaitingNotice);
         drop(lease);
-        assert_eq!(updates.view().0,m::UpdateSurface::InstallationScreen);
+        // Startup work can still hold a lease after the manual sync finishes.
+        frames_until(&mut rt, "installation after all work finishes", |_| {
+            updates.view().0 == m::UpdateSurface::InstallationScreen
+        });
         send(Command::Stop);
     }
 
