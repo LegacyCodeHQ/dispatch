@@ -9,6 +9,10 @@ typedef void (*Aborted)(bool);
 // when the last operation has drained and an immediate quit is safe.
 @interface DispatchDriver : NSObject <SPUUpdaterDelegate, SPUUserDriver>
 @property(nonatomic) Prepared ready;
+@property(nonatomic) Prepared downloading;
+@property(nonatomic) void (*finished)(bool current);
+@property(nonatomic) BOOL manual;
+@property(nonatomic,strong) SUAppcastItem *pending;
 @property(nonatomic) Aborted ended;
 @property(nonatomic,copy) void (^resume)(void);
 @property(nonatomic,copy) NSString *build;
@@ -19,6 +23,8 @@ typedef void (*Aborted)(bool);
 
 @implementation DispatchDriver
 - (void)offer:(SUAppcastItem *)item resume:(void (^)(void))resume {
+    self.manual = NO;
+    self.pending = nil;
     self.build = item.versionString;
     self.resume = resume;
     if (self.ready) self.ready(item.displayVersionString.UTF8String);
@@ -46,6 +52,12 @@ typedef void (*Aborted)(bool);
 }
 
 - (void)abort:(NSError *)error {
+    if (self.manual) {
+        self.manual = NO;
+        self.pending = nil;
+        self.finished([error.domain isEqualToString:SUSparkleErrorDomain] && error.code == SUNoUpdateError);
+        return;
+    }
     if (!self.installing) return;
     self.installing = NO;
     self.resume = nil;
@@ -66,6 +78,10 @@ typedef void (*Aborted)(bool);
         [self abort:nil];
     } else if (self.installing) {
         reply(SPUUserUpdateChoiceInstall);
+    } else if (self.manual && state.stage == SPUUserUpdateStageNotDownloaded) {
+        self.pending = item;
+        self.downloading(item.displayVersionString.UTF8String);
+        reply(SPUUserUpdateChoiceInstall);
     } else if (state.stage == SPUUserUpdateStageNotDownloaded) {
         reply(SPUUserUpdateChoiceDismiss);
     } else {
@@ -76,6 +92,10 @@ typedef void (*Aborted)(bool);
 }
 
 - (void)showReadyToInstallAndRelaunch:(void (^)(SPUUserUpdateChoice))reply {
+    if (self.manual && self.pending) {
+        [self offer:self.pending resume:^{ reply(SPUUserUpdateChoiceInstall); }];
+        return;
+    }
     reply(self.installing ? SPUUserUpdateChoiceInstall : SPUUserUpdateChoiceDismiss);
 }
 
@@ -125,6 +145,20 @@ static BOOL startDriver(Prepared ready, Aborted ended) {
 void dispatch_updates_start(Prepared ready, Aborted ended) {
     dispatch_async(dispatch_get_main_queue(), ^{ startDriver(ready, ended); });
 }
+void dispatch_updates_check(Prepared downloading, void (*finished)(bool)) {
+    dispatch_async(dispatch_get_main_queue(), ^{
+        if (!driver.updater.canCheckForUpdates || driver.updater.sessionInProgress ||
+            driver.manual || driver.installing || driver.resume) {
+            finished(false);
+            return;
+        }
+        driver.downloading = downloading;
+        driver.finished = finished;
+        driver.manual = YES;
+        [driver.updater checkForUpdates];
+    });
+}
+
 void dispatch_updates_install(void) {
     dispatch_async(dispatch_get_main_queue(), ^{ [driver install]; });
 }

@@ -41,3 +41,32 @@ pub fn install(_retry: bool) {
     // SAFETY: The driver serializes requests on the main queue and owns the reply.
     unsafe { dispatch_updates_install() };
 }
+
+static LOOKUP: OnceLock<Callbacks> = OnceLock::new();
+
+unsafe extern "C" {
+    fn dispatch_updates_check(start: extern "C" fn(*const c_char), finish: extern "C" fn(bool));
+}
+
+extern "C" fn downloading(version: *const c_char) {
+    if !version.is_null()
+        && let Some((start, _)) = LOOKUP.get()
+    {
+        // SAFETY: The driver supplies a borrowed NSString UTF8String for this call.
+        start(
+            unsafe { CStr::from_ptr(version) }
+                .to_string_lossy()
+                .into_owned(),
+        );
+    }
+}
+extern "C" fn finished(current: bool) {
+    if let Some((_, finish)) = LOOKUP.get() {
+        finish(current);
+    }
+}
+pub fn check(start: fn(String), finish: fn(bool)) {
+    LOOKUP.get_or_init(|| (start, finish));
+    // SAFETY: Callbacks are static and the driver performs the check on the main queue.
+    unsafe { dispatch_updates_check(downloading, finished) };
+}
