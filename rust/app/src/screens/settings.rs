@@ -18,6 +18,8 @@ pub enum Side { Pull, Push, Both, Refresh }
 /// the General pane and the repository's path in its pane.
 #[derive(Clone, Debug, PartialEq)]
 pub enum SettingsAct {
+    CheckUpdates,
+    Update(dispatch::UpdateEvent),
     Pane(SettingsPane),
     AddRepository,
     /// A pop-up's press: the shell opens its menu over the element keyed [`popup_key`].

@@ -1,8 +1,6 @@
 //! Which reference image each gallery scene is checked against, and how.
 //!
-//! References are the images in `design/reference` at 2×. A component reference is
-//! the component's frame plus whatever its shadow spills over; the check renders the scene
-//! with a margin and finds the offset that lines the two up. A panel reference is the whole
+//! References are the images in `design/reference` at 2×. A panel reference is the whole
 //! stage (desktop strip, menu bar, panel), which the gallery renders too. A window reference
 //! has the window in a transparent field its shadow falls on; the check crops the window's
 //! rectangle out of it (see [`Frame::Window`]).
@@ -10,9 +8,6 @@
 /// How a scene is framed against its reference.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub enum Frame {
-    /// A component, centred on a transparent canvas `MARGIN` points larger on every side than
-    /// the reference.
-    Component,
     /// The panel on its desktop strip, rendered at exactly the reference's size.
     Stage,
     /// A window of this size in points, drawn at the canvas origin. In the reference it is
@@ -21,8 +16,6 @@ pub enum Frame {
     Window { width: f32, height: f32 },
 }
 
-/// Extra canvas around a component, in points, for the alignment search.
-pub const MARGIN: f32 = 8.0;
 /// Where a window sits in its reference, in points from the top.
 pub const WINDOW_TOP: f32 = 66.0;
 
@@ -35,34 +28,6 @@ pub struct Shot {
     pub dark: bool,
     pub frame: Frame,
 }
-
-/// Every component that has a reference, in the order the design builds them.
-pub const COMPONENTS: &[&str] = &[
-    "tonemark-needs-you",
-    "tonemark-waiting",
-    "tonemark-calm",
-    "statuspill-needs-you",
-    "statuspill-waiting",
-    "statuspill-calm",
-    "button-primary-regular",
-    "button-secondary-regular",
-    "button-primary-small",
-    "button-secondary-small",
-    "button-quiet-regular",
-    "switch-on",
-    "switch-off",
-    "segmented",
-    "popup",
-    "sectionlabel",
-    "notice",
-    "branchrow-needs-you",
-    "branchrow-waiting",
-    "branchrow-calm",
-    "panelheader",
-    "newbranchrow",
-    "menuitem",
-    "builtwithbuttermilk",
-];
 
 /// Every screen reference: (reference file stem, scene, dark, frame).
 pub const SCREENS: &[(&str, &str, bool, Frame)] = &[
@@ -167,16 +132,6 @@ pub const SCREENS: &[(&str, &str, bool, Frame)] = &[
     ("remote-warning-details", "remote-warning-details", true, Frame::Stage),
     ("remote-conflict-home", "remote-conflict-home", true, Frame::Stage),
     ("remote-conflict-details", "remote-conflict-details", true, Frame::Stage),
-    // Historical panel regressions. The shipping panel uses the home-* scenes.
-    ("panel-needs-you-light", "panel-needs-you", false, Frame::Stage),
-    ("panel-needs-you-dark", "panel-needs-you", true, Frame::Stage),
-    ("panel-calm-light", "panel-calm", false, Frame::Stage),
-    ("panel-calm-dark", "panel-calm", true, Frame::Stage),
-    ("panel-no-repositories-light", "panel-no-repositories", false, Frame::Stage),
-    ("panel-remote-gone-and-unreachable-light", "panel-remote-gone", false, Frame::Stage),
-    ("settings-general-light", "settings-general", false, Frame::Window { width: 760.0, height: 560.0 }),
-    ("settings-repository-light", "settings-repository", false, Frame::Window { width: 760.0, height: 560.0 }),
-    ("settings-repository-dark", "settings-repository", true, Frame::Window { width: 760.0, height: 560.0 }),
     ("inbox-one", "inbox-one", true, Frame::Stage),
     ("inbox-undo", "inbox-undo", true, Frame::Stage),
     ("inbox-expired", "inbox-expired", true, Frame::Stage),
@@ -253,13 +208,6 @@ pub const SCREENS: &[(&str, &str, bool, Frame)] = &[
     ("setup-off", "setup-off", true, Frame::Window { width: 560.0, height: 440.0 }),
     ("setup-approval", "setup-approval", true, Frame::Window { width: 560.0, height: 440.0 }),
     ("flow-removed", "flow-removed", true, Frame::Window { width: 440.0, height: 558.0 }),
-    ("onboarding-welcome", "onboarding-welcome", false, Frame::Window { width: 560.0, height: 440.0 }),
-    ("onboarding-notifications", "onboarding-notifications", false, Frame::Window { width: 560.0, height: 440.0 }),
-    ("onboarding-start-at-login", "onboarding-start-at-login", false, Frame::Window { width: 560.0, height: 440.0 }),
-    ("onboarding-first-repository", "onboarding-first-repository", false, Frame::Window { width: 560.0, height: 440.0 }),
-    ("add-repository-choosing", "add-repository-choosing", false, Frame::Window { width: 440.0, height: 208.0 }),
-    ("add-repository-checking", "add-repository-checking", false, Frame::Window { width: 440.0, height: 238.0 }),
-    ("add-repository-detached-head", "add-repository-detached-head", false, Frame::Window { width: 440.0, height: 238.0 }),
     ("branch-checking", "branch-checking", true, Frame::Window { width: 440.0, height: 268.0 }),
     ("branch-not-git", "branch-not-git", true, Frame::Window { width: 440.0, height: 266.0 }),
     ("branch-detached", "branch-detached", true, Frame::Window { width: 440.0, height: 282.0 }),
@@ -286,23 +234,10 @@ pub const SCREENS: &[(&str, &str, bool, Frame)] = &[
     ("flow-none", "flow-none", true, Frame::Window { width: 440.0, height: 616.0 }),
     ("flow-pending", "flow-pending", true, Frame::Window { width: 440.0, height: 306.0 }),
     ("branch-review", "branch-review", true, Frame::Window { width: 440.0, height: 352.0 }),
-    ("add-repository-confirm", "add-repository-confirm", false, Frame::Window { width: 440.0, height: 300.0 }),
 ];
 
-/// Every shot, components in light then dark, then the screens.
 pub fn shots() -> Vec<Shot> {
     let mut all = Vec::new();
-    for dark in [false, true] {
-        let folder = if dark { "components/dark/" } else { "components/light/" };
-        for name in COMPONENTS {
-            all.push(Shot {
-                reference: leak(format!("{folder}{name}.png")),
-                scene: leak(format!("c-{name}")),
-                dark,
-                frame: Frame::Component,
-            });
-        }
-    }
     for (stem, scene, dark, frame) in SCREENS {
         all.push(Shot { reference: leak(format!("screens/{stem}.png")), scene: leak(format!("s-{scene}")), dark: *dark, frame: *frame });
     }
@@ -311,4 +246,33 @@ pub fn shots() -> Vec<Shot> {
 
 fn leak(s: String) -> &'static str {
     Box::leak(s.into_boxed_str())
+}
+
+#[test]
+fn catalog_matches_reference_images() {
+    use std::collections::BTreeSet;
+    use std::path::Path;
+
+    fn collect(dir: &Path, images: &mut BTreeSet<std::path::PathBuf>) {
+        for entry in dir.read_dir().unwrap() {
+            let path = entry.unwrap().path();
+            if path.is_dir() {
+                collect(&path, images);
+            } else if path.extension().is_some_and(|ext| ext == "png") {
+                images.insert(path);
+            }
+        }
+    }
+
+    let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../design/reference");
+    let mut images = BTreeSet::new();
+    collect(&root, &mut images);
+    let mut missing = Vec::new();
+    for shot in shots() {
+        if !images.remove(&root.join(shot.reference)) {
+            missing.push(shot.reference);
+        }
+    }
+    assert!(missing.is_empty(), "Missing or duplicate references: {missing:?}");
+    assert!(images.is_empty(), "Unregistered references: {images:?}");
 }

@@ -144,6 +144,14 @@ pub const SCENES: &[Scene] = scenes![
     "s-prefs-general",
     "s-prefs-notifications",
     "s-prefs-about",
+    "s-prefs-about-checking",
+    "s-prefs-about-current",
+    "s-prefs-about-downloading",
+    "s-prefs-about-ready",
+    "s-prefs-about-check-error",
+    "s-prefs-about-download-error",
+    "s-prefs-about-install-error",
+
     "s-prefs-asking",
     "s-prefs-enabled",
     "s-prefs-denied",
@@ -277,6 +285,7 @@ pub const SCENES: &[Scene] = scenes![
     "s-flow-none",
     "s-flow-pending",
     "s-branch-review",
+    "s-branch-long-path",
     "s-add-repository-confirm",
     "s-onboarding-first-repository-empty",
     "s-onboarding-first-repository-checking",
@@ -566,14 +575,19 @@ pub fn screen(t: &Theme, name: &str) -> El {
             let review = crate::review_examples::example(&scene[5..]);
             window(screens::review::view(t, &review, true, |_: &mut Gallery| None, &inert))
         }
-        "branch-review" | "sheet-blocked" | "sheet-restored" => {
+        "branch-review" | "branch-long-path" | "sheet-blocked" | "sheet-restored" => {
             use dispatch::{Branch, Binding, Endpoint, Inventory, InventoryRow, Remote, RemoteList, RepositoryPath};
             let branch = Branch("main".into());
             let remote = Remote("origin".into());
             let pull = Endpoint { remote: remote.clone(), branch: branch.clone() };
             let inventory = Inventory(vec![InventoryRow { branch: branch.clone(), binding: Binding::BoundRoute { push: pull.clone(), pull } }]);
-            let setup = dispatch_agent::engine::Setup::from_inventory(RepositoryPath("~/code/notes".into()), branch,
-                RemoteList(vec![remote.clone()]), inventory, vec![(remote, "github.com/legacycode/notes".into())]);
+            let (path, url) = if name == "branch-long-path" {
+                ("~/code/team/projects/desktop/tools/notebook", "github.com/team/notebook")
+            } else {
+                ("~/code/notes", "github.com/legacycode/notes")
+            };
+            let setup = dispatch_agent::engine::Setup::from_inventory(RepositoryPath(path.into()), branch,
+                RemoteList(vec![remote.clone()]), inventory, vec![(remote, url.into())]);
             let mut review = screens::review::Review::new(setup);
             review.storage_notice_seen = name == "sheet-restored";
             window(screens::review::view(t, &review, name != "sheet-blocked", |_: &mut Gallery| None, &inert))

@@ -322,6 +322,7 @@ pub fn view<S: 'static>(
         .file_name()
         .and_then(|s| s.to_str())
         .unwrap_or(path);
+    let display_path = crate::present::display_path(path);
     let long = plan.visible.0.len() > 8;
     let assign = page == Page::AssignPage;
     let multi = plan.visible.0.len() > 1;
@@ -334,14 +335,17 @@ pub fn view<S: 'static>(
             .pr(4.0)
             .pl(12.0)
             .child(row().pr(2.0).child(icon(&crate::icons::FOLDER, 16.0).color(t.text_2)))
-            .child(line(name, ty::BODY_STRONG.family(SANS)).color(t.text).shrink())
             .child(
-                text(format!("·   {}", crate::present::display_path(path)))
+                line(name, ty::BODY_STRONG.family(SANS)).color(t.text)
+                    .max_w(150.).truncate_middle().help_when_truncated(name.to_owned()),
+            )
+            .child(line("·", ty::BODY.family(SANS)).color(t.text_2))
+            .child(
+                text(display_path.clone())
                     .font(ty::BODY.family(Family::Named("Public Sans")))
                     .color(t.text_2)
-                    .shrink(),
+                    .w(0.).grow(1.).truncate_middle().help_when_truncated(display_path),
             )
-            .child(spacer())
             .child(action("Change…", ButtonKind::Quiet, Act::Choose)),
     );
     if page == Page::SummaryPage {
@@ -629,6 +633,7 @@ pub fn validation(
         ),
     };
     let sans = Family::Named("Public Sans");
+    let display_path = crate::present::display_path(path);
     let field = row()
         .w_full()
         .h(40.0)
@@ -639,10 +644,11 @@ pub fn validation(
         .stroke(1.0, t.control_line)
         .child(icon(&crate::icons::FOLDER, 16.0).color(t.text_2))
         .child(
-            text(crate::present::display_path(path))
+            text(display_path.clone())
                 .font(ty::MONO.family(Family::Named("JetBrains Mono")))
                 .color(t.text)
-                .truncate()
+                .truncate_middle()
+                .help_when_truncated(display_path)
                 .w(0.0)
                 .grow(1.0),
         )

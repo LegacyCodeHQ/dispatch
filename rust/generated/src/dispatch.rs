@@ -6502,6 +6502,75 @@ impl std::fmt::Display for DispatchAdmission {
     }
 }
 
+#[derive(Clone, Debug, PartialEq, Eq, Hash)]
+pub enum LookupAction {
+    StartLookup,
+    ShowAbout,
+    IgnoreLookup,
+}
+
+impl Show for LookupAction {
+    fn show(&self) -> String {
+        match self {
+            LookupAction::StartLookup => String::from("startLookup"),
+            LookupAction::ShowAbout => String::from("showAbout"),
+            LookupAction::IgnoreLookup => String::from("ignoreLookup"),
+        }
+    }
+}
+
+impl std::fmt::Display for LookupAction {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str(&self.show())
+    }
+}
+
+#[derive(Clone, Debug, PartialEq, Eq, Hash)]
+pub enum LookupOutcome {
+    LookupCurrent,
+    LookupError,
+}
+
+impl Show for LookupOutcome {
+    fn show(&self) -> String {
+        match self {
+            LookupOutcome::LookupCurrent => String::from("lookupCurrent"),
+            LookupOutcome::LookupError => String::from("lookupError"),
+        }
+    }
+}
+
+impl std::fmt::Display for LookupOutcome {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str(&self.show())
+    }
+}
+
+#[derive(Clone, Debug, PartialEq, Eq, Hash)]
+pub enum LookupResult {
+    NoResult,
+    AlreadyCurrent,
+    CheckError,
+    DownloadError,
+}
+
+impl Show for LookupResult {
+    fn show(&self) -> String {
+        match self {
+            LookupResult::NoResult => String::from("noResult"),
+            LookupResult::AlreadyCurrent => String::from("alreadyCurrent"),
+            LookupResult::CheckError => String::from("checkError"),
+            LookupResult::DownloadError => String::from("downloadError"),
+        }
+    }
+}
+
+impl std::fmt::Display for LookupResult {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str(&self.show())
+    }
+}
+
 impl std::ops::Add for EpochMinutes {
     type Output = EpochMinutes;
 
@@ -14439,5 +14508,38 @@ pub fn admit_during_update(phase: UpdatePhase, operation: DispatchOperation) -> 
         DispatchOperation::FinishExistingWork => DispatchAdmission::PassUpdateGate,
         DispatchOperation::InstallerQuit => installer.clone(),
         DispatchOperation::InstallerAuthorization => installer.clone(),
+    }
+}
+
+/// An entry point (dispatch.bm, line 6170): the platform calls it.
+pub fn manual_lookup(phase: UpdatePhase) -> LookupAction {
+    match phase.clone() {
+        UpdatePhase::UpdateIdle => LookupAction::StartLookup,
+        UpdatePhase::UpdateChecking => LookupAction::ShowAbout,
+        UpdatePhase::UpdateDownloading => LookupAction::ShowAbout,
+        UpdatePhase::UpdateReady => LookupAction::ShowAbout,
+        UpdatePhase::UpdateFailed => LookupAction::ShowAbout,
+        UpdatePhase::UpdateWaiting => LookupAction::IgnoreLookup,
+        UpdatePhase::RetryWaiting => LookupAction::IgnoreLookup,
+        UpdatePhase::UpdateInstalling => LookupAction::IgnoreLookup,
+    }
+}
+
+/// An entry point (dispatch.bm, line 6183): the platform calls it.
+pub fn lookup_result(phase: UpdatePhase, outcome: LookupOutcome) -> LookupResult {
+    match phase.clone() {
+        UpdatePhase::UpdateChecking => {
+            match outcome.clone() {
+                LookupOutcome::LookupCurrent => LookupResult::AlreadyCurrent,
+                LookupOutcome::LookupError => LookupResult::CheckError,
+            }
+        }
+        UpdatePhase::UpdateDownloading => LookupResult::DownloadError,
+        UpdatePhase::UpdateIdle => LookupResult::NoResult,
+        UpdatePhase::UpdateReady => LookupResult::NoResult,
+        UpdatePhase::UpdateWaiting => LookupResult::NoResult,
+        UpdatePhase::UpdateInstalling => LookupResult::NoResult,
+        UpdatePhase::UpdateFailed => LookupResult::NoResult,
+        UpdatePhase::RetryWaiting => LookupResult::NoResult,
     }
 }

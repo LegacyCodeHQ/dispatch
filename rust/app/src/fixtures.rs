@@ -240,6 +240,8 @@ pub fn configuration() -> Configuration {
 
 fn settings(pane: SettingsPane) -> Settings {
     Settings {
+        update: (dispatch::UpdatePhase::UpdateIdle,dispatch::LookupResult::NoResult,String::new()),
+        can_update: true,
         ignored_expanded: false, paused: Default::default(), repository_priority: Default::default(), missing_folders: Default::default(), branch_warnings: Default::default(), relocation_error: None,
         storage_warning: false, login_needs_approval: false, permission: Some(NotificationNotice::AllowNotifications),
         save_failed: false,
@@ -342,7 +344,7 @@ pub fn remote_panel(conflict: bool) -> Panel {
             p.copy.push(c);
             p.menu.rows.push(menu_row(&path,name,RepositoryStatus::UpToDate,Tone::Calm,NEXT_HOUR,Fix::NoFix));
         }
-        p.repositories.push(RepositorySummary {auto_sync_paused:false,auth:None,restored:0.,replacement:None,recovery:vec![],remote_issue:None,access: vec![], flash_opacity: 0.0, path,remotes:vec![("origin".into(),indices)],
+        p.repositories.push(RepositorySummary {has_success:true,auto_sync_paused:false,auth:None,restored:0.,replacement:None,recovery:vec![],remote_issue:None,access: vec![], flash_opacity: 0.0, path,remotes:vec![("origin".into(),indices)],
             attention:m::repository_attention(m::BranchReports(reports)), schedule:schedule.into()});
     }
     p

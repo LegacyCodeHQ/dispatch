@@ -7,9 +7,19 @@ pub(super) fn notice(
     version: &str,
     actions: On<'_, PanelAct>,
 ) -> Option<El> {
+    banner(t, surface, version, None, actions).map(|b| col().w_full().px(16.).pb(16.).child(b))
+}
+
+pub(crate) fn banner(
+    t: &Theme,
+    surface: &Surface,
+    version: &str,
+    error: Option<&str>,
+    actions: On<'_, PanelAct>,
+) -> Option<El> {
     let (glyph, words, label, event) = match surface {
         Surface::ReadyNotice => (
-            line("🎁", TextStyle::new(16., 400.)).color(t.text),
+            line("🎁", TextStyle::new(13., 400.)).color(t.text),
             format!("Dispatch {version} is ready."),
             "Restart to Update",
             Event::RestartRequested,
@@ -22,7 +32,9 @@ pub(super) fn notice(
         ),
         Surface::FailureNotice => (
             icon(&icons::CIRCLE_X, 16.).color(t.pull_error),
-            "Dispatch couldn’t install the update.".into(),
+            error
+                .unwrap_or("Dispatch couldn’t install the update.")
+                .into(),
             "Try Again",
             Event::RetryInstallation,
         ),
@@ -57,28 +69,26 @@ pub(super) fn notice(
         t.text_2
     };
     Some(
-        col().w_full().px(16.).pb(16.).child(
-            row()
-                .key("update-notice")
-                .w_full()
-                .h(48.)
-                .px(12.)
-                .items_center()
-                .gap(8.)
-                .radius(8.)
-                .fill(tint.alpha(0.12))
-                .child(el().size(16., 16.).center().child(glyph.a11y_hidden()))
-                .child(
-                    el().grow(1.).shrink().child(
-                        line(words, NAME)
-                            .color(t.text)
-                            .shrink()
-                            .truncate()
-                            .help_when_truncated(format!("Dispatch {version}")),
-                    ),
-                )
-                .child(on(button, actions, PanelAct::Update(event))),
-        ),
+        row()
+            .key("update-notice")
+            .w_full()
+            .h(48.)
+            .px(12.)
+            .items_center()
+            .gap(8.)
+            .radius(8.)
+            .fill(tint.alpha(0.12))
+            .child(el().size(16., 16.).center().child(glyph.a11y_hidden()))
+            .child(
+                el().grow(1.).shrink().child(
+                    line(words, NAME)
+                        .color(t.text)
+                        .shrink()
+                        .truncate()
+                        .help_when_truncated(format!("Dispatch {version}")),
+                ),
+            )
+            .child(on(button, actions, PanelAct::Update(event))),
     )
 }
 

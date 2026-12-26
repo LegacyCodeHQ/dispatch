@@ -43,7 +43,7 @@ fn main() {
             std::process::exit(1);
         }
         #[cfg(dispatch_sparkle)]
-        dispatch_app::shell::run_with_updater(dispatch_updater::connect, dispatch_updater::install);
+        dispatch_app::shell::run_with_updater(dispatch_updater::connect, dispatch_updater::install, dispatch_updater::check);
         #[cfg(not(dispatch_sparkle))]
         dispatch_app::shell::run();
     }

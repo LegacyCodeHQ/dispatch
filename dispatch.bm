@@ -6162,3 +6162,36 @@ test installationAcceptsInstallerQuit {
 test backgroundCannotRequestAuthorization {
   admitDuringUpdate(updateDownloading, installerAuthorization)
 }
+
+type LookupAction: startLookup | showAbout | ignoreLookup
+type LookupOutcome: lookupCurrent | lookupError
+type LookupResult: noResult | alreadyCurrent | checkError | downloadError
+
+entry fn manualLookup(phase: UpdatePhase): LookupAction {
+  return match phase {
+    updateIdle => startLookup
+    updateChecking => showAbout
+    updateDownloading => showAbout
+    updateReady => showAbout
+    updateFailed => showAbout
+    updateWaiting => ignoreLookup
+    retryWaiting => ignoreLookup
+    updateInstalling => ignoreLookup
+  }
+}
+
+entry fn lookupResult(phase: UpdatePhase, outcome: LookupOutcome): LookupResult {
+  return match phase {
+    updateChecking => match outcome {
+      lookupCurrent => alreadyCurrent
+      lookupError => checkError
+    }
+    updateDownloading => downloadError
+    updateIdle => noResult
+    updateReady => noResult
+    updateWaiting => noResult
+    updateInstalling => noResult
+    updateFailed => noResult
+    retryWaiting => noResult
+  }
+}

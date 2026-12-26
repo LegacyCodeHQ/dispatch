@@ -1261,7 +1261,7 @@ fn quit(tx: &mut Tx) {
     tx.quit();
 }
 
-/// ⌘N, ⌘, and ⌘Q, as the panel's items show; Escape closes it.
+/// Keyboard commands remain available from the repository panel.
 fn panel_key(s: &mut PanelWindow, ev: &KeyEvent, tx: &mut Tx) -> bool {
     if !admitted(m::DispatchOperation::KeyboardCommand) { return true; }
     if s.picking_folder { return false; }
@@ -1316,6 +1316,8 @@ fn open_settings(pane: Option<SettingsPane>) {
 fn settings_view(s: &SettingsWindow, cx: &mut Cx<SettingsWindow>) -> El {
     let t = Theme::new(cx.system_dark());
     let mut model = from_model::settings(&s.snapshot, s.pane.clone(), &s.login);
+    model.update=shared().engine.updates.about();
+    model.can_update=cfg!(test) || CHECK_UPDATE.get().is_some();
     model.ignored_expanded = s.ignored_expanded;
     model.relocation_error.clone_from(&s.relocation_error);
     if let Some((path, branch, message)) = &s.remote_problem {
@@ -1469,6 +1471,8 @@ fn settings_do(s: &mut SettingsWindow, act: SettingsAct, tx: &mut Tx) {
     let side = match &act { SettingsAct::Pick { side, .. } => Some(*side), _ => None };
     let key = popup_key(&act);
     match act {
+        SettingsAct::CheckUpdates=>{shared().engine.updates.manual();}
+        SettingsAct::Update(event)=>shared().engine.updates.event(event),
         SettingsAct::Pane(pane) => {
             if s.pane != pane { s.ignored_expanded = false; }
             s.pane = pane;
@@ -2257,6 +2261,10 @@ fn windows(engine: Engine, scale: f32) -> Windows {
             sh.onboarding.close();
         }
         sh.panel.update(|_,_|{});
+        sh.settings.update(|_,_|{});
+        if request==m::UpdateRequest::CheckSilently && let Some(check)=CHECK_UPDATE.get(){
+            check(|version|shared().engine.updates.downloading(version),|current|shared().engine.updates.finish_lookup(if current {m::LookupOutcome::LookupCurrent}else{m::LookupOutcome::LookupError}));
+        }
         if matches!(request,m::UpdateRequest::InstallPrepared | m::UpdateRequest::RetryPrepared)
             && let Some(handoff) = INSTALL.get() {
             handoff(request == m::UpdateRequest::RetryPrepared);
@@ -2273,7 +2281,10 @@ fn windows(engine: Engine, scale: f32) -> Windows {
 // and gallery renders never request or install a release.
 static INSTALL: std::sync::OnceLock<fn(bool)> = std::sync::OnceLock::new();
 
-pub fn run_with_updater(connect: fn(fn(String), fn(bool)), install: fn(bool)) {
+type CheckUpdate = fn(fn(String), fn(bool));
+static CHECK_UPDATE: std::sync::OnceLock<CheckUpdate> = std::sync::OnceLock::new();
+pub fn run_with_updater(connect: fn(fn(String), fn(bool)), install: fn(bool),check:CheckUpdate) {
+    CHECK_UPDATE.set(check).expect("one update checker");
     INSTALL.set(install).expect("one application updater");
     run_windows(Some(connect));
 }
@@ -2289,6 +2300,25 @@ fn aborted(cancelled:bool) {
 }
 
 pub fn run() { run_windows(None); }
+
+fn context_menu(enabled:bool,updates:bool)->Vec<rune::TrayItem>{
+    use rune::TrayItem;
+    vec![
+        TrayItem::action("settings","Settings…").key_equivalent("Cmd+,".parse().unwrap()).enabled(enabled),
+        TrayItem::action("updates","Check for Updates…").enabled(enabled && updates),
+        TrayItem::Separator,
+        TrayItem::action("quit","Quit Dispatch").key_equivalent("Cmd+Q".parse().unwrap()).enabled(enabled),
+    ]
+}
+
+#[test]
+fn context_menu_has_application_commands(){
+    let entries=context_menu(true,true);
+    assert!(entries[0].key_equivalent_shortcut().is_some());
+    assert!(matches!(&entries[1],rune::TrayItem::Action{id,enabled:true,..} if id=="updates"));
+    assert!(matches!(entries[2],rune::TrayItem::Separator));
+    assert!(entries[3].key_equivalent_shortcut().is_some());
+}
 
 fn run_windows(connect:Option<fn(fn(String),fn(bool))>) {
     // The identity notifications post under; macOS reads it from the bundle, so this matters
@@ -2313,8 +2343,21 @@ fn run_windows(connect:Option<fn(fn(String),fn(bool))>) {
             shared().onboarding.focus();
         }
 
-        let tray_spec = TraySpec::new(BUILD.bundle.0.as_str(), BUILD.name.0.as_str(), tray_icon::icon(needs)).tooltip(tooltip(needs));
+        let tray_spec = TraySpec::new(BUILD.bundle.0.as_str(), BUILD.name.0.as_str(), tray_icon::icon(needs)).tooltip(tooltip(needs)).menu(context_menu(true,connect.is_some()));
         let tray = Tray::new(tray_spec, move |event| {
+            if let TrayEvent::MenuOpened = event {
+                let enabled=admitted(m::DispatchOperation::NavigatePanel);
+                with_tray(|tray| tray.set_menu(context_menu(enabled,connect.is_some())));
+            }
+            if let TrayEvent::Menu(ref id) = event {
+                if !admitted(m::DispatchOperation::NavigatePanel) {return;}
+                match id.as_str() {
+                    "settings"=>open_settings(None),
+                    "updates"=>if CHECK_UPDATE.get().is_some() && shared().engine.updates.manual()!=m::LookupAction::IgnoreLookup {open_settings(Some(SettingsPane::About))},
+                    "quit"=>shared().panel.update(|_,tx|quit(tx)),
+                    _=>{}
+                }
+            }
             if let TrayEvent::Activate { token } = event {
                 if PANEL_OPEN.swap(false, Ordering::Relaxed) {
                     with_tray(|tray| tray.set_highlighted(false));
@@ -2812,7 +2855,7 @@ mod tests {
         assert!(rt.find_by_role("menuitem","Settings…").is_err());
         rt.click_by_role("button","Cancel Restart");
         rt.frame(0.3);
-        assert!(rt.find_by_role("menuitem","Settings…").is_ok());
+        assert!(rt.find_by_role("menuitem","Add Repository…").is_ok());
         rt.click_by_role("button","Restart to Update");
         drop(lease);
         frames_until(&mut rt,"installing",|r|r.find("update-installing").is_some());
@@ -2857,9 +2900,8 @@ mod tests {
         // directly above it even when only part of a row is visible.
         let menu = rt.find_by_role("menuitem", "Add Repository…").unwrap().rect;
         assert_eq!(menu[3], 32.);
-        for (index, label) in [(1., "Settings…"), (2., "Quit Dispatch")] {
-            let item = rt.find_by_role("menuitem", label).unwrap().rect;
-            assert_eq!(item, [menu[0], menu[1] + index * 32., menu[2], 32.]);
+        for label in ["Settings…", "Quit Dispatch"] {
+            assert!(rt.find_by_role("menuitem", label).is_err());
         }
         for (frame, offset) in [(0.01, 0.), (0.03, 945.), (0.05, 1100.)] {
             rt.update(move |_, tx| tx.scroll_to_instant("repository-list", 0., offset));
@@ -3525,6 +3567,40 @@ mod tests {
         send(Command::Stop);
         assert!(top >= 40.0 && gaps == [2.0, 2.0], "General y={top}, Direction gaps={gaps:?}");
         assert_eq!(buttons[2][0] + buttons[2][2] - buttons[0][0], 288.0);
+    }
+
+    #[test]
+    fn about_checks_downloads_retries_and_waits_for_restart() {
+        let _turn = TURN.lock().unwrap_or_else(|e| e.into_inner());
+        let (engine, _) = Engine::start(temp("manual-check").join("config.json"), changed);
+        let updates = engine.updates.clone();
+        let apps = windows(engine, 2.0);
+        let mut rt = apps.settings_app.headless_runtime(grid::SETTINGS_SIZE, Env::new(true, 2.0));
+        rt.frame(0.03);
+        rt.click_by_role("tab", "About");
+        rt.frame(0.04);
+        rt.click_by_role("button", "Check for Updates…");
+        rt.frame(0.05);
+        assert!(rt.find("update-progress").is_some());
+        updates.finish_lookup(m::LookupOutcome::LookupCurrent);
+        frames_until(&mut rt,"up to date",|r|r.elements().iter().any(|e|e.text.as_deref()==Some("Dispatch is up to date.")));
+        rt.click_by_role("button", "Check for Updates…");
+        updates.finish_lookup(m::LookupOutcome::LookupError);
+        frames_until(&mut rt,"retry check",|r|r.find_by_role("button","Try Again").is_ok());
+        rt.click_by_role("button","Try Again");
+        updates.downloading("0.1.2".into());
+        frames_until(&mut rt,"download",|r|r.elements().iter().any(|e|e.text.as_deref()==Some("Downloading Dispatch 0.1.2…")));
+        updates.finish_lookup(m::LookupOutcome::LookupError);
+        frames_until(&mut rt,"download failed",|r|r.elements().iter().any(|e|e.text.as_deref()==Some("Dispatch couldn’t download the update.")));
+        rt.click_by_role("button","Try Again");
+        updates.prepared("0.1.2".into());
+        frames_until(&mut rt,"ready",|r|r.find_by_role("button","Restart to Update").is_ok());
+        let lease=updates.begin(m::DispatchOperation::ManualSync).unwrap();
+        rt.click_by_role("button","Restart to Update");
+        assert_eq!(updates.view().0,m::UpdateSurface::WaitingNotice);
+        drop(lease);
+        assert_eq!(updates.view().0,m::UpdateSurface::InstallationScreen);
+        send(Command::Stop);
     }
 
     #[test]

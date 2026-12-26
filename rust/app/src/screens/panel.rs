@@ -54,7 +54,7 @@ fn add_repository(control: El, p: &Panel, actions: On<'_, PanelAct>) -> El {
     }
 }
 
-mod current;
+pub(crate) mod current;
 pub(crate) use current::{branch,repository,section,recovery_banner,restored_banner};
 pub use current::{panel_with_update,inactive_branch,discovery_rows,repository_panel,PanelRows,readonly_sample};
 
@@ -190,8 +190,6 @@ pub fn panel_with_tracking(t: &Theme, p: &Panel, actions: On<'_, PanelAct>, draf
                 .w_full()
                 .padding(6.0)
                 .child(add_repository(menu_item(t, "Add Repository…", "⌘N"), p, actions))
-                .child(on(menu_item(t, "Settings…", "⌘,"), actions, PanelAct::Settings))
-                .child(on(menu_item(t, "Quit Dispatch", "⌘Q"), actions, PanelAct::Quit)),
         )
         .child(separator(t))
         .child(brand_strip(t, actions)))
@@ -228,14 +226,6 @@ fn empty_panel(t: &Theme, body: El, p: &Panel, actions: On<'_, PanelAct>) -> El 
                 "Dispatch pushes your commits and pulls the remote's on a schedule. It never commits, merges or rebases for you.",
             ))
             .child(add_repository(button(t, "Add Repository…", ButtonKind::Primary, ButtonSize::Regular), p, actions)),
-    )
-    .child(separator(t))
-    .child(
-        col()
-            .w_full()
-            .padding(6.0)
-            .child(on(menu_item(t, "Settings…", "⌘,"), actions, PanelAct::Settings))
-            .child(on(menu_item(t, "Quit Dispatch", "⌘Q"), actions, PanelAct::Quit)),
     )
     .child(separator(t))
     .child(brand_strip(t, actions))

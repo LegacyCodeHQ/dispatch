@@ -696,6 +696,7 @@ pub fn panel(s: &Snapshot, highlight: Option<(String, String)>) -> v::Panel {
             flash_opacity: 0.0,
             path: path.clone(), remotes,
             attention,
+            has_success: last.is_some(),
             schedule: schedule(last, next, now(&s.now).instant),
         }
     }).collect();
@@ -796,6 +797,8 @@ pub fn settings(s: &Snapshot, pane: v::SettingsPane, login_status: &m::LoginStat
         }
     }
     v::Settings {
+        update: (dispatch::UpdatePhase::UpdateIdle,dispatch::LookupResult::NoResult,String::new()),
+        can_update: true,
         ignored_expanded: false,
         paused: s.paused.iter().map(|path| path.0.clone()).collect(),
         repository_priority,
@@ -1193,6 +1196,7 @@ mod tests {
         s.configuration.repositories.0[1].branches.0[0].state.last_success = m::LastSuccess::ManuallySyncedAt { instant };
         let p = panel(&s, None);
         assert!(p.copy[2].schedule.as_ref().unwrap().starts_with("Manually synced just now"));
+        assert!(p.repositories[1].has_success);
         assert!(p.repositories[1].schedule.starts_with("Manually synced just now"));
         assert!(!p.repositories[0].schedule.starts_with("Manually"));
     }
@@ -1237,6 +1241,7 @@ mod tests {
         let p = panel(&snapshot(), None);
         assert_eq!(p.copy[0].next, None);
         assert!(p.copy[0].detail.as_ref().unwrap().contains("Merge or rebase"));
+        assert!(!p.repositories[0].has_success);
         assert_eq!(p.copy[1], RowCopy { schedule: Some("First sync pending  ·  Next in 13 minutes".into()), sync: Some(m::SyncPhase::Idle), ..RowCopy::default() });
         assert_eq!(
             p.copy[2].detail.as_deref(),

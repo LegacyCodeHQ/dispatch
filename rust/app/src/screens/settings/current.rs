@@ -1,4 +1,5 @@
 //! Dark Settings. The system owns the title bar and menu tracking.
+mod updates;
 use super::{SettingsAct as A, popup_key};
 use crate::{
     components::*,
@@ -490,13 +491,15 @@ pub fn view(t: &Theme, s: &Settings, on: On<'_, A>) -> El {
             )),
         SettingsPane::About => col()
             .w_full()
-            .gap(20.)
-            .child(title(
+            .child(el().w_full().h(96.).px(24.).pt(24.).child(title(
                 t,
                 "About Dispatch",
                 &crate::version::about(),
-            ))
-            .child(info(
+            )))
+            .child(sep(t))
+            .child(el().h(104.).w_full().px(24.).center().child(updates::section(t,s,on)))
+            .child(sep(t))
+            .child(col().w_full().px(24.).pt(24.).gap(20.).child(info(
                 t,
                 "How sync works",
                 [
@@ -505,7 +508,7 @@ pub fn view(t: &Theme, s: &Settings, on: On<'_, A>) -> El {
                     "Sync pauses if the local and remote branches diverge.",
                 ],
             ))
-            .child(body(t, "Dispatch never commits, merges, or rebases for you.").color(t.text_2)),
+            .child(body(t, "Dispatch never commits, merges, or rebases for you.").color(t.text_2))),
         SettingsPane::Repository { path } => match s
             .configuration
             .repositories
@@ -527,7 +530,7 @@ pub fn view(t: &Theme, s: &Settings, on: On<'_, A>) -> El {
         .child(
             col()
                 .size(540., 600.)
-                .padding(if matches!(s.pane, SettingsPane::Repository { .. }) { 0. } else { 24. })
+                .padding(if matches!(s.pane, SettingsPane::Repository { .. } | SettingsPane::About) { 0. } else { 24. })
                 .child(pane.key(format!("settings-{:?}", s.pane))),
         )
 }
@@ -649,6 +652,21 @@ pub fn example(t: &Theme, name: &str) -> El {
                 }
             }
             return view(t, &s, on);
+        }
+        scene if scene.starts_with("about-")=>{
+            use dispatch::{UpdatePhase::*,LookupResult::*};
+            let (phase,result)=match scene {
+                "about-checking"=>(UpdateChecking,NoResult),
+                "about-current"=>(UpdateIdle,AlreadyCurrent),
+                "about-downloading"=>(UpdateDownloading,NoResult),
+                "about-ready"=>(UpdateReady,NoResult),
+                "about-check-error"=>(UpdateIdle,CheckError),
+                "about-download-error"=>(UpdateIdle,DownloadError),
+                _=>(UpdateFailed,NoResult)
+            };
+            s.update=(phase,result,"0.1.2".into());
+            s.pane=SettingsPane::About;
+            return view(t,&s,on);
         }
         "general" | "notifications" | "about" => {
             s.pane = match name {

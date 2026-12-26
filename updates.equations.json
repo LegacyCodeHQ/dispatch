@@ -294,5 +294,19 @@
 ["prove","retryWaiting installationFailed workIdle","updateTransition",["retryWaiting","installationFailed","workIdle"],["","phase","retryWaiting","request","noUpdateRequest"]],
 ["prove","retryWaiting installationFailed workActive","updateTransition",["retryWaiting","installationFailed","workActive"],["","phase","retryWaiting","request","noUpdateRequest"]],
 ["prove","retryWaiting relaunched workIdle","updateTransition",["retryWaiting","relaunched","workIdle"],["","phase","retryWaiting","request","noUpdateRequest"]],
-["prove","retryWaiting relaunched workActive","updateTransition",["retryWaiting","relaunched","workActive"],["","phase","retryWaiting","request","noUpdateRequest"]]
+["prove","retryWaiting relaunched workActive","updateTransition",["retryWaiting","relaunched","workActive"],["","phase","retryWaiting","request","noUpdateRequest"]],
+["prove","manual updateIdle","manualLookup",["updateIdle"],"startLookup"],
+["prove","manual updateChecking","manualLookup",["updateChecking"],"showAbout"],
+["prove","manual updateDownloading","manualLookup",["updateDownloading"],"showAbout"],
+["prove","manual updateReady","manualLookup",["updateReady"],"showAbout"],
+["prove","manual updateWaiting","manualLookup",["updateWaiting"],"ignoreLookup"],
+["prove","manual updateInstalling","manualLookup",["updateInstalling"],"ignoreLookup"],
+["prove","manual updateFailed","manualLookup",["updateFailed"],"showAbout"],
+["prove","manual retryWaiting","manualLookup",["retryWaiting"],"ignoreLookup"],
+["prove","updateIdle lookupCurrent","lookupResult",["updateIdle","lookupCurrent"],"noResult"],
+["prove","updateIdle lookupError","lookupResult",["updateIdle","lookupError"],"noResult"],
+["prove","updateChecking lookupCurrent","lookupResult",["updateChecking","lookupCurrent"],"alreadyCurrent"],
+["prove","updateChecking lookupError","lookupResult",["updateChecking","lookupError"],"checkError"],
+["prove","updateDownloading lookupCurrent","lookupResult",["updateDownloading","lookupCurrent"],"downloadError"],
+["prove","updateDownloading lookupError","lookupResult",["updateDownloading","lookupError"],"downloadError"]
 ]

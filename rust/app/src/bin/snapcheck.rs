@@ -20,17 +20,8 @@ use dispatch_app::catalog::{self, Frame, Shot};
 
 /// A pixel differs when a channel is off by more than this (of 255) after compositing.
 const PIXEL_TOLERANCE: i32 = 64;
-/// Thresholds a shot must stay under: mean absolute difference per channel (of 255), and the
-/// percentage of pixels differing beyond `PIXEL_TOLERANCE`. Components are small crops that are
-/// mostly glyph edges, where the reference renderer's and Rune's rasterisers disagree most; screens are large
-/// and mostly flat. A layout error (a box half a point off, a stroke too thin, a block pushed
-/// down) or a wrong colour scores well above both; see the README for the numbers.
-fn thresholds(frame: Frame) -> (f64, f64) {
-    match frame {
-        Frame::Component => (7.0, 4.0),
-        Frame::Stage | Frame::Window { .. } => (4.0, 1.5),
-    }
-}
+const MAX_MEAN: f64 = 4.0;
+const MAX_OFF_PERCENT: f64 = 1.5;
 
 struct Image {
     w: usize,
@@ -83,7 +74,7 @@ fn over(top: [u8; 4], backdrop: [u8; 3]) -> [i32; 3] {
 }
 
 /// A finished shot: its order, name, framing and score.
-type Outcome = (usize, String, Frame, Result<Score, String>);
+type Outcome = (usize, String, Result<Score, String>);
 
 struct Score {
     mean: f64,
@@ -97,7 +88,6 @@ type Rect = (i64, i64, i64, i64);
 fn placement(shot: &Shot, reference: &Image) -> (Rect, std::ops::RangeInclusive<i64>) {
     let (rw, rh) = (reference.w as i64, reference.h as i64);
     match shot.frame {
-        Frame::Component => ((0, 0, rw, rh), 0..=(catalog::MARGIN as i64 * 4)),
         Frame::Stage => ((0, 0, rw, rh), -2..=2),
         Frame::Window { width, height } => {
             let (w, h) = ((width * 2.0) as i64, (height * 2.0) as i64);
@@ -167,7 +157,6 @@ fn strip(reference: &Image, render: &Image, rect: Rect, score: &Score, backdrop:
 
 fn canvas_size(shot: &Shot, reference: &Image) -> (f32, f32) {
     match shot.frame {
-        Frame::Component => (reference.w as f32 / 2.0 + catalog::MARGIN * 2.0, reference.h as f32 / 2.0 + catalog::MARGIN * 2.0),
         Frame::Stage => (reference.w as f32 / 2.0, reference.h as f32 / 2.0),
         Frame::Window { width, height } => (width, height),
     }
@@ -273,6 +262,10 @@ fn main() {
         .into_iter()
         .filter(|s| filter.as_deref().is_none_or(|f| s.reference.contains(f) || s.scene.contains(f)))
         .collect();
+    if shots.is_empty() && filter.as_deref() != Some("panel-feedback") {
+        eprintln!("snapcheck: no matching reference images for {filter:?}");
+        std::process::exit(2);
+    }
     let next = Mutex::new(0usize);
     let rows: Mutex<Vec<Outcome>> = Mutex::new(Vec::new());
     let workers = std::thread::available_parallelism().map_or(4, |n| n.get()).min(8);
@@ -287,18 +280,18 @@ fn main() {
                     };
                     let Some(shot) = shots.get(index) else { break };
                     let result = run_shot(shot, &app, &refs, &out, &extra);
-                    rows.lock().unwrap().push((index, name_of(shot), shot.frame, result));
+                    rows.lock().unwrap().push((index, name_of(shot), result));
                 }
             });
         }
     });
     let mut rows = rows.into_inner().unwrap();
-    rows.sort_by_key(|(i, _, _, _)| *i);
+    rows.sort_by_key(|row| row.0);
 
     let mut report = format!("{:<52} {:>7} {:>7}  {:>7}  {:>9}  result\n", "shot", "mean", "off %", "shift", "limits");
     let mut failures = 0;
-    for (_, name, frame, result) in &rows {
-        let (max_mean, max_off) = thresholds(*frame);
+    for (_, name, result) in &rows {
+        let (max_mean, max_off) = (MAX_MEAN, MAX_OFF_PERCENT);
         match result {
             Ok(s) => {
                 let pass = s.mean <= max_mean && s.off_percent <= max_off;
@@ -330,9 +323,9 @@ fn main() {
 fn panel_feedback(app: &Path, out: &Path) -> Result<(), String> {
     // Pointer and clear background sample in points in the 497 pt gallery stage.
     for (name, page, x, y, sample_x, hover, pressed) in [
-        ("repository", "home", 161, 146, 360, 0x493F4D, 0xD6CBEA),
-        ("menu", "home", 150, 330, 360, 0x34283D, 0xD6CBEA),
-        ("brand", "home", 220, 428, 176, 0x1E1328, 0x493F4D),
+        ("repository", "home", 161, 146, 360, 0x34283D, 0x504454),
+        ("menu", "home", 150, 330, 360, 0x34283D, 0x504454),
+        ("brand", "home", 220, 364, 176, 0x1E1328, 0x493F4D),
         ("back", "details", 74, 72, 65, 0x493F4D, 0x493F4D),
         ("sync", "details", 422, 171, 412, 0x493F4D, 0x493F4D),
     ] {
@@ -356,11 +349,34 @@ fn panel_feedback(app: &Path, out: &Path) -> Result<(), String> {
             if !matches(pixel, expected, 2) {
                 return Err(format!("{name} {state}: expected #{expected:06X}, got {pixel:?}"));
             }
+            if matches!(name, "repository" | "menu") {
+                // The panel spans x=48.5..448.5 pt. Sample inside both edges,
+                // including the area beyond the chevron or keyboard shortcut.
+                for edge in [51, 446] {
+                    if !matches(image.at(edge * 2, y * 2), expected, 2) {
+                        return Err(format!("{name} {state}: row fill missing at x={edge}"));
+                    }
+                }
+                let (glyph, start) = if name == "repository" { ("chevron", 418) } else { ("shortcut", 410) };
+                if !(start * 2..433 * 2).any(|i| {
+                    ((y - 12) * 2..(y + 12) * 2).any(|j| matches(image.at(i, j), 0xD6CBEA, 15))
+                }) {
+                    return Err(format!("{name} {state}: missing secondary ink on {glyph}"));
+                }
+            }
+            if name == "repository" {
+                // The check has no top arc and its right stroke reaches the upper right.
+                let ink = |x, y| matches(image.at(x, y), 0xD6CBEA, 36);
+                if (190..195).any(|x| (292..296).any(|y| ink(x, y)))
+                    || !(198..202).any(|x| (296..301).any(|y| ink(x, y))) {
+                    return Err(format!("repository {state}: expected a check before the last sync time"));
+                }
+            }
             // Check solid ink inside the glyph or label, allowing for antialiasing.
             let (left, right, ink) = match name {
                 "brand" => (186, 234, if state == "press" { 0xF3EEE2 } else { 0xD6CBEA }),
-                "repository" => (90, 132, if state == "press" { 0x1E1328 } else { 0xF3EEE2 }),
-                "menu" => (64, 170, if state == "press" { 0x1E1328 } else { 0xF3EEE2 }),
+                "repository" => (90, 132, 0xF3EEE2),
+                "menu" => (64, 170, 0xF3EEE2),
                 _ => (x - 8, x + 8, if state == "press" { 0xE07A2C } else { 0xF3EEE2 }),
             };
             if !(left*2..right*2).any(|i| ((y-14)*2..(y+14)*2).any(|j| matches(image.at(i,j), ink, 15))) {

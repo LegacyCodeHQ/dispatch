@@ -8,6 +8,7 @@ type Listener = Arc<dyn Fn(UpdateRequest) + Send + Sync>;
 struct State {
     phase: UpdatePhase,
     version: String,
+    result: dispatch::LookupResult,
     active: usize,
     listener: Option<Listener>,
 }
@@ -18,6 +19,7 @@ impl Default for Updates {
         Self(Arc::new(Mutex::new(State {
             phase: UpdatePhase::UpdateIdle,
             version: String::new(),
+            result: dispatch::LookupResult::NoResult,
             active: 0,
             listener: None,
         })))
@@ -51,6 +53,52 @@ impl Updates {
         }
         s.active += 1;
         Some(WorkLease(self.clone()))
+    }
+    pub fn about(&self) -> (UpdatePhase, dispatch::LookupResult, String) {
+        let s = self.0.lock().unwrap();
+        (s.phase.clone(), s.result.clone(), s.version.clone())
+    }
+    pub fn manual(&self) -> dispatch::LookupAction {
+        let mut s = self.0.lock().unwrap();
+        let action = dispatch::manual_lookup(s.phase.clone());
+        if action == dispatch::LookupAction::StartLookup {
+            let plan = dispatch::update_transition(
+                s.phase.clone(),
+                UpdateEvent::CheckScheduled,
+                UpdateWork::WorkIdle,
+            );
+            s.phase = plan.phase;
+            s.version.clear();
+            s.result = dispatch::LookupResult::NoResult;
+            let listener = s.listener.clone();
+            drop(s);
+            if let Some(f) = listener {
+                f(plan.request);
+            }
+        }
+        action
+    }
+    pub fn downloading(&self, version: String) {
+        self.advance(UpdateEvent::DownloadStarted, Some(version))
+    }
+    pub fn finish_lookup(&self, outcome: dispatch::LookupOutcome) {
+        let mut s = self.0.lock().unwrap();
+        let result = dispatch::lookup_result(s.phase.clone(), outcome);
+        if result == dispatch::LookupResult::NoResult {
+            return;
+        }
+        s.result = result;
+        s.phase = dispatch::update_transition(
+            s.phase.clone(),
+            UpdateEvent::BackgroundEnded,
+            UpdateWork::WorkIdle,
+        )
+        .phase;
+        let listener = s.listener.clone();
+        drop(s);
+        if let Some(f) = listener {
+            f(UpdateRequest::NoUpdateRequest);
+        }
     }
     pub fn prepared(&self, version: String) {
         self.advance(UpdateEvent::UpdatePrepared, Some(version));
@@ -136,4 +184,25 @@ mod tests {
         u.event(RetryInstallation);
         assert_eq!(rx.try_recv().unwrap(), UpdateRequest::RetryPrepared);
     }
+}
+
+#[test]
+fn manual_lookup_is_single_flight_and_late_errors_cannot_drop_ready_updates() {
+    use dispatch::{LookupAction::*, LookupOutcome::*, LookupResult::*};
+    let u = Updates::default();
+    assert_eq!(u.manual(), StartLookup);
+    assert_eq!(u.manual(), ShowAbout);
+    u.finish_lookup(LookupCurrent);
+    assert_eq!(u.about().1, AlreadyCurrent);
+    assert_eq!(u.manual(), StartLookup);
+    u.downloading("2".into());
+    assert_eq!(u.manual(), ShowAbout);
+    u.finish_lookup(LookupError);
+    assert_eq!(u.about().1, DownloadError);
+    u.manual();
+    u.prepared("3".into());
+    u.finish_lookup(LookupError);
+    assert_eq!(u.view(), (UpdateSurface::ReadyNotice, "3".into()));
+    u.event(UpdateEvent::RestartRequested);
+    assert_eq!(u.manual(), IgnoreLookup);
 }

@@ -1,6 +1,6 @@
 //! The 400 pt menu-bar panel. Row indices always refer to the original menu.
 use super::*;
-mod update;
+pub(crate) mod update;
 use crate::view_model::{Fix, RepositoryStatus, RepositorySummary};
 use dispatch::{self as m, PanelPriority::*, RepositoryAttention::*, SyncPhase::*};
 use rune::{Family, Icon, ScrollSpec};
@@ -34,11 +34,6 @@ fn control(t: &Theme, label: &str, glyph: &'static Icon, actions: On<'_, PanelAc
 }
 
 fn message(t: &Theme, words: &str, error: bool) -> El {
-    inline_message(t, words, error, false)
-}
-
-fn inline_message(t: &Theme, words: &str, error: bool, in_repository: bool) -> El {
-    let ink = |e: El| if in_repository { e.group_press().press_color(t.surface) } else { e };
     let (glyph, color) = if error {
         (&icons::CIRCLE_X, t.pull_error)
     } else {
@@ -47,8 +42,8 @@ fn inline_message(t: &Theme, words: &str, error: bool, in_repository: bool) -> E
     row()
         .gap(4.0)
         .items_center()
-        .child(el().size(12.0, 14.0).pt(0.5).child(ink(icon(glyph, 12.0).color(color))))
-        .child(ink(line(words, SMALL).color(color).shrink().truncate().help(words.to_owned())))
+        .child(el().size(12.0, 14.0).pt(0.5).child(icon(glyph, 12.0).color(color)))
+        .child(line(words, SMALL).color(color).shrink().truncate().help(words.to_owned()))
 }
 
 fn remote_problem(repo:&RepositorySummary)->Option<(&'static str,&'static str)> {
@@ -110,13 +105,13 @@ fn header(t: &Theme, p: &Panel) -> El {
 }
 
 fn summary(t: &Theme, p: &Panel, repo: &RepositorySummary) -> El {
-    if let Some((title,_))=remote_problem(repo){return inline_message(t,title,true,true)}
+    if let Some((title,_))=remote_problem(repo){return message(t,title,true)}
     if let Some((_,review))=repo.recovery.first(){
-        return inline_message(t, match review.plan {
+        return message(t, match review.plan {
             m::RecoveryPlan::ReviewAddress=>"Remote URL changed",
             m::RecoveryPlan::ChooseReplacement=>"Remote removed",
             _=>"Couldn’t check remote",
-        },true,true)
+        },true)
     }
     let rows = || repo.remotes.iter().flat_map(|(_, indices)| indices.iter().copied());
     let (text, error) = match &repo.attention {
@@ -126,17 +121,18 @@ fn summary(t: &Theme, p: &Panel, repo: &RepositorySummary) -> El {
             let (glyph, text) = if pending > 0 && !p.offline {
                 (None, progress.as_str())
             } else if rows().next().is_none() {
-                (Some(&icons::GIT_BRANCH_MINUS), "No branches tracked")
+                (Some((&icons::GIT_BRANCH_MINUS, 0.5)), "No branches tracked")
             } else if repo.auto_sync_paused {
-                (Some(&icons::PAUSE), "Sync paused")
+                (Some((&icons::PAUSE, 0.5)), "Sync paused")
             } else {
-                ((!p.offline).then_some(&icons::CLOCK), repo.schedule.as_str())
+                let mark = if repo.has_success { (&icons::CHECK, 1.0) } else { (&icons::CLOCK, 1.5) };
+                ((!p.offline).then_some(mark), repo.schedule.as_str())
             };
-            let label = line(text, SMALL).color(t.text_2).group_press().press_color(t.surface).shrink().truncate();
+            let label = line(text, SMALL).color(t.text_2).shrink().truncate();
             return match glyph {
-                Some(mark) => row().gap(4.).items_center()
-                    .child(el().size(12.,14.).pt(if mark.name == icons::CLOCK.name {1.5} else {0.5})
-                        .child(icon(mark,12.).color(t.text_2).group_press().press_color(t.surface).a11y_hidden()))
+                Some((mark, top)) => row().gap(4.).items_center()
+                    .child(el().size(12.,14.).pt(top)
+                        .child(icon(mark,12.).color(t.text_2).a11y_hidden()))
                     .child(label),
                 None => label,
             };
@@ -176,7 +172,7 @@ fn summary(t: &Theme, p: &Panel, repo: &RepositorySummary) -> El {
         AuthenticationRequired => ("Authentication required".into(), true),
         AuthenticationFailed => ("Authentication failed".into(), true),
     };
-    inline_message(t, &text, error, true)
+    message(t, &text, error)
 }
 
 pub(crate) fn repository(t: &Theme, p: &Panel, repo: &RepositorySummary, actions: On<'_, PanelAct>) -> El {
@@ -189,17 +185,17 @@ fn repository_row(t:&Theme,p:&Panel,repo:&RepositorySummary,actions:On<'_,PanelA
     let new = p.menu.new_branches.iter().filter(|b| b.path == repo.path).count();
     let mut title = row().gap(6.0).items_center();
     if new > 0 {
-        title = title.child(el().size(6.0, 6.0).radius(3.0).fill(t.accent).group_press().press_fill(t.surface));
+        title = title.child(el().size(6.0, 6.0).radius(3.0).fill(t.accent));
     }
     let mut counts = format!("·  {count} tracked");
     if new > 0 {
         counts.push_str("  ·");
     }
     let mut title = title
-        .child(line(name, NAME).color(t.text).group_press().press_color(t.surface).max_w(180.0).shrink().truncate_middle().help_when_truncated(name.to_owned()))
-        .child(line(counts, SMALL).color(t.text_2).group_press().press_color(t.surface));
+        .child(line(name, NAME).color(t.text).max_w(180.0).shrink().truncate_middle().help_when_truncated(name.to_owned()))
+        .child(line(counts, SMALL).color(t.text_2));
     if new > 0 {
-        title = title.child(line(format!("{new} new"), SMALL).color(t.accent).group_press().press_color(t.surface));
+        title = title.child(line(format!("{new} new"), SMALL).color(t.accent));
     }
     if let Some(total) = repo.pending_pushes(&p.copy) {
         title = title.child(commit_badge(t, CommitMark::Outgoing, total));
@@ -213,13 +209,12 @@ fn repository_row(t:&Theme,p:&Panel,repo:&RepositorySummary,actions:On<'_,PanelA
             .px(16.0)
             .gap(10.0)
             .items_center()
-            .child(icon(&icons::FOLDER, 16.0).color(t.text_2).group_press().press_color(t.surface))
+            .child(icon(&icons::FOLDER, 16.0).color(t.text_2))
             .child(col().grow(1.0).shrink().pb(1.0).gap(2.5).child(title).child(summary(t, p, repo)));
     if read_only {return item;}
     let item = on(item.role("button").label(format!("Open {name}"))
-            .hover_fill(t.line)
-            .press_group().press_fill(t.text_2)
-            .child(el().size(16.0, 16.0).center().child(icon(&icons::CHEVRON_RIGHT, 12.0).color(t.text_2).group_press().press_color(t.surface))),
+            .hover_fill(crate::theme::repository_theme(t).surface_2).press_fill(t.control_line)
+            .child(el().size(16.0, 16.0).center().child(icon(&icons::CHEVRON_RIGHT, 12.0).color(t.text_2))),
         actions,
         PanelAct::OpenRepository(repo.path.clone()),
     );
@@ -527,8 +522,8 @@ fn commit_badge(t: &Theme, mark: CommitMark, count: impl ToString) -> El {
         CommitMark::Local => (&icons::DRIVE, 10.0),
     };
     row().items_center().gap(4.0).pt(1.0)
-        .child(el().size(width, 11.0).pt(1.0).center().child(icon(glyph, 10.0).color(t.text_2).group_press().press_color(t.surface)))
-        .child(line(count.to_string(), SMALL).color(t.text_2).group_press().press_color(t.surface))
+        .child(el().size(width, 11.0).pt(1.0).center().child(icon(glyph, 10.0).color(t.text_2)))
+        .child(line(count.to_string(), SMALL).color(t.text_2))
 }
 
 pub(crate) fn branch(t: &Theme, p: &Panel, i: usize, remote: &str, actions: On<'_, PanelAct>) -> El {
@@ -774,12 +769,7 @@ fn footer(t: &Theme, actions: On<'_, PanelAct>) -> El {
 }
 
 fn menu(t: &Theme, p: &Panel, actions: On<'_, PanelAct>) -> El {
-    let mut list = col().key("panel-menu").w_full();
-    for (label, key, act) in [
-        ("Add Repository…", "⌘N", PanelAct::AddRepository),
-        ("Settings…", "⌘,", PanelAct::Settings),
-        ("Quit Dispatch", "⌘Q", PanelAct::Quit),
-    ] {
+    let (label,key)=("Add Repository…","⌘N");
         let item = row()
             .role("menuitem")
             .label(label.to_owned())
@@ -787,19 +777,10 @@ fn menu(t: &Theme, p: &Panel, actions: On<'_, PanelAct>) -> El {
             .px(16.0)
             .items_center()
             .justify_between()
-            .hover_fill(crate::theme::repository_theme(t).surface_2).press_group().press_fill(t.text_2)
-            .child(line(label, ty::BODY.family(SANS)).color(t.text).group_press().press_color(t.surface))
-            .child(line(key, ty::BODY.family(SANS)).color(t.text_2).group_press().press_color(t.surface));
-        if matches!(p.menu.state, MenuState::NoRepositories) && matches!(act, PanelAct::AddRepository) {
-            continue;
-        }
-        list = list.child(if matches!(act, PanelAct::AddRepository) {
-            add_repository(item, p, actions)
-        } else {
-            on(item, actions, act)
-        });
-    }
-    list
+            .hover_fill(crate::theme::repository_theme(t).surface_2).press_fill(t.control_line)
+            .child(line(label, ty::BODY.family(SANS)).color(t.text))
+            .child(line(key, ty::BODY.family(SANS)).color(t.text_2));
+    col().key("panel-menu").w_full().child(add_repository(item,p,actions))
 }
 
 #[derive(Default)]
@@ -946,8 +927,6 @@ pub fn panel_with_update(
                         )),
                     ),
             )
-            .child(separator(t))
-            .child(menu(t, p, actions))
             .child(separator(t))
             .child(footer(t, actions));
     }

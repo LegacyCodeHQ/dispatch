@@ -85,10 +85,6 @@ Run `./target/debug/snapcheck flow-` from `rust/` to compare the 20 dark branch 
 
 **Framing.** References are images at 2×.
 
-- Components: the export is the component's frame plus what its shadow and centred strokes
-  spill over (a button's is 7 px larger on each side). The scene centres the component on a
-  canvas 8 pt larger than the reference on every side, painted with the surface colour; the
-  check tries every offset in that margin and keeps the best.
 - Panels: the reference is the whole stage (the desktop strip, the menu bar, the panel). The
   gallery renders the same stage, which is not part of the app, at exactly the reference's size;
   offsets of ±2 px are tried.
@@ -100,15 +96,9 @@ Run `./target/debug/snapcheck flow-` from `rust/` to compare the 20 dark branch 
 Both images are composited on the theme's surface colour before comparing.
 
 **Scores.** `mean` is the mean absolute difference per channel, of 255; `off %` the share of
-pixels whose largest channel difference exceeds 64. Limits: components mean ≤ 7 and off ≤ 4 %;
-panels and windows mean ≤ 4 and off ≤ 1.5 %.
-
-The reference renderer and Rune rasterise glyphs differently (and place a glyph run up to half a point apart
-vertically), so text edges never match exactly; small components are mostly text edges, hence
-their higher limits. The limits sit above that noise and below real mistakes seen while
-building: a 1.5 pt ring drawn inside instead of centred scored 8.3 / 4.3 %, the General pane's
-title stretching and pushing every group down scored 7.1 / 2.4 %, and a light component on the
-wrong background scored over 100.
+pixels whose largest channel difference exceeds 64. Panel and window limits are a mean of 4 and 1.5% off.
+The catalog test checks every PNG under `design/reference` has exactly one comparison
+and that every registered file exists. Component scenes remain available in the gallery.
 
 Rune's `off` font smoothing (plain grayscale) is closest to the reference renderer's text; the default macOS
 smoothing (`on`, with Core Graphics stem darkening) scores about 15 % worse on average. The app

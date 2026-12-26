@@ -1,4 +1,4 @@
-"""Replay the seven hover examples against a Dispatch executable at 2x."""
+"""Replay the hover examples against a Dispatch executable at 2x."""
 import json
 import subprocess
 import sys
@@ -8,6 +8,7 @@ binary = Path(sys.argv[1]).resolve()
 out = Path(sys.argv[2]).resolve()
 out.mkdir(parents=True, exist_ok=True)
 cases = [
+    ("branch-long-path", "440x352", "text", "~/code/team/projects/desktop/tools/notebook"),
     ("names-repos", "408x214", "text", "customer-notifications-service-ios"),
     ("names-branches", "408x214", "text", "feature/notifications/retry-failed-deliveries"),
     ("names-routes", "408x312", "text", "origin/feature/notifications/retry-failed-reminders"),
@@ -35,6 +36,14 @@ for scene, size, field, title in cases:
     if field == "label" and not row.get("disabled"):
         sys.exit(f"{scene} expected disabled action")
     x, y, w, h = row["rect"]
+    if scene == "branch-long-path":
+        labels = {e.get("text"): e["rect"] for e in initial["elements"]}
+        nx, ny, nw, _ = labels["notebook"]
+        dot, _, dw, _ = labels["·"]
+        change, cy, _, _ = labels["Change…"]
+        if not (ny == y == cy and nx + nw + 8 <= dot and dot + dw + 8 <= x
+                and x + w + 12 <= change and w > 0):
+            sys.exit(f"{scene} path overlaps name, separator or Change action")
     events = [{"t": 0.02, "type": "move", "x": x+w/2, "y": y+h/2}]
     script = target.with_suffix(".input.json")
     script.write_text(json.dumps({"events": events}))

@@ -370,6 +370,8 @@ pub enum SettingsPane {
 /// The settings window.
 #[derive(Clone, Debug, PartialEq)]
 pub struct Settings {
+    pub update: (dispatch::UpdatePhase,dispatch::LookupResult,String),
+    pub can_update: bool,
     pub ignored_expanded: bool,
     pub paused: std::collections::HashSet<String>,
     pub repository_priority: std::collections::HashMap<RepositoryPath, dispatch::PanelPriority>,
@@ -434,6 +436,7 @@ pub struct RepositorySummary {
     pub path: String,
     pub remotes: Vec<(String, Vec<usize>)>,
     pub attention: dispatch::RepositoryAttention,
+    pub has_success: bool,
     pub schedule: String,
 }
 
