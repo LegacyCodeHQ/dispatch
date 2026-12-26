@@ -28,20 +28,30 @@ jobs:
           test "$(uname -m)" = arm64
           git merge-base --is-ancestor HEAD origin/main
           test "$(git rev-parse HEAD)" = "$(git rev-parse "$GITHUB_REF^{commit}")"
+      - name: Validate source version and release scripts
+        run: |
+          version=$(sed -n 's/^version = "\(.*\)"$/\1/p' rust/app/Cargo.toml)
+          test "$GITHUB_REF_NAME" = "v$version"
+          for script in packaging/*.sh; do bash -n "$script"; done
+          python3 -B -m unittest discover -s packaging -p 'test_*.py'
+      - name: Test Sparkle callbacks
+        run: |
+          make sparkle-sdk
+          bash packaging/test-updater.sh "$PWD/rust/target/sparkle-$(cat packaging/sparkle-version)"
       - uses: ./.github/actions/build-cache
+      - name: Check locked dependencies and notices
+        run: make notices
+      - name: Test Dispatch before building production
+        working-directory: rust
+        run: cargo test --locked -p dispatch
       - name: Build the production app
         run: make release
-      - name: Verify the tag and release tools
+      - name: Verify the packaged version and tag
         run: |
           bash packaging/check-tag.sh "$GITHUB_REF_NAME"
           bash packaging/test-release.sh
-      - name: Test Dispatch
-        working-directory: rust
-        run: cargo test --locked -p dispatch
-      - name: Link and test Sparkle
-        run: |
-          make sparkle-sdk
-          bash packaging/link.sh "$PWD/rust/target/sparkle-$(cat packaging/sparkle-version)"
+      - name: Link Sparkle
+        run: bash packaging/link.sh "$PWD/rust/target/sparkle-$(cat packaging/sparkle-version)"
       - name: Sign, notarize and verify
         env:
           CERTIFICATE_BASE64: ${{ secrets.CERTIFICATE_BASE64 }}

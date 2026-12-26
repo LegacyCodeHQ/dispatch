@@ -6,8 +6,7 @@ clang -fobjc-arc -F"$sdk" -c ../packaging/updater.m -o target/updater.o
 # Cargo fingerprints linker arguments but does not track external object contents.
 object="target/updater-$(shasum -a 256 target/updater.o | cut -d' ' -f1).o"
 mv target/updater.o "$object"
-clang -Werror -fobjc-arc -F"$sdk" -framework Sparkle -framework AppKit -Wl,-rpath,"$sdk" ../packaging/test-updater.m -o target/test-updater
-target/test-updater
+bash ../packaging/test-updater.sh "$sdk"
 rustc --edition=2024 --crate-name dispatch_updater --crate-type rlib ../packaging/bridge.rs -o target/libdispatch_updater.rlib
 bridge="target/libdispatch_updater-$(shasum -a 256 target/libdispatch_updater.rlib | cut -d' ' -f1).rlib"
 mv target/libdispatch_updater.rlib "$bridge"
