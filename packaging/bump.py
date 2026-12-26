@@ -11,11 +11,16 @@ def components(value):
     return tuple(map(int, parts))
 
 
+def download(version):
+    return f"releases/download/v{version}/Dispatch-{version}.dmg"
+
+
 def bump(root, version):
+    readme = root.parent / "README.md"
     manifest = root / "app/Cargo.toml"
     lock = root / "Cargo.lock"
     source = root / "app/src/version.rs"
-    original = {p: p.read_text() for p in (manifest, lock, source)}
+    original = {p: p.read_text() for p in (manifest, lock, source, readme)}
     package = 'name = "dispatch"\nversion = "'
     current, = re.findall(re.escape(package) + r'([^"]+)"', original[manifest])
     if components(version) <= components(current):
@@ -30,6 +35,9 @@ def bump(root, version):
         raise ValueError("Build number exceeds u32")
     updated = {p: original[p].replace(old, package + version + '"') for p in (manifest, lock)}
     updated[source] = original[source].replace(prefix + number + ";", f"{prefix}{build};")
+    if original[readme].count(download(current)) != 1:
+        raise ValueError("README download link does not match the current release")
+    updated[readme] = original[readme].replace(download(current), download(version))
     written = []
     try:
         for path, text in updated.items():

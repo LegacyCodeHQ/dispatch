@@ -3,6 +3,8 @@
 Dispatch is a macOS menu bar app that keeps Git branches in sync across
 multiple repositories.
 
+**[Download Dispatch for macOS](https://github.com/LegacyCodeHQ/dispatch/releases/download/v0.1.2/Dispatch-0.1.2.dmg)** · Apple silicon · macOS 13 or later
+
 We use Dispatch to test what [Buttermilk](https://github.com/LegacyCodeHQ/buttermilk-lang)
 can do in a real application. It’s also a working example of how to build
 an app with complex behavior using Buttermilk.
