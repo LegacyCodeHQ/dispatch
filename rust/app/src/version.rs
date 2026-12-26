@@ -1,7 +1,7 @@
 //! Release identifiers shared by About and packaging.
 pub const VERSION: &str = env!("CARGO_PKG_VERSION");
 /// Increase for every published build, including rebuilds of the same version.
-pub const BUILD: u32 = 5;
+pub const BUILD: u32 = 6;
 
 pub fn about() -> String {
     format!("Version {VERSION} ({BUILD})")
