@@ -32,3 +32,6 @@ path = "src/main.rs"
 [[bin]]
 name = "snapcheck"
 path = "src/bin/snapcheck.rs"
+
+[lints.rust]
+unexpected_cfgs = { level = "warn", check-cfg = ['cfg(dispatch_sparkle)'] }

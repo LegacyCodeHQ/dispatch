@@ -42,6 +42,9 @@ fn main() {
             eprintln!("Dispatch could not import the previous configuration: {err}");
             std::process::exit(1);
         }
+        #[cfg(dispatch_sparkle)]
+        dispatch_app::shell::run_with_updater(dispatch_updater::connect, dispatch_updater::install);
+        #[cfg(not(dispatch_sparkle))]
         dispatch_app::shell::run();
     }
 }
