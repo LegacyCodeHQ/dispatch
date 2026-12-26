@@ -10,4 +10,5 @@ for invalid in "v0.0.0-invalid" "${tag#v}" "$tag-rc1" "v1/../../test" ""; do
         exit 1
     fi
 done
+python3 -B -m unittest discover -s packaging -p test_bump.py
 python3 packaging/test_feed.py
