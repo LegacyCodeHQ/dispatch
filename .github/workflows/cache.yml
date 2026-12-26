@@ -1,0 +1,51 @@
+name: Prepare macOS build cache
+on:
+  push:
+    branches: [main]
+    paths: ['rust/**', 'Makefile', '.github/actions/build-cache/**', '.github/workflows/cache.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: dispatch-cache
+  cancel-in-progress: false
+
+jobs:
+  warm:
+    if: github.repository == 'LegacyCodeHQ/dispatch' && github.ref == 'refs/heads/main'
+    runs-on: macos-15
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          persist-credentials: false
+      - id: cache
+        uses: ./.github/actions/build-cache
+      - name: Compile dependencies for release, tests and Sparkle
+        if: steps.cache.outputs.hit != 'true'
+        run: |
+          make rust/target/tools/bin/rune
+          cd rust
+          cargo build --locked -p dispatch --bin dispatch --release --features production
+          cargo test --locked -p dispatch --no-run
+          cargo build --locked -p dispatch --bin dispatch --features production \
+            --config 'profile.distribution.inherits="release"' --profile distribution
+          for profile in dev release distribution; do
+            cargo clean --profile "$profile" --config 'profile.distribution.inherits="release"' \
+              -p dispatch -p dispatch-agent -p dispatch-generated
+          done
+      - name: Save dependencies for release tags
+        if: steps.cache.outputs.hit != 'true'
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          key: ${{ steps.cache.outputs.key }}
+          path: |
+            ~/.cargo/registry/index
+            ~/.cargo/registry/cache
+            ~/.cargo/git/db
+            rust/target/tools/bin/rune
+            rust/target/debug
+            rust/target/release
+            rust/target/distribution

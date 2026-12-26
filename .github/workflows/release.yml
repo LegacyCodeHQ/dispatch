@@ -28,12 +28,18 @@ jobs:
           test "$(uname -m)" = arm64
           git merge-base --is-ancestor HEAD origin/main
           test "$(git rev-parse HEAD)" = "$(git rev-parse "$GITHUB_REF^{commit}")"
-      - name: Build and test the tagged version
+      - uses: ./.github/actions/build-cache
+      - name: Build the production app
+        run: make release
+      - name: Verify the tag and release tools
         run: |
-          make release
           bash packaging/check-tag.sh "$GITHUB_REF_NAME"
           bash packaging/test-release.sh
-          (cd rust && cargo test --locked -p dispatch)
+      - name: Test Dispatch
+        working-directory: rust
+        run: cargo test --locked -p dispatch
+      - name: Link and test Sparkle
+        run: |
           make sparkle-sdk
           bash packaging/link.sh "$PWD/rust/target/sparkle-$(cat packaging/sparkle-version)"
       - name: Sign, notarize and verify

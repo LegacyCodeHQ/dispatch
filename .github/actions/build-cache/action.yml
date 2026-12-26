@@ -1,0 +1,41 @@
+name: Dispatch build cache
+description: Share dependencies from main with release tags
+outputs:
+  key:
+    description: Resolved build cache key
+    value: ${{ steps.restore.outputs.cache-primary-key }}
+  hit:
+    description: Exact dependency and toolchain match
+    value: ${{ steps.restore.outputs.cache-hit }}
+runs:
+  using: composite
+  steps:
+    - id: inputs
+      shell: bash
+      working-directory: rust
+      run: |
+        set -euo pipefail
+        echo 'CARGO_INCREMENTAL=0' >> "$GITHUB_ENV"
+        echo 'CARGO_PROFILE_TEST_DEBUG=0' >> "$GITHUB_ENV"
+        # The app version changes every release. Keep dependency versions in the key.
+        {
+          rustc -vV
+          xcodebuild -version
+          grep '^RUNE_REV :=' ../Makefile
+          cat Cargo.toml rust-toolchain.toml
+          sed '/^name = "dispatch"$/ { n; d; }' Cargo.lock
+          sed '/^version = /d' app/Cargo.toml
+          cat agent/Cargo.toml generated/Cargo.toml
+        } | shasum -a 256 | awk '{print "hash=" $1}' >> "$GITHUB_OUTPUT"
+    - id: restore
+      uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      with:
+        key: dispatch-v1-${{ runner.os }}-${{ runner.arch }}-${{ steps.inputs.outputs.hash }}
+        path: |
+          ~/.cargo/registry/index
+          ~/.cargo/registry/cache
+          ~/.cargo/git/db
+          rust/target/tools/bin/rune
+          rust/target/debug
+          rust/target/release
+          rust/target/distribution
