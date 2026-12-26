@@ -35,9 +35,11 @@ def bump(root, version):
         raise ValueError("Build number exceeds u32")
     updated = {p: original[p].replace(old, package + version + '"') for p in (manifest, lock)}
     updated[source] = original[source].replace(prefix + number + ";", f"{prefix}{build};")
-    if original[readme].count(download(current)) != 1:
+    # A failed release can leave the last published download one version behind.
+    published, = re.findall(r"releases/download/v([0-9.]+)/Dispatch-\1\.dmg", original[readme])
+    if components(published) > components(current):
         raise ValueError("README download link does not match the current release")
-    updated[readme] = original[readme].replace(download(current), download(version))
+    updated[readme] = original[readme].replace(download(published), download(version))
     written = []
     try:
         for path, text in updated.items():

@@ -10,7 +10,7 @@ class VersionTest(unittest.TestCase):
         with tempfile.TemporaryDirectory() as folder:
             root = Path(folder) / "rust"
             readme = root.parent / "README.md"
-            readme.write_text("releases/download/v0.9.9/Dispatch-0.9.9.dmg")
+            readme.write_text("releases/download/v0.9.8/Dispatch-0.9.8.dmg")
             (root / "app/src").mkdir(parents=True)
             manifest = root / "app/Cargo.toml"
             lock = root / "Cargo.lock"
