@@ -70,7 +70,7 @@ pub(super) fn section(t: &Theme, s: &Settings, on: On<'_, A>) -> El {
             .child(line("Dispatch is up to date.", ty::BODY_STRONG.family(SANS)).color(t.text))
     } else {
         col()
-            .gap(4.)
+            .gap(8.)
             .child(line("Software updates", ty::BODY_STRONG.family(SANS)).color(t.text))
             .child(body(t, "Dispatch checks for updates automatically.").color(t.text_2))
     };

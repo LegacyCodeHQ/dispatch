@@ -3490,7 +3490,7 @@ mod tests {
         rt.frame(1.2);
         let header = rt.find_by_role("button","Ignored branches").unwrap().rect;
         let tail = rt.elements().iter().find(|e|e.text.as_deref()==Some("ignored-8")).unwrap().rect;
-        assert!((header[1]-312.).abs()<2., "{header:?}");
+        assert!((header[1]-325.).abs()<2., "{header:?}");
         assert!(tail[1]>480. && tail[1]+tail[3]<footer[1],"{tail:?}");
         assert_eq!(before,rt.find_by_role("tab","project-17").unwrap().rect);
         assert_eq!(footer,rt.find_by_role("button","Pause Syncing").unwrap().rect);

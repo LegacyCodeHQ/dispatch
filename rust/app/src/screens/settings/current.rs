@@ -38,6 +38,8 @@ fn scroll(list: El, h: f32) -> El {
         )
 }
 const FOOTER_HEIGHT: f32 = 52.;
+const SECTION_INSET: f32 = 16.;
+const FOOTER_CLEARANCE: f32 = 12.;
 fn footer(t: &Theme) -> El {
     col().w_full().h(FOOTER_HEIGHT).border_sides([1., 0., 0., 0.], t.control_line).center()
 }
@@ -49,7 +51,7 @@ fn side(t: &Theme, s: &Settings, h: f32, on: On<'_, A>) -> El {
     const TAB_GAP: f32 = 2.;
     const HEADER_GAP: f32 = 8.;
     let list_height = h - TITLE_AREA - 3. * TAB_HEIGHT - 2. * TAB_GAP
-        - 16. - 24. - HEADER_GAP - 12. - FOOTER_HEIGHT;
+        - 16. - 24. - HEADER_GAP - FOOTER_CLEARANCE - FOOTER_HEIGHT;
     let tab = |glyph, label: &str, pane: SettingsPane| {
         let active = s.pane == pane;
         let mut e = row()
@@ -491,15 +493,15 @@ pub fn view(t: &Theme, s: &Settings, on: On<'_, A>) -> El {
             )),
         SettingsPane::About => col()
             .w_full()
-            .child(el().w_full().h(96.).px(24.).pt(24.).child(title(
+            .child(el().w_full().h(72. + SECTION_INSET).px(24.).pt(24.).child(title(
                 t,
                 "About Dispatch",
                 &crate::version::about(),
             )))
             .child(sep(t))
-            .child(el().h(104.).w_full().px(24.).center().child(updates::section(t,s,on)))
+            .child(el().h(48. + 2. * SECTION_INSET).w_full().px(24.).center().child(updates::section(t,s,on)))
             .child(sep(t))
-            .child(col().w_full().px(24.).pt(24.).gap(20.).child(info(
+            .child(col().w_full().px(24.).pt(SECTION_INSET).gap(20.).child(info(
                 t,
                 "How sync works",
                 [
@@ -1028,7 +1030,6 @@ fn repository(t: &Theme, s: &Settings, r: &TrackedRepository, on: On<'_, A>) -> 
     let mut sections = col().w_full().key(format!("tracked-{path}"));
     if tracked.is_empty() {
         sections = sections
-            .child(el().h(2.))
             .child(line("No tracked branches", ty::BODY_STRONG.family(SANS)).color(t.text))
             .child(el().h(8.))
             .child(
@@ -1097,8 +1098,10 @@ fn repository(t: &Theme, s: &Settings, r: &TrackedRepository, on: On<'_, A>) -> 
         }
         sections = sections.child(el().h(20.)).child(group);
     }
-    let height = 226. - if missing {84.} else {0.} - if error {96.} else {0.};
-    col().w_full().h_full().child(top).child(el().h(10.)).child(sep(t))
-        .child(col().w_full().px(24.).pt(9.).h(height+19.).child(scroll(sections,height)))
+    // The pinned heading and both branch groups share one viewport.
+    let top_height = 292. + if missing {84.} else {0.} + if error {96.} else {0.};
+    let height = 600. - top_height - 2. * SECTION_INSET - 1. - FOOTER_CLEARANCE - FOOTER_HEIGHT;
+    col().w_full().h_full().child(top).child(el().h(SECTION_INSET)).child(sep(t))
+        .child(col().w_full().px(24.).pt(SECTION_INSET).h(height + SECTION_INSET + FOOTER_CLEARANCE).child(scroll(sections,height)))
         .child(footer(t).px(24.).child(super::repository_actions(t, s, path, on)))
 }
