@@ -1,3 +1,3 @@
 test settingsShowLiveAccessFailure
-  settingsSyncNotice(oneWarning(report = (branch = "main", status = needsPush, phase = idle)), accessIssue(remote = "origin", cause = failedAuthentication, phase = authStillUnavailable))
+  settingsSyncNotice(oneWarning(report = (branch = "main", status = needsPush, phase = idle)), accessIssue(remote = "origin", cause = failedAuthentication, phase = authStillUnavailable), [])
   returns showAccess(remote = "origin", cause = failedAuthentication, phase = authStillUnavailable)

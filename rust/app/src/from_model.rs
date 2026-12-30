@@ -786,7 +786,11 @@ pub fn settings(s: &Snapshot, pane: v::SettingsPane, login_status: &m::LoginStat
         }).or_else(|| repo.access.first().map(|(cause, remote)| m::SettingsAccess::AccessIssue {
             remote: m::Remote(remote.clone()), cause: cause.clone(), phase: m::AuthPhase::AuthReady,
         })).unwrap_or(m::SettingsAccess::NoAccessIssue);
-        (path.to_owned(), m::settings_sync_notice(repo.attention.clone(), access))
+        let recovery = m::SettingsRecoveryPlans(s.recovery.iter()
+            .filter(|((repository, _), _)| repository.0 == path)
+            .map(|(_, review)| review.plan.clone())
+            .collect());
+        (path.to_owned(), m::settings_sync_notice(repo.attention.clone(), access, recovery))
     }).collect();
     let mut repository_priority: std::collections::HashMap<_,_> = repositories.into_iter().map(|(path, repo)| {
         let mut items = signals.remove(path).unwrap_or_default();

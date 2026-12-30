@@ -3331,6 +3331,78 @@ mod tests {
     }
 
     #[test]
+    fn repository_settings_review_the_replacement_url_after_access_fails() {
+        let _turn = TURN.lock().unwrap_or_else(|e| e.into_inner());
+        let dir = temp("settings-address-review");
+        let work = repository(&dir);
+        let apps = windows(tracking(dir.join("config.json"), &work), 2.0);
+        let mut settings = apps.settings_app.headless_runtime(grid::SETTINGS_SIZE, Env::new(true, 2.0));
+        let mut panel = apps.panel_app.headless_runtime((grid::PANEL_WIDTH, 720.0), Env::new(true, 2.0));
+        let path = m::RepositoryPath(work.to_string_lossy().into_owned());
+        let main = m::Branch("main".into());
+        let sync = || send(Command::SyncNow { path: path.clone(), branch: main.clone() });
+        send(Command::Connectivity(m::Network::Online));
+        frames_until(&mut settings, "initial sync", |r| r.state.snapshot.phase(&path, &main) == m::SyncPhase::Finished);
+        settings.click_by_role("tab", "work");
+
+        let refusal = dir.join("deny-push.sh");
+        std::fs::write(&refusal, "echo 'fatal: unable to get password from user' >&2\nexit 1\n").unwrap();
+        git(&work, &["config", "remote.origin.receivepack", &format!("sh '{}'", refusal.display())]);
+        git(&work, &["commit", "--allow-empty", "-qm", "pending"]);
+        sync();
+        frames_until(&mut settings, "failed push", |r| !r.state.snapshot.auth.is_empty());
+        let id = settings.state.snapshot.auth[0].id.clone();
+        send(Command::RecoverAccess { id, event: m::AuthEvent::CheckAccess });
+        frames_until(&mut settings, "access still unavailable in Settings", |r|
+            r.elements().iter().any(|e| e.text.as_deref() == Some("Access still unavailable")));
+
+        let remote = dir.join("remote.git");
+        let ssh = dir.join("local-ssh.sh");
+        // Keep a distinct displayable SSH address and route Git to the local fixture.
+        std::fs::write(&ssh, format!(
+            "case \"$2\" in
+  git-upload-pack*) exec git-upload-pack '{}' ;;
+  git-receive-pack*) exec git-receive-pack '{}' ;;
+  *) exit 1 ;;
+esac
+",
+            remote.display(), remote.display(),
+        )).unwrap();
+        git(&work, &["config", "ssh.variant", "simple"]);
+        git(&work, &["config", "core.sshCommand", &format!("sh '{}'", ssh.display())]);
+        git(&work, &["remote", "set-url", "origin", "ssh://smoke.example.invalid/test/repo.git"]);
+        send(Command::Refresh);
+        frames_until(&mut settings, "new URL observed", |r| !r.state.snapshot.recovery.is_empty());
+        assert!(settings.elements().iter().any(|e| e.text.as_deref() == Some("Remote URL changed")));
+        assert!(!settings.elements().iter().any(|e| e.text.as_deref() == Some("Access still unavailable")));
+        assert!(settings.find_by_role("button", "Review URL").is_ok());
+
+        panel.frame(0.0);
+        settings.click_by_role("button", "Review URL");
+        panel.frame(0.0);
+        assert!(matches!(&panel.state.page, m::PanelPage::PanelDetails { path: selected, .. } if selected == &path),
+            "Settings should open the repository details, got {:?}", panel.state.page);
+        assert!(panel.find_by_role("button", "Use new URL").is_ok(), "panel buttons: {:?}",
+            panel.elements().iter().filter_map(|e| e.text.as_deref()).collect::<Vec<_>>());
+        assert!(settings.find_by_role("button", "Review URL").is_ok());
+        git(&work, &["config", "--unset", "remote.origin.receivepack"]);
+        panel.click_by_role("button", "Use new URL");
+        frames_until(&mut settings, "approval saved", |r| r.state.snapshot.recovery.is_empty());
+        let tip = |repo: &Path| {
+            let out = Process::new("git").arg("-C").arg(repo).args(["rev-parse", "main"]).output().unwrap();
+            assert!(out.status.success());
+            out.stdout
+        };
+        let pending = tip(&work);
+        sync();
+        frames_until(&mut settings, "replacement push completed", |r|
+            !r.state.snapshot.syncing && tip(&remote) == pending);
+        assert!(settings.find_by_role("button", "Review URL").is_err());
+        assert!(settings.find_by_role("button", "Open in Dispatch panel").is_err());
+        send(Command::Stop);
+    }
+
+    #[test]
     fn settings_relocation_picker_preserves_selection_and_validates_before_save() {
         let _turn = TURN.lock().unwrap_or_else(|e| e.into_inner());
         let dir = temp("locate-folder");

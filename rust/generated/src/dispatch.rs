@@ -6593,9 +6593,25 @@ impl std::fmt::Display for SettingsAccess {
 }
 
 #[derive(Clone, Debug, PartialEq, Eq, Hash)]
+pub struct SettingsRecoveryPlans(pub Vec<RecoveryPlan>);
+
+impl Show for SettingsRecoveryPlans {
+    fn show(&self) -> String {
+        format!("[{}]", self.0.iter().map(Show::show).collect::<Vec<_>>().join(", "))
+    }
+}
+
+impl std::fmt::Display for SettingsRecoveryPlans {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str(&self.show())
+    }
+}
+
+#[derive(Clone, Debug, PartialEq, Eq, Hash)]
 pub enum SettingsSyncNotice {
     Clear,
     ShowAccess { remote: Remote, cause: AccessCause, phase: AuthPhase },
+    ShowAddressReview,
     ShowBranchAttention { attention: RepositoryAttention },
 }
 
@@ -6604,6 +6620,7 @@ impl Show for SettingsSyncNotice {
         match self {
             SettingsSyncNotice::Clear => String::from("clear"),
             SettingsSyncNotice::ShowAccess { remote, cause, phase } => format!("showAccess(remote = {}, cause = {}, phase = {})", remote.show(), cause.show(), phase.show()),
+            SettingsSyncNotice::ShowAddressReview => String::from("showAddressReview"),
             SettingsSyncNotice::ShowBranchAttention { attention } => format!("showBranchAttention(attention = {})", attention.show()),
         }
     }
@@ -15274,9 +15291,9 @@ pub fn lookup_result(phase: UpdatePhase, outcome: LookupOutcome) -> LookupResult
     }
 }
 
-/// An entry point (dispatch.bm, line 6206): the platform calls it.
-pub fn settings_sync_notice(attention: RepositoryAttention, access: SettingsAccess) -> SettingsSyncNotice {
-    match access.clone() {
+/// An entry point (dispatch.bm, line 6207): the platform calls it.
+pub fn settings_sync_notice(attention: RepositoryAttention, access: SettingsAccess, recovery: SettingsRecoveryPlans) -> SettingsSyncNotice {
+    let bm_match13_: SettingsSyncNotice = match access.clone() {
         SettingsAccess::AccessIssue { remote: _m1_remote, cause: _m1_cause, phase: _m1_phase } => {
             let bm_match0_: Remote = _m1_remote.clone();
             let bm_match1_: AccessCause = _m1_cause.clone();
@@ -15324,10 +15341,29 @@ pub fn settings_sync_notice(attention: RepositoryAttention, access: SettingsAcce
                 }
             }
         }
+    };
+    let fallback: SettingsSyncNotice = bm_match13_.clone();
+    let bm_match14_: SettingsRecoveryPlans = recovery.clone();
+    let bm_match15_: SettingsSyncNotice = fallback.clone();
+    {
+        let _items = bm_match14_.clone();
+        let mut _state = bm_match15_.clone();
+        for plan in _items.0 {
+            let notice = _state;
+            let bm_match16_: SettingsSyncNotice = match plan.clone() {
+                RecoveryPlan::ReviewAddress => SettingsSyncNotice::ShowAddressReview,
+                RecoveryPlan::ResumeOriginal => notice.clone(),
+                RecoveryPlan::ChooseReplacement => notice.clone(),
+                RecoveryPlan::AddRemoteInTerminal => notice.clone(),
+                RecoveryPlan::WaitForInspection => notice.clone(),
+            };
+            _state = bm_match16_.clone();
+        }
+        _state
     }
 }
 
-/// An entry point (dispatch.bm, line 6238): the platform calls it.
+/// An entry point (dispatch.bm, line 6256): the platform calls it.
 pub fn access_evidence_for_address(failed_at: AddressApproval, live: AddressApproval) -> AccessEvidenceDisposition {
     match failed_at.clone() {
         AddressApproval::NoApprovedAddress => AccessEvidenceDisposition::KeepAccessEvidence,
@@ -15348,17 +15384,17 @@ pub fn access_evidence_for_address(failed_at: AddressApproval, live: AddressAppr
     }
 }
 
-/// An entry point (dispatch.bm, line 6284): the platform calls it.
+/// An entry point (dispatch.bm, line 6302): the platform calls it.
 pub fn refused_push_checkpoint(reply: PushAuthenticationReply, output: PushOutputEvidence) -> RefusedPushCheckpoint {
     decide_refused_push_checkpoint(reply.clone(), output.clone())
 }
 
-/// An entry point (dispatch.bm, line 6310): the platform calls it.
+/// An entry point (dispatch.bm, line 6328): the platform calls it.
 pub fn remote_endpoint_relation(first: RemoteEndpoint, second: RemoteEndpoint) -> RouteComparison {
     compare_remote_identity(first.clone(), second.clone())
 }
 
-/// An entry point (dispatch.bm, line 6444): the platform calls it.
+/// An entry point (dispatch.bm, line 6462): the platform calls it.
 pub fn step_endpoint_recovery(state: EndpointRecovery, event: EndpointEvent) -> EndpointRecovery {
     match event.clone() {
         EndpointEvent::ObserveAddress { endpoint: _m1_endpoint } => {
@@ -15409,7 +15445,7 @@ pub fn step_endpoint_recovery(state: EndpointRecovery, event: EndpointEvent) -> 
     }
 }
 
-/// An entry point (dispatch.bm, line 6496): the platform calls it.
+/// An entry point (dispatch.bm, line 6514): the platform calls it.
 pub fn endpoint_recovery_invariant(state: EndpointRecovery) -> EndpointInvariant {
     let bm_match0_: RemoteEndpoint = state.live.clone();
     let bm_match1_: RemoteEndpoint = state.approved.clone();
@@ -15442,7 +15478,7 @@ pub fn endpoint_recovery_invariant(state: EndpointRecovery) -> EndpointInvariant
     }
 }
 
-/// An entry point (dispatch.bm, line 6513): the platform calls it.
+/// An entry point (dispatch.bm, line 6531): the platform calls it.
 pub fn initial_endpoint_recovery() -> EndpointRecovery {
     EndpointRecovery::clone(&ENDPOINT_RECOVERY_START)
 }

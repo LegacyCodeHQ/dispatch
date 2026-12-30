@@ -1,0 +1,3 @@
+test settingsShowURLReviewInsteadOfStaleAccessFailure
+  settingsSyncNotice(authenticationFailed, accessIssue(remote = "origin", cause = failedAuthentication, phase = authStillUnavailable), [reviewAddress])
+  returns showAddressReview

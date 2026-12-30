@@ -896,6 +896,11 @@ fn sync_notice_copy(notice: &dispatch::SettingsSyncNotice) -> Option<(&'static s
             };
             (title, detail, error)
         }
+        ShowAddressReview => (
+            "Remote URL changed",
+            "Review the new URL before syncing can resume.".into(),
+            NoticeTone::Error,
+        ),
         ShowBranchAttention { attention } => {
             let (detail, error) = match attention {
                 Attention::OneWarning { report } | Attention::OneError { report } => {
@@ -1085,13 +1090,18 @@ fn repository(t: &Theme, s: &Settings, r: &TrackedRepository, on: On<'_, A>) -> 
             .child(el().h_full().center().child(action("Locate Folder…",120.,t.control_line,A::LocateFolder {path:path.clone()}))))
             .child(el().h(20.));
     }
-    let notice = (!missing).then(|| s.sync_notices.get(path)).flatten().and_then(sync_notice_copy);
+    let sync_notice = (!missing).then(|| s.sync_notices.get(path)).flatten();
+    let notice = sync_notice.and_then(sync_notice_copy);
     let has_notice = notice.is_some();
     if let Some((title, detail, status)) = notice {
         let (tone, glyph) = match status {
             NoticeTone::Information => (t.text_2, &icons::INFO),
             NoticeTone::Warning => (t.pull_warning, &icons::TRIANGLE_EXCLAMATION_POINT),
             NoticeTone::Error => (t.pull_error, &icons::CIRCLE_X),
+        };
+        let (action_label, action_width) = match sync_notice {
+            Some(dispatch::SettingsSyncNotice::ShowAddressReview) => ("Review URL", 96.),
+            _ => ("Open in Dispatch panel", 154.),
         };
         top = top.child(
             row().key("repository-sync-notice").w_full().h(52.).px(12.).items_center().gap(8.)
@@ -1101,9 +1111,9 @@ fn repository(t: &Theme, s: &Settings, r: &TrackedRepository, on: On<'_, A>) -> 
                     .child(line(title, ty::BODY_STRONG.family(SANS)).color(tone))
                     .child(line(detail.clone(), ty::CAPTION.family(SANS)).color(t.text)
                         .truncate_middle().help_when_truncated(detail)))
-                .child(action("Open in Dispatch panel", 154., t.control_line,
+                .child(action(action_label, action_width, t.control_line,
                     A::ResolveRepository { path: path.clone() })),
-        ).child(el().h(20.));
+        ).child(el().key("repository-sync-notice-gap").h(20.));
     }
     top = top.child(heading(t, "Sync settings"))
         .child(el().h(8.))

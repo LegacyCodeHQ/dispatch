@@ -1,0 +1,3 @@
+test settingsKeepURLReviewWhileAnyAddressNeedsApproval
+  settingsSyncNotice(noIssues, noAccessIssue, [waitForInspection, reviewAddress, chooseReplacement])
+  returns showAddressReview

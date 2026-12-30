@@ -6201,10 +6201,11 @@ entry fn lookupResult(phase: UpdatePhase, outcome: LookupOutcome): LookupResult 
 }
 
 type SettingsAccess: noAccessIssue | accessIssue(remote: Remote, cause: AccessCause, phase: AuthPhase)
-type SettingsSyncNotice: clear | showAccess(remote: Remote, cause: AccessCause, phase: AuthPhase) | showBranchAttention(attention: RepositoryAttention)
+type SettingsRecoveryPlans: list<RecoveryPlan>
+type SettingsSyncNotice: clear | showAccess(remote: Remote, cause: AccessCause, phase: AuthPhase) | showAddressReview | showBranchAttention(attention: RepositoryAttention)
 
-entry fn settingsSyncNotice(attention: RepositoryAttention, access: SettingsAccess): SettingsSyncNotice {
-  return match access {
+entry fn settingsSyncNotice(attention: RepositoryAttention, access: SettingsAccess, recovery: SettingsRecoveryPlans): SettingsSyncNotice {
+  let fallback: SettingsSyncNotice = match access {
     accessIssue => showAccess(remote = access.remote, cause = access.cause, phase = access.phase)
     noAccessIssue => match attention {
       noIssues => clear
@@ -6219,18 +6220,35 @@ entry fn settingsSyncNotice(attention: RepositoryAttention, access: SettingsAcce
       mixedIssues => showBranchAttention(attention = attention)
     }
   }
+  return for plan in recovery with notice = fallback {
+    match plan {
+      reviewAddress => showAddressReview
+      resumeOriginal => notice
+      chooseReplacement => notice
+      addRemoteInTerminal => notice
+      waitForInspection => notice
+    }
+  }
 }
 
 test settingsShowLiveAccessFailure {
-  settingsSyncNotice(oneWarning(report = (branch = "main", status = needsPush, phase = idle)), accessIssue(remote = "origin", cause = failedAuthentication, phase = authStillUnavailable))
+  settingsSyncNotice(oneWarning(report = (branch = "main", status = needsPush, phase = idle)), accessIssue(remote = "origin", cause = failedAuthentication, phase = authStillUnavailable), [])
+}
+
+test settingsShowURLReviewInsteadOfStaleAccessFailure {
+  settingsSyncNotice(authenticationFailed, accessIssue(remote = "origin", cause = failedAuthentication, phase = authStillUnavailable), [reviewAddress])
+}
+
+test settingsKeepURLReviewWhileAnyAddressNeedsApproval {
+  settingsSyncNotice(noIssues, noAccessIssue, [waitForInspection, reviewAddress, chooseReplacement])
 }
 
 test settingsShowBranchWarningWithoutAnAccessIssue {
-  settingsSyncNotice(oneWarning(report = (branch = "main", status = needsPush, phase = idle)), noAccessIssue)
+  settingsSyncNotice(oneWarning(report = (branch = "main", status = needsPush, phase = idle)), noAccessIssue, [waitForInspection])
 }
 
 test healthySettingsHaveNoSyncNotice {
-  settingsSyncNotice(noIssues, noAccessIssue)
+  settingsSyncNotice(noIssues, noAccessIssue, [])
 }
 
 type AccessEvidenceDisposition: keepAccessEvidence | retireAccessEvidence

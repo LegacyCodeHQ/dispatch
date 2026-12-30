@@ -1614,16 +1614,24 @@ mod values {
         (dispatch::UpdatePhase::UpdateDownloading, dispatch::DispatchOperation::InstallerAuthorization)
     }
 
-    pub fn settings_show_live_access_failure() -> (dispatch::RepositoryAttention, dispatch::SettingsAccess) {
-        (dispatch::RepositoryAttention::OneWarning { report: dispatch::BranchReport { branch: dispatch::Branch(String::from("main")), status: dispatch::RepositoryStatus::NeedsPush, phase: dispatch::SyncPhase::Idle } }, dispatch::SettingsAccess::AccessIssue { remote: dispatch::Remote(String::from("origin")), cause: dispatch::AccessCause::FailedAuthentication, phase: dispatch::AuthPhase::AuthStillUnavailable })
+    pub fn settings_show_live_access_failure() -> (dispatch::RepositoryAttention, dispatch::SettingsAccess, dispatch::SettingsRecoveryPlans) {
+        (dispatch::RepositoryAttention::OneWarning { report: dispatch::BranchReport { branch: dispatch::Branch(String::from("main")), status: dispatch::RepositoryStatus::NeedsPush, phase: dispatch::SyncPhase::Idle } }, dispatch::SettingsAccess::AccessIssue { remote: dispatch::Remote(String::from("origin")), cause: dispatch::AccessCause::FailedAuthentication, phase: dispatch::AuthPhase::AuthStillUnavailable }, dispatch::SettingsRecoveryPlans(Vec::new()))
     }
 
-    pub fn settings_show_branch_warning_without_an_access_issue() -> (dispatch::RepositoryAttention, dispatch::SettingsAccess) {
-        (dispatch::RepositoryAttention::OneWarning { report: dispatch::BranchReport { branch: dispatch::Branch(String::from("main")), status: dispatch::RepositoryStatus::NeedsPush, phase: dispatch::SyncPhase::Idle } }, dispatch::SettingsAccess::NoAccessIssue)
+    pub fn settings_show_url_review_instead_of_stale_access_failure() -> (dispatch::RepositoryAttention, dispatch::SettingsAccess, dispatch::SettingsRecoveryPlans) {
+        (dispatch::RepositoryAttention::AuthenticationFailed, dispatch::SettingsAccess::AccessIssue { remote: dispatch::Remote(String::from("origin")), cause: dispatch::AccessCause::FailedAuthentication, phase: dispatch::AuthPhase::AuthStillUnavailable }, dispatch::SettingsRecoveryPlans(vec![dispatch::RecoveryPlan::ReviewAddress]))
     }
 
-    pub fn healthy_settings_have_no_sync_notice() -> (dispatch::RepositoryAttention, dispatch::SettingsAccess) {
-        (dispatch::RepositoryAttention::NoIssues, dispatch::SettingsAccess::NoAccessIssue)
+    pub fn settings_keep_url_review_while_any_address_needs_approval() -> (dispatch::RepositoryAttention, dispatch::SettingsAccess, dispatch::SettingsRecoveryPlans) {
+        (dispatch::RepositoryAttention::NoIssues, dispatch::SettingsAccess::NoAccessIssue, dispatch::SettingsRecoveryPlans(vec![dispatch::RecoveryPlan::WaitForInspection, dispatch::RecoveryPlan::ReviewAddress, dispatch::RecoveryPlan::ChooseReplacement]))
+    }
+
+    pub fn settings_show_branch_warning_without_an_access_issue() -> (dispatch::RepositoryAttention, dispatch::SettingsAccess, dispatch::SettingsRecoveryPlans) {
+        (dispatch::RepositoryAttention::OneWarning { report: dispatch::BranchReport { branch: dispatch::Branch(String::from("main")), status: dispatch::RepositoryStatus::NeedsPush, phase: dispatch::SyncPhase::Idle } }, dispatch::SettingsAccess::NoAccessIssue, dispatch::SettingsRecoveryPlans(vec![dispatch::RecoveryPlan::WaitForInspection]))
+    }
+
+    pub fn healthy_settings_have_no_sync_notice() -> (dispatch::RepositoryAttention, dispatch::SettingsAccess, dispatch::SettingsRecoveryPlans) {
+        (dispatch::RepositoryAttention::NoIssues, dispatch::SettingsAccess::NoAccessIssue, dispatch::SettingsRecoveryPlans(Vec::new()))
     }
 
     pub fn switching_from_https_to_ssh_retires_the_old_access_failure() -> (dispatch::AddressApproval, dispatch::AddressApproval) {
@@ -3323,21 +3331,33 @@ fn main() {
         returns(&result);
     }
     {
-        let (attention, access) = values::settings_show_live_access_failure();
-        start("settingsShowLiveAccessFailure", "settingsSyncNotice", &[&attention, &access]);
-        let result = dispatch::settings_sync_notice(attention, access);
+        let (attention, access, recovery) = values::settings_show_live_access_failure();
+        start("settingsShowLiveAccessFailure", "settingsSyncNotice", &[&attention, &access, &recovery]);
+        let result = dispatch::settings_sync_notice(attention, access, recovery);
         returns(&result);
     }
     {
-        let (attention, access) = values::settings_show_branch_warning_without_an_access_issue();
-        start("settingsShowBranchWarningWithoutAnAccessIssue", "settingsSyncNotice", &[&attention, &access]);
-        let result = dispatch::settings_sync_notice(attention, access);
+        let (attention, access, recovery) = values::settings_show_url_review_instead_of_stale_access_failure();
+        start("settingsShowURLReviewInsteadOfStaleAccessFailure", "settingsSyncNotice", &[&attention, &access, &recovery]);
+        let result = dispatch::settings_sync_notice(attention, access, recovery);
         returns(&result);
     }
     {
-        let (attention, access) = values::healthy_settings_have_no_sync_notice();
-        start("healthySettingsHaveNoSyncNotice", "settingsSyncNotice", &[&attention, &access]);
-        let result = dispatch::settings_sync_notice(attention, access);
+        let (attention, access, recovery) = values::settings_keep_url_review_while_any_address_needs_approval();
+        start("settingsKeepURLReviewWhileAnyAddressNeedsApproval", "settingsSyncNotice", &[&attention, &access, &recovery]);
+        let result = dispatch::settings_sync_notice(attention, access, recovery);
+        returns(&result);
+    }
+    {
+        let (attention, access, recovery) = values::settings_show_branch_warning_without_an_access_issue();
+        start("settingsShowBranchWarningWithoutAnAccessIssue", "settingsSyncNotice", &[&attention, &access, &recovery]);
+        let result = dispatch::settings_sync_notice(attention, access, recovery);
+        returns(&result);
+    }
+    {
+        let (attention, access, recovery) = values::healthy_settings_have_no_sync_notice();
+        start("healthySettingsHaveNoSyncNotice", "settingsSyncNotice", &[&attention, &access, &recovery]);
+        let result = dispatch::settings_sync_notice(attention, access, recovery);
         returns(&result);
     }
     {
