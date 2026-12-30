@@ -376,6 +376,7 @@ pub struct Settings {
     pub paused: std::collections::HashSet<String>,
     pub repository_priority: std::collections::HashMap<RepositoryPath, dispatch::PanelPriority>,
     pub missing_folders: std::collections::HashSet<String>,
+    pub sync_notices: std::collections::HashMap<RepositoryPath, dispatch::SettingsSyncNotice>,
     pub branch_warnings: std::collections::HashMap<(String, String), &'static str>,
     pub relocation_error: Option<(String, &'static str)>,
     pub storage_warning: bool,

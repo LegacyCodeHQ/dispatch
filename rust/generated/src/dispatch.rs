@@ -6571,6 +6571,50 @@ impl std::fmt::Display for LookupResult {
     }
 }
 
+#[derive(Clone, Debug, PartialEq, Eq, Hash)]
+pub enum SettingsAccess {
+    NoAccessIssue,
+    AccessIssue { remote: Remote, cause: AccessCause, phase: AuthPhase },
+}
+
+impl Show for SettingsAccess {
+    fn show(&self) -> String {
+        match self {
+            SettingsAccess::NoAccessIssue => String::from("noAccessIssue"),
+            SettingsAccess::AccessIssue { remote, cause, phase } => format!("accessIssue(remote = {}, cause = {}, phase = {})", remote.show(), cause.show(), phase.show()),
+        }
+    }
+}
+
+impl std::fmt::Display for SettingsAccess {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str(&self.show())
+    }
+}
+
+#[derive(Clone, Debug, PartialEq, Eq, Hash)]
+pub enum SettingsSyncNotice {
+    Clear,
+    ShowAccess { remote: Remote, cause: AccessCause, phase: AuthPhase },
+    ShowBranchAttention { attention: RepositoryAttention },
+}
+
+impl Show for SettingsSyncNotice {
+    fn show(&self) -> String {
+        match self {
+            SettingsSyncNotice::Clear => String::from("clear"),
+            SettingsSyncNotice::ShowAccess { remote, cause, phase } => format!("showAccess(remote = {}, cause = {}, phase = {})", remote.show(), cause.show(), phase.show()),
+            SettingsSyncNotice::ShowBranchAttention { attention } => format!("showBranchAttention(attention = {})", attention.show()),
+        }
+    }
+}
+
+impl std::fmt::Display for SettingsSyncNotice {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str(&self.show())
+    }
+}
+
 impl std::ops::Add for EpochMinutes {
     type Output = EpochMinutes;
 
@@ -14541,5 +14585,58 @@ pub fn lookup_result(phase: UpdatePhase, outcome: LookupOutcome) -> LookupResult
         UpdatePhase::UpdateInstalling => LookupResult::NoResult,
         UpdatePhase::UpdateFailed => LookupResult::NoResult,
         UpdatePhase::RetryWaiting => LookupResult::NoResult,
+    }
+}
+
+/// An entry point (dispatch.bm, line 6202): the platform calls it.
+pub fn settings_sync_notice(attention: RepositoryAttention, access: SettingsAccess) -> SettingsSyncNotice {
+    match access.clone() {
+        SettingsAccess::AccessIssue { remote: _m1_remote, cause: _m1_cause, phase: _m1_phase } => {
+            let bm_match0_: Remote = _m1_remote.clone();
+            let bm_match1_: AccessCause = _m1_cause.clone();
+            let bm_match2_: AuthPhase = _m1_phase.clone();
+            SettingsSyncNotice::ShowAccess { remote: bm_match0_.clone(), cause: bm_match1_.clone(), phase: bm_match2_.clone() }
+        }
+        SettingsAccess::NoAccessIssue => {
+            match attention.clone() {
+                RepositoryAttention::NoIssues => SettingsSyncNotice::Clear,
+                RepositoryAttention::AuthenticationExpired => {
+                    let bm_match3_: RepositoryAttention = attention.clone();
+                    SettingsSyncNotice::ShowBranchAttention { attention: bm_match3_.clone() }
+                }
+                RepositoryAttention::AuthenticationRequired => {
+                    let bm_match4_: RepositoryAttention = attention.clone();
+                    SettingsSyncNotice::ShowBranchAttention { attention: bm_match4_.clone() }
+                }
+                RepositoryAttention::AuthenticationFailed => {
+                    let bm_match5_: RepositoryAttention = attention.clone();
+                    SettingsSyncNotice::ShowBranchAttention { attention: bm_match5_.clone() }
+                }
+                RepositoryAttention::PermissionDenied => {
+                    let bm_match6_: RepositoryAttention = attention.clone();
+                    SettingsSyncNotice::ShowBranchAttention { attention: bm_match6_.clone() }
+                }
+                RepositoryAttention::OneWarning { .. } => {
+                    let bm_match7_: RepositoryAttention = attention.clone();
+                    SettingsSyncNotice::ShowBranchAttention { attention: bm_match7_.clone() }
+                }
+                RepositoryAttention::SeveralWarnings { .. } => {
+                    let bm_match8_: RepositoryAttention = attention.clone();
+                    SettingsSyncNotice::ShowBranchAttention { attention: bm_match8_.clone() }
+                }
+                RepositoryAttention::OneError { .. } => {
+                    let bm_match9_: RepositoryAttention = attention.clone();
+                    SettingsSyncNotice::ShowBranchAttention { attention: bm_match9_.clone() }
+                }
+                RepositoryAttention::SeveralErrors { .. } => {
+                    let bm_match10_: RepositoryAttention = attention.clone();
+                    SettingsSyncNotice::ShowBranchAttention { attention: bm_match10_.clone() }
+                }
+                RepositoryAttention::MixedIssues { .. } => {
+                    let bm_match11_: RepositoryAttention = attention.clone();
+                    SettingsSyncNotice::ShowBranchAttention { attention: bm_match11_.clone() }
+                }
+            }
+        }
     }
 }

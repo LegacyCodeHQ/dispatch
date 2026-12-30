@@ -778,6 +778,16 @@ pub fn settings(s: &Snapshot, pane: v::SettingsPane, login_status: &m::LoginStat
             signals.entry(&row.path.0).or_default().push(m::PanelSignal::RepositorySyncing);
         }
     }
+    let sync_notices = repositories.iter().map(|(&path, repo)| {
+        let access = s.auth.iter().find(|incident| incident.applies(path)).map(|incident| {
+            let remote = repo.access.iter().find(|(cause, _)| *cause == incident.cause)
+                .map_or_else(|| incident.remote.clone(), |(_, remote)| m::Remote(remote.clone()));
+            m::SettingsAccess::AccessIssue { remote, cause: incident.cause.clone(), phase: incident.phase.clone() }
+        }).or_else(|| repo.access.first().map(|(cause, remote)| m::SettingsAccess::AccessIssue {
+            remote: m::Remote(remote.clone()), cause: cause.clone(), phase: m::AuthPhase::AuthReady,
+        })).unwrap_or(m::SettingsAccess::NoAccessIssue);
+        (path.to_owned(), m::settings_sync_notice(repo.attention.clone(), access))
+    }).collect();
     let mut repository_priority: std::collections::HashMap<_,_> = repositories.into_iter().map(|(path, repo)| {
         let mut items = signals.remove(path).unwrap_or_default();
         items.push(m::PanelSignal::RepositoryIssues { summary: repo.attention });
@@ -803,7 +813,7 @@ pub fn settings(s: &Snapshot, pane: v::SettingsPane, login_status: &m::LoginStat
         paused: s.paused.iter().map(|path| path.0.clone()).collect(),
         repository_priority,
         missing_folders: s.missing_folders.iter().map(|p| p.0.clone()).collect(),
-        branch_warnings, relocation_error: None,
+        sync_notices, branch_warnings, relocation_error: None,
         storage_warning: s.storage_warning == m::StorageWarning::ShowStorageWarning,
         login_needs_approval: login(login_status).1,
         permission: Some(match s.menu.notice {
@@ -1350,6 +1360,18 @@ mod tests {
             s.unavailable_remotes.insert(path.clone(),issue);
             assert_eq!(priority(&s), m::PanelPriority::ErrorHeader);
         }
+    }
+
+    #[test]
+    fn settings_show_only_the_affected_repository_sync_notice() {
+        let mut s = snapshot();
+        let path = s.menu.rows.0[0].path.0.clone();
+        s.menu.rows.0.truncate(1);
+        s.menu.rows.0[0].status = m::RepositoryStatus::Rejected;
+        let model = settings(&s, v::SettingsPane::Repository { path: path.clone() }, &m::LoginStatus::NeedsApproval);
+        assert!(matches!(model.sync_notices.get(&path),
+            Some(m::SettingsSyncNotice::ShowBranchAttention { .. })));
+        assert_eq!(model.sync_notices.values().filter(|notice| **notice != m::SettingsSyncNotice::Clear).count(), 1);
     }
 
     #[test]

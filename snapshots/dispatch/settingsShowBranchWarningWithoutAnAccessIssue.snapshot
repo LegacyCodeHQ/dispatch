@@ -1,0 +1,3 @@
+test settingsShowBranchWarningWithoutAnAccessIssue
+  settingsSyncNotice(oneWarning(report = (branch = "main", status = needsPush, phase = idle)), noAccessIssue)
+  returns showBranchAttention(attention = oneWarning(report = (branch = "main", status = needsPush, phase = idle)))

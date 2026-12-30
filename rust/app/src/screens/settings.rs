@@ -39,6 +39,7 @@ pub enum SettingsAct {
     LocateFolder { path: RepositoryPath },
     ToggleIgnored,
     TrackIgnored { path: RepositoryPath, branch: Branch },
+    ResolveRepository { path: RepositoryPath },
     ResolveBranch { path: RepositoryPath, branch: Branch },
     Track { path: RepositoryPath, branch: Branch },
     SetPaused { path: RepositoryPath, paused: bool },

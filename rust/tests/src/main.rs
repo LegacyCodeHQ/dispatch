@@ -1613,6 +1613,18 @@ mod values {
     pub fn background_cannot_request_authorization() -> (dispatch::UpdatePhase, dispatch::DispatchOperation) {
         (dispatch::UpdatePhase::UpdateDownloading, dispatch::DispatchOperation::InstallerAuthorization)
     }
+
+    pub fn settings_show_live_access_failure() -> (dispatch::RepositoryAttention, dispatch::SettingsAccess) {
+        (dispatch::RepositoryAttention::OneWarning { report: dispatch::BranchReport { branch: dispatch::Branch(String::from("main")), status: dispatch::RepositoryStatus::NeedsPush, phase: dispatch::SyncPhase::Idle } }, dispatch::SettingsAccess::AccessIssue { remote: dispatch::Remote(String::from("origin")), cause: dispatch::AccessCause::FailedAuthentication, phase: dispatch::AuthPhase::AuthStillUnavailable })
+    }
+
+    pub fn settings_show_branch_warning_without_an_access_issue() -> (dispatch::RepositoryAttention, dispatch::SettingsAccess) {
+        (dispatch::RepositoryAttention::OneWarning { report: dispatch::BranchReport { branch: dispatch::Branch(String::from("main")), status: dispatch::RepositoryStatus::NeedsPush, phase: dispatch::SyncPhase::Idle } }, dispatch::SettingsAccess::NoAccessIssue)
+    }
+
+    pub fn healthy_settings_have_no_sync_notice() -> (dispatch::RepositoryAttention, dispatch::SettingsAccess) {
+        (dispatch::RepositoryAttention::NoIssues, dispatch::SettingsAccess::NoAccessIssue)
+    }
 }
 
 /// Records a test's name and its call to an entry point, with its values.
@@ -3220,6 +3232,24 @@ fn main() {
         let (phase, operation) = values::background_cannot_request_authorization();
         start("backgroundCannotRequestAuthorization", "admitDuringUpdate", &[&phase, &operation]);
         let result = dispatch::admit_during_update(phase, operation);
+        returns(&result);
+    }
+    {
+        let (attention, access) = values::settings_show_live_access_failure();
+        start("settingsShowLiveAccessFailure", "settingsSyncNotice", &[&attention, &access]);
+        let result = dispatch::settings_sync_notice(attention, access);
+        returns(&result);
+    }
+    {
+        let (attention, access) = values::settings_show_branch_warning_without_an_access_issue();
+        start("settingsShowBranchWarningWithoutAnAccessIssue", "settingsSyncNotice", &[&attention, &access]);
+        let result = dispatch::settings_sync_notice(attention, access);
+        returns(&result);
+    }
+    {
+        let (attention, access) = values::healthy_settings_have_no_sync_notice();
+        start("healthySettingsHaveNoSyncNotice", "settingsSyncNotice", &[&attention, &access]);
+        let result = dispatch::settings_sync_notice(attention, access);
         returns(&result);
     }
 }

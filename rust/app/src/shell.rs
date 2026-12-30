@@ -1650,6 +1650,12 @@ fn settings_do(s: &mut SettingsWindow, act: SettingsAct, tx: &mut Tx) {
             let on = from_model::login(&s.login).0;
             switch_login(!on, |status| shared().settings.update(move |s, _| s.login = status));
         }
+        SettingsAct::ResolveRepository { path } => {
+            show_panel(None);
+            shared().panel.update(move |panel, tx| {
+                panel_do(panel, PanelAct::OpenRepository(path), tx);
+            });
+        }
         SettingsAct::ResolveBranch { path, branch } => {
             show_panel(None);
             shared().panel.update(move |panel, tx| {

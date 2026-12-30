@@ -242,7 +242,7 @@ fn settings(pane: SettingsPane) -> Settings {
     Settings {
         update: (dispatch::UpdatePhase::UpdateIdle,dispatch::LookupResult::NoResult,String::new()),
         can_update: true,
-        ignored_expanded: false, paused: Default::default(), repository_priority: Default::default(), missing_folders: Default::default(), branch_warnings: Default::default(), relocation_error: None,
+        ignored_expanded: false, paused: Default::default(), repository_priority: Default::default(), missing_folders: Default::default(), sync_notices: Default::default(), branch_warnings: Default::default(), relocation_error: None,
         storage_warning: false, login_needs_approval: false, permission: Some(NotificationNotice::AllowNotifications),
         save_failed: false,
         configuration: configuration(),

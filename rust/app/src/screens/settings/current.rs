@@ -867,6 +867,71 @@ fn branch_row(t: &Theme, path: &str, b: &TrackedBranch, d: Direction, on: On<'_,
     }
     item
 }
+#[derive(Debug, PartialEq)]
+enum NoticeTone { Information, Warning, Error }
+
+fn sync_notice_copy(notice: &dispatch::SettingsSyncNotice) -> Option<(&'static str, String, NoticeTone)> {
+    use dispatch::{AccessCause, AuthPhase, RepositoryAttention as Attention, SettingsSyncNotice::*};
+    let result = match notice {
+        Clear => return None,
+        ShowAccess { remote, cause, phase } => {
+            let title = match phase {
+                AuthPhase::AuthChecking => "Checking access",
+                AuthPhase::AuthWorking => "Waiting for authentication",
+                AuthPhase::AuthStillUnavailable => "Access still unavailable",
+                AuthPhase::AuthSignInFailed => "Authentication failed",
+                _ => match cause {
+                    AccessCause::ExpiredCredential => "Authentication expired",
+                    AccessCause::MissingCredentials => "Authentication required",
+                    AccessCause::FailedAuthentication => "Authentication failed",
+                    AccessCause::DeniedRemote => "Permission denied",
+                },
+            };
+            let (detail, error) = match phase {
+                AuthPhase::AuthChecking => (format!("Verifying access to {}…", remote.0), NoticeTone::Information),
+                AuthPhase::AuthWorking => (format!("Complete sign-in for {}.", remote.0), NoticeTone::Information),
+                _ if *cause == AccessCause::DeniedRemote => (format!("Request repository access for {}.", remote.0), NoticeTone::Error),
+                AuthPhase::AuthStillUnavailable => (format!("Check credentials for {} in Terminal.", remote.0), NoticeTone::Error),
+                _ => (format!("Restore access to {}.", remote.0), NoticeTone::Error),
+            };
+            (title, detail, error)
+        }
+        ShowBranchAttention { attention } => {
+            let (detail, error) = match attention {
+                Attention::OneWarning { report } | Attention::OneError { report } => {
+                    let status = match report.phase {
+                        dispatch::SyncPhase::ConflictingRemotes => "Remotes have diverged",
+                        dispatch::SyncPhase::VerificationWarning | dispatch::SyncPhase::VerificationReadOnly => "Couldn’t verify remote",
+                        _ => present::status_label(crate::from_model::status(&report.status)),
+                    };
+                    (format!("{} · {status}", report.branch.0), matches!(attention, Attention::OneError { .. }))
+                }
+                Attention::SeveralWarnings { warnings } => (format!("{} branch warnings", warnings.0), false),
+                Attention::SeveralErrors { errors } => (format!("{} branch errors", errors.0), true),
+                Attention::MixedIssues { errors, warnings } => (format!("{} errors · {} warnings", errors.0, warnings.0), true),
+                Attention::AuthenticationExpired => ("Authentication expired".into(), true),
+                Attention::AuthenticationRequired => ("Authentication required".into(), true),
+                Attention::AuthenticationFailed => ("Authentication failed".into(), true),
+                Attention::PermissionDenied => ("Permission denied".into(), true),
+                Attention::NoIssues => return None,
+            };
+            ("Sync needs attention", detail, if error { NoticeTone::Error } else { NoticeTone::Warning })
+        }
+    };
+    Some(result)
+}
+
+#[test]
+fn settings_access_unavailable_copy_matches_the_status_diagram() {
+    let notice = dispatch::SettingsSyncNotice::ShowAccess {
+        remote: dispatch::Remote("origin".into()),
+        cause: dispatch::AccessCause::FailedAuthentication,
+        phase: dispatch::AuthPhase::AuthStillUnavailable,
+    };
+    assert_eq!(sync_notice_copy(&notice), Some(("Access still unavailable", "Check credentials for origin in Terminal.".into(), NoticeTone::Error)));
+    assert_eq!(sync_notice_copy(&dispatch::SettingsSyncNotice::Clear), None);
+}
+
 fn repository(t: &Theme, s: &Settings, r: &TrackedRepository, on: On<'_, A>) -> El {
     let path = &r.repository.path;
     let name = present::repository_name(path);
@@ -1020,6 +1085,26 @@ fn repository(t: &Theme, s: &Settings, r: &TrackedRepository, on: On<'_, A>) -> 
             .child(el().h_full().center().child(action("Locate Folder…",120.,t.control_line,A::LocateFolder {path:path.clone()}))))
             .child(el().h(20.));
     }
+    let notice = (!missing).then(|| s.sync_notices.get(path)).flatten().and_then(sync_notice_copy);
+    let has_notice = notice.is_some();
+    if let Some((title, detail, status)) = notice {
+        let (tone, glyph) = match status {
+            NoticeTone::Information => (t.text_2, &icons::INFO),
+            NoticeTone::Warning => (t.pull_warning, &icons::TRIANGLE_EXCLAMATION_POINT),
+            NoticeTone::Error => (t.pull_error, &icons::CIRCLE_X),
+        };
+        top = top.child(
+            row().key("repository-sync-notice").w_full().h(52.).px(12.).items_center().gap(8.)
+                .radius(8.).fill(tone.alpha(0.12))
+                .child(icon(glyph, 16.).color(tone))
+                .child(col().grow(1.).shrink().gap(2.)
+                    .child(line(title, ty::BODY_STRONG.family(SANS)).color(tone))
+                    .child(line(detail.clone(), ty::CAPTION.family(SANS)).color(t.text)
+                        .truncate_middle().help_when_truncated(detail)))
+                .child(action("Open in Dispatch panel", 154., t.control_line,
+                    A::ResolveRepository { path: path.clone() })),
+        ).child(el().h(20.));
+    }
     top = top.child(heading(t, "Sync settings"))
         .child(el().h(8.))
         .child(policy);
@@ -1099,7 +1184,7 @@ fn repository(t: &Theme, s: &Settings, r: &TrackedRepository, on: On<'_, A>) -> 
         sections = sections.child(el().h(20.)).child(group);
     }
     // The pinned heading and both branch groups share one viewport.
-    let top_height = 292. + if missing {84.} else {0.} + if error {96.} else {0.};
+    let top_height = 292. + if missing {84.} else {0.} + if error {96.} else {0.} + if has_notice {72.} else {0.};
     let height = 600. - top_height - 2. * SECTION_INSET - 1. - FOOTER_CLEARANCE - FOOTER_HEIGHT;
     col().w_full().h_full().child(top).child(el().h(SECTION_INSET)).child(sep(t))
         .child(col().w_full().px(24.).pt(SECTION_INSET).h(height + SECTION_INSET + FOOTER_CLEARANCE).child(scroll(sections,height)))

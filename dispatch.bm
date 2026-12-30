@@ -6195,3 +6195,36 @@ entry fn lookupResult(phase: UpdatePhase, outcome: LookupOutcome): LookupResult 
     retryWaiting => noResult
   }
 }
+
+type SettingsAccess: noAccessIssue | accessIssue(remote: Remote, cause: AccessCause, phase: AuthPhase)
+type SettingsSyncNotice: clear | showAccess(remote: Remote, cause: AccessCause, phase: AuthPhase) | showBranchAttention(attention: RepositoryAttention)
+
+entry fn settingsSyncNotice(attention: RepositoryAttention, access: SettingsAccess): SettingsSyncNotice {
+  return match access {
+    accessIssue => showAccess(remote = access.remote, cause = access.cause, phase = access.phase)
+    noAccessIssue => match attention {
+      noIssues => clear
+      authenticationExpired => showBranchAttention(attention = attention)
+      authenticationRequired => showBranchAttention(attention = attention)
+      authenticationFailed => showBranchAttention(attention = attention)
+      permissionDenied => showBranchAttention(attention = attention)
+      oneWarning => showBranchAttention(attention = attention)
+      severalWarnings => showBranchAttention(attention = attention)
+      oneError => showBranchAttention(attention = attention)
+      severalErrors => showBranchAttention(attention = attention)
+      mixedIssues => showBranchAttention(attention = attention)
+    }
+  }
+}
+
+test settingsShowLiveAccessFailure {
+  settingsSyncNotice(oneWarning(report = (branch = "main", status = needsPush, phase = idle)), accessIssue(remote = "origin", cause = failedAuthentication, phase = authStillUnavailable))
+}
+
+test settingsShowBranchWarningWithoutAnAccessIssue {
+  settingsSyncNotice(oneWarning(report = (branch = "main", status = needsPush, phase = idle)), noAccessIssue)
+}
+
+test healthySettingsHaveNoSyncNotice {
+  settingsSyncNotice(noIssues, noAccessIssue)
+}

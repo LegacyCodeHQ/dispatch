@@ -1,0 +1,3 @@
+test healthySettingsHaveNoSyncNotice
+  settingsSyncNotice(noIssues, noAccessIssue)
+  returns clear
