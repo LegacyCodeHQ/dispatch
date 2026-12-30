@@ -1750,3 +1750,187 @@ fn access_read_does_not_resolve_a_denied_push() {
     assert_eq!(rev(&dir.join("origin.git"),"main"), rev(&work,"HEAD"));
     engine.send(Action::Stop);
 }
+
+#[test]
+fn replacing_remote_address_retires_stale_read_authentication_after_failed_recheck() {
+    verify_stale_access_is_retired("access-read-address-change", "remote.origin.uploadpack", false);
+}
+
+#[test]
+fn replacing_remote_address_retires_stale_write_authentication_after_failed_recheck() {
+    verify_stale_access_is_retired("access-write-address-change", "remote.origin.receivepack", true);
+}
+
+fn verify_stale_access_is_retired(name: &str, pack_command: &str, write: bool) {
+    use engine::Command as Action;
+    let (dir, work) = routed_repo(name);
+    git(&work, &["push", "-qu", "origin", "main"]);
+    let engine = start_route(&dir, &work);
+    let path = RepositoryPath(work.to_string_lossy().into_owned());
+    let remote = Remote("origin".into());
+    let branch = Branch("main".into());
+    let sync = || engine.send(Action::SyncNow { path: path.clone(), branch: branch.clone() });
+
+    let original_tip = rev(&dir.join("origin.git"), "main");
+    git(&work, &["commit", "-q", "--allow-empty", "-m", "waiting for access"]);
+    let pending_tip = rev(&work, "HEAD");
+    let refusal = dir.join("deny-old-address.sh");
+    std::fs::write(&refusal, "echo 'fatal: Authentication failed for old-address' >&2\nexit 1\n").unwrap();
+    git(&work, &["config", pack_command, &format!("sh '{}'", refusal.display())]);
+    sync();
+    let initial = wait_for(&engine, "old address authentication failure", |s| !s.auth.is_empty());
+    assert_eq!(initial.access[0].write, write);
+    let old_id = initial.auth[0].id.clone();
+    let check_old = || engine.send(Action::RecoverAccess { id: old_id.clone(), event: AuthEvent::CheckAccess });
+    check_old();
+    wait_for(&engine, "failed recheck on old address", |s| s.auth.first().is_some_and(|i|
+        i.phase == AuthPhase::AuthStillUnavailable));
+
+    // The same bare repo presents a different effective URL. This exercises
+    // the endpoint boundary without requiring a remote account or SSH server.
+    let replacement = format!("file://{}", dir.join("origin.git").display());
+    git(&work, &["remote", "set-url", "origin", &replacement]);
+    let key = (path.clone(), remote.clone());
+    sync();
+    let review = wait_for(&engine, "address review", |s| s.recovery.contains_key(&key));
+    assert_eq!(review.recovery[&key].plan, dispatch::RecoveryPlan::ReviewAddress);
+    assert!(review.auth.is_empty());
+    assert_eq!(rev(&dir.join("origin.git"), "main"), original_tip);
+    let approved = review.recovery[&key].key.clone().unwrap();
+    git(&work, &["config", "--unset", pack_command]);
+    engine.send(Action::ApproveAddress { path: path.clone(), remote, reviewed: approved });
+    let after = wait_for(&engine, "saved approval", |s| !s.recovery.contains_key(&key));
+    assert!(after.access.is_empty(), "the old endpoint's access evidence must not survive approval of a new URL");
+    assert!(after.auth.is_empty(), "approving a new URL must not recreate the old authentication banner");
+    check_old();
+    sync();
+    wait_for(&engine, "sync verified on new address", |s|
+        !s.syncing && s.access.is_empty() && s.auth.is_empty() && s.phase(&path, &branch) == SyncPhase::Finished
+            && rev(&dir.join("origin.git"), "main") == pending_tip);
+    engine.send(Action::Stop);
+}
+
+#[test]
+fn late_access_success_cannot_verify_a_replacement_endpoint() {
+    use engine::Command as Action;
+    let (dir, work) = routed_repo("access-switch-during-check");
+    git(&work, &["push", "-qu", "origin", "main"]);
+    let engine = start_route(&dir, &work);
+    let path = RepositoryPath(work.to_string_lossy().into_owned());
+    let remote = Remote("origin".into());
+    let script = dir.join("access.sh");
+    std::fs::write(&script, "echo 'fatal: Authentication failed for original-address' >&2\nexit 1\n").unwrap();
+    git(&work, &["config", "remote.origin.uploadpack", &format!("sh '{}'", script.display())]);
+    engine.send(Action::SyncNow { path: path.clone(), branch: Branch("main".into()) });
+    let failed = wait_for(&engine, "old access failure", |s| !s.auth.is_empty());
+    let replacement = format!("file://{}", dir.join("origin.git").display());
+    std::fs::write(&script, format!(
+        "set -e\ngit -C '{}' remote set-url origin '{}'\nexec git-upload-pack \"$@\"\n",
+        work.display(), replacement,
+    )).unwrap();
+    engine.send(Action::RecoverAccess { id: failed.auth[0].id.clone(), event: AuthEvent::CheckAccess });
+    let reviewed = wait_for(&engine, "new address review after old reply", |s|
+        s.recovery.contains_key(&(path.clone(), remote.clone())));
+    assert!(reviewed.auth.is_empty());
+    assert!(reviewed.access_success.is_none(), "an old read reply must not verify the replacement");
+    assert_eq!(reviewed.recovery[&(path, remote)].plan, dispatch::RecoveryPlan::ReviewAddress);
+    engine.send(Action::Stop);
+}
+
+#[test]
+fn replays_generated_endpoint_change_with_a_late_push_refusal() {
+    use engine::Command as Action;
+
+    let (dir, work) = routed_repo("generated-endpoint-replay");
+    git(&work, &["push", "-qu", "origin", "main"]);
+    git(&work, &["push", "-q", "upstream", "main"]);
+    let engine = start_route(&dir, &work);
+    let path = RepositoryPath(work.to_string_lossy().into_owned());
+    let branch = Branch("main".into());
+    let remote = Remote("origin".into());
+    let key = (path.clone(), remote.clone());
+    let original = dir.join("origin.git");
+    let replacement = dir.join("source.git");
+    let original_tip = rev(&original, "main");
+    assert_eq!(rev(&replacement, "main"), original_tip);
+    git(&work, &["commit", "-q", "--allow-empty", "-m", "pending"]);
+    let pending_tip = rev(&work, "HEAD");
+
+    let entered = dir.join("entered");
+    let release = dir.join("release");
+    let script = dir.join("receive.sh");
+    std::fs::write(&script, format!(
+        "set -e\nmode=$1\nshift\n: > '{}'\nfor i in $(seq 1 600); do\n  [ ! -f '{}' ] || break\n  sleep 0.05\ndone\n[ -f '{}' ] || exit 1\nif [ \"$mode\" = accept ]; then exec git-receive-pack \"$@\"; fi\necho 'fatal: unable to get password from user' >&2\nexit 1\n",
+        entered.display(), release.display(), release.display(),
+    )).unwrap();
+    let prepare_push = |mode: &str| {
+        for marker in [&entered, &release] {
+            if marker.exists() {
+                std::fs::remove_file(marker).unwrap();
+            }
+        }
+        git(&work, &["config", "remote.origin.receivepack", &format!("sh '{}' {mode}", script.display())]);
+    };
+    let sync = || engine.send(Action::SyncNow { path: path.clone(), branch: branch.clone() });
+    let mut incident_id = None::<String>;
+
+    // The model labels the endpoints HTTPS and SSH. Local Git transports
+    // give the worker the same endpoint change with controllable replies.
+    let trace = include_str!("fixtures/endpoint-recovery-worker.trace");
+    for step in trace.lines() {
+        let (action, expected) = step.split_once(" => ").unwrap();
+        match action {
+            "startHttpsWrite" | "startSshWrite" => {
+                let mode = if action == "startHttpsWrite" { "refuse" } else { "accept" };
+                prepare_push(mode);
+                if let Some(id) = &incident_id {
+                    engine.send(Action::RecoverAccess { id: id.clone(), event: AuthEvent::CheckAccess });
+                } else {
+                    sync();
+                }
+                wait_for(&engine, step, |_| entered.exists());
+            }
+            "switchOriginToSsh" => {
+                assert!(entered.exists() && !release.exists());
+                git(&work, &["remote", "set-url", "origin", &format!("file://{}", replacement.display())]);
+            }
+            "refuseHttpsWrite" => {
+                std::fs::write(&release, "").unwrap();
+                if expected.contains("verdict = ignoredOldReply") {
+                    let review = wait_for(&engine, step, |s| s.recovery.contains_key(&key) && s.auth.is_empty() && s.access.is_empty());
+                    assert_eq!(review.recovery[&key].plan, RecoveryPlan::ReviewAddress);
+                    assert!(review.access_success.is_none());
+                    incident_id = None;
+                } else {
+                    let phase = if expected.contains("phase = authPaused") {
+                        AuthPhase::AuthPaused
+                    } else {
+                        assert!(expected.contains("phase = authStillUnavailable"), "{step}");
+                        AuthPhase::AuthStillUnavailable
+                    };
+                    let snapshot = wait_for(&engine, step, |s| s.auth.first().is_some_and(|i| i.phase == phase));
+                    assert!(snapshot.access[0].write);
+                    incident_id = Some(snapshot.auth[0].id.clone());
+                }
+            }
+            "approveOriginSsh" => {
+                let reviewed = engine.snapshot().recovery[&key].key.clone().unwrap();
+                engine.send(Action::ApproveAddress { path: path.clone(), remote: remote.clone(), reviewed });
+                let approved = wait_for(&engine, step, |s| !s.recovery.contains_key(&key));
+                assert!(approved.auth.is_empty() && approved.access.is_empty());
+            }
+            "acceptSshWrite" => {
+                assert!(expected.contains("verdict = verifiedWrite"), "{step}");
+                std::fs::write(&release, "").unwrap();
+                wait_for(&engine, step, |s| !s.syncing && s.phase(&path, &branch) == SyncPhase::Finished
+                    && rev(&replacement, "main") == pending_tip);
+            }
+            _ => panic!("unsupported worker replay action: {action}"),
+        }
+        assert_eq!(rev(&original, "main"), original_tip, "{step}");
+        if action != "acceptSshWrite" {
+            assert_eq!(rev(&replacement, "main"), original_tip, "{step}");
+        }
+    }
+    engine.send(Action::Stop);
+}

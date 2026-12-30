@@ -1,0 +1,3 @@
+test authenticationRefusalWithoutPushOutputClearsTheCheckpoint
+  refusedPushCheckpoint(confirmedAccessRefusal, noPushOutput)
+  returns clearRefusedPushCheckpoint

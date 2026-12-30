@@ -1625,6 +1625,94 @@ mod values {
     pub fn healthy_settings_have_no_sync_notice() -> (dispatch::RepositoryAttention, dispatch::SettingsAccess) {
         (dispatch::RepositoryAttention::NoIssues, dispatch::SettingsAccess::NoAccessIssue)
     }
+
+    pub fn switching_from_https_to_ssh_retires_the_old_access_failure() -> (dispatch::AddressApproval, dispatch::AddressApproval) {
+        (dispatch::AddressApproval::ApprovedAddress { key: dispatch::AddressKey(String::from("https-origin")) }, dispatch::AddressApproval::ApprovedAddress { key: dispatch::AddressKey(String::from("ssh-origin")) })
+    }
+
+    pub fn checking_the_same_address_keeps_the_access_failure() -> (dispatch::AddressApproval, dispatch::AddressApproval) {
+        (dispatch::AddressApproval::ApprovedAddress { key: dispatch::AddressKey(String::from("https-origin")) }, dispatch::AddressApproval::ApprovedAddress { key: dispatch::AddressKey(String::from("https-origin")) })
+    }
+
+    pub fn an_unreadable_address_does_not_clear_access_evidence() -> (dispatch::AddressApproval, dispatch::AddressApproval) {
+        (dispatch::AddressApproval::ApprovedAddress { key: dispatch::AddressKey(String::from("https-origin")) }, dispatch::AddressApproval::NoApprovedAddress)
+    }
+
+    pub fn changed_origin_still_requires_review_after_access_failure_is_retired() -> (dispatch::Remote, dispatch::AddressApproval, dispatch::LiveDestination) {
+        (dispatch::Remote(String::from("origin")), dispatch::AddressApproval::ApprovedAddress { key: dispatch::AddressKey(String::from("https-origin")) }, dispatch::LiveDestination::FoundDestination { name: dispatch::Remote(String::from("origin")), key: dispatch::AddressKey(String::from("ssh-origin")) })
+    }
+
+    pub fn authentication_refusal_without_push_output_clears_the_checkpoint() -> (dispatch::PushAuthenticationReply, dispatch::PushOutputEvidence) {
+        (dispatch::PushAuthenticationReply::ConfirmedAccessRefusal, dispatch::PushOutputEvidence::NoPushOutput)
+    }
+
+    pub fn uncertain_delivery_after_authentication_failure_keeps_the_checkpoint() -> (dispatch::PushAuthenticationReply, dispatch::PushOutputEvidence) {
+        (dispatch::PushAuthenticationReply::ConfirmedAccessRefusal, dispatch::PushOutputEvidence::HasPushOutput)
+    }
+
+    pub fn interrupted_push_without_refusal_keeps_the_checkpoint() -> (dispatch::PushAuthenticationReply, dispatch::PushOutputEvidence) {
+        (dispatch::PushAuthenticationReply::NoRecordedRefusal, dispatch::PushOutputEvidence::NoPushOutput)
+    }
+
+    pub fn start_https_read() -> (dispatch::EndpointRecovery, dispatch::EndpointEvent) {
+        (dispatch::EndpointRecovery::clone(&dispatch::ENDPOINT_RECOVERY_START), dispatch::EndpointEvent::BeginOperation { endpoint: dispatch::RemoteEndpoint::clone(&dispatch::HTTPS_ENDPOINT), operation: dispatch::RemoteOperation::ReadRemote })
+    }
+
+    pub fn start_https_write() -> (dispatch::EndpointRecovery, dispatch::EndpointEvent) {
+        (dispatch::EndpointRecovery::clone(&dispatch::ENDPOINT_RECOVERY_START), dispatch::EndpointEvent::BeginOperation { endpoint: dispatch::RemoteEndpoint::clone(&dispatch::HTTPS_ENDPOINT), operation: dispatch::RemoteOperation::WriteRemote })
+    }
+
+    pub fn refuse_https_read() -> (dispatch::EndpointRecovery, dispatch::EndpointEvent) {
+        (dispatch::EndpointRecovery::clone(&dispatch::ENDPOINT_RECOVERY_START), dispatch::EndpointEvent::CompleteOperation { endpoint: dispatch::RemoteEndpoint::clone(&dispatch::HTTPS_ENDPOINT), operation: dispatch::RemoteOperation::ReadRemote, result: dispatch::EndpointResult::Refused { output: dispatch::PushOutputEvidence::NoPushOutput } })
+    }
+
+    pub fn refuse_https_write() -> (dispatch::EndpointRecovery, dispatch::EndpointEvent) {
+        (dispatch::EndpointRecovery::clone(&dispatch::ENDPOINT_RECOVERY_START), dispatch::EndpointEvent::CompleteOperation { endpoint: dispatch::RemoteEndpoint::clone(&dispatch::HTTPS_ENDPOINT), operation: dispatch::RemoteOperation::WriteRemote, result: dispatch::EndpointResult::Refused { output: dispatch::PushOutputEvidence::NoPushOutput } })
+    }
+
+    pub fn ambiguous_https_write() -> (dispatch::EndpointRecovery, dispatch::EndpointEvent) {
+        (dispatch::EndpointRecovery::clone(&dispatch::ENDPOINT_RECOVERY_START), dispatch::EndpointEvent::CompleteOperation { endpoint: dispatch::RemoteEndpoint::clone(&dispatch::HTTPS_ENDPOINT), operation: dispatch::RemoteOperation::WriteRemote, result: dispatch::EndpointResult::Refused { output: dispatch::PushOutputEvidence::HasPushOutput } })
+    }
+
+    pub fn switch_origin_to_ssh() -> (dispatch::EndpointRecovery, dispatch::EndpointEvent) {
+        (dispatch::EndpointRecovery::clone(&dispatch::ENDPOINT_RECOVERY_START), dispatch::EndpointEvent::ObserveAddress { endpoint: dispatch::RemoteEndpoint { name: dispatch::Remote(String::from("origin")), address: dispatch::AddressKey(String::from("ssh-address")) } })
+    }
+
+    pub fn approve_origin_ssh() -> (dispatch::EndpointRecovery, dispatch::EndpointEvent) {
+        (dispatch::EndpointRecovery::clone(&dispatch::ENDPOINT_RECOVERY_START), dispatch::EndpointEvent::ApproveEndpoint { endpoint: dispatch::RemoteEndpoint { name: dispatch::Remote(String::from("origin")), address: dispatch::AddressKey(String::from("ssh-address")) } })
+    }
+
+    pub fn start_ssh_read() -> (dispatch::EndpointRecovery, dispatch::EndpointEvent) {
+        (dispatch::EndpointRecovery::clone(&dispatch::ENDPOINT_RECOVERY_START), dispatch::EndpointEvent::BeginOperation { endpoint: dispatch::RemoteEndpoint { name: dispatch::Remote(String::from("origin")), address: dispatch::AddressKey(String::from("ssh-address")) }, operation: dispatch::RemoteOperation::ReadRemote })
+    }
+
+    pub fn start_ssh_write() -> (dispatch::EndpointRecovery, dispatch::EndpointEvent) {
+        (dispatch::EndpointRecovery::clone(&dispatch::ENDPOINT_RECOVERY_START), dispatch::EndpointEvent::BeginOperation { endpoint: dispatch::RemoteEndpoint { name: dispatch::Remote(String::from("origin")), address: dispatch::AddressKey(String::from("ssh-address")) }, operation: dispatch::RemoteOperation::WriteRemote })
+    }
+
+    pub fn accept_ssh_read() -> (dispatch::EndpointRecovery, dispatch::EndpointEvent) {
+        (dispatch::EndpointRecovery::clone(&dispatch::ENDPOINT_RECOVERY_START), dispatch::EndpointEvent::CompleteOperation { endpoint: dispatch::RemoteEndpoint { name: dispatch::Remote(String::from("origin")), address: dispatch::AddressKey(String::from("ssh-address")) }, operation: dispatch::RemoteOperation::ReadRemote, result: dispatch::EndpointResult::Succeeded })
+    }
+
+    pub fn accept_ssh_write() -> (dispatch::EndpointRecovery, dispatch::EndpointEvent) {
+        (dispatch::EndpointRecovery::clone(&dispatch::ENDPOINT_RECOVERY_START), dispatch::EndpointEvent::CompleteOperation { endpoint: dispatch::RemoteEndpoint { name: dispatch::Remote(String::from("origin")), address: dispatch::AddressKey(String::from("ssh-address")) }, operation: dispatch::RemoteOperation::WriteRemote, result: dispatch::EndpointResult::Succeeded })
+    }
+
+    pub fn refuse_ssh_write() -> (dispatch::EndpointRecovery, dispatch::EndpointEvent) {
+        (dispatch::EndpointRecovery::clone(&dispatch::ENDPOINT_RECOVERY_START), dispatch::EndpointEvent::CompleteOperation { endpoint: dispatch::RemoteEndpoint { name: dispatch::Remote(String::from("origin")), address: dispatch::AddressKey(String::from("ssh-address")) }, operation: dispatch::RemoteOperation::WriteRemote, result: dispatch::EndpointResult::Refused { output: dispatch::PushOutputEvidence::NoPushOutput } })
+    }
+
+    pub fn accept_https_write() -> (dispatch::EndpointRecovery, dispatch::EndpointEvent) {
+        (dispatch::EndpointRecovery::clone(&dispatch::ENDPOINT_RECOVERY_START), dispatch::EndpointEvent::CompleteOperation { endpoint: dispatch::RemoteEndpoint::clone(&dispatch::HTTPS_ENDPOINT), operation: dispatch::RemoteOperation::WriteRemote, result: dispatch::EndpointResult::Succeeded })
+    }
+
+    pub fn changed_address_at_same_remote_name_changes_identity() -> (dispatch::RemoteEndpoint, dispatch::RemoteEndpoint) {
+        (dispatch::RemoteEndpoint::clone(&dispatch::HTTPS_ENDPOINT), dispatch::RemoteEndpoint { name: dispatch::Remote(String::from("origin")), address: dispatch::AddressKey(String::from("ssh-address")) })
+    }
+
+    pub fn different_remote_names_at_the_same_address_change_identity() -> (dispatch::RemoteEndpoint, dispatch::RemoteEndpoint) {
+        (dispatch::RemoteEndpoint { name: dispatch::Remote(String::from("origin")), address: dispatch::AddressKey(String::from("ssh-address")) }, dispatch::RemoteEndpoint { name: dispatch::Remote(String::from("upstream")), address: dispatch::AddressKey(String::from("ssh-address")) })
+    }
 }
 
 /// Records a test's name and its call to an entry point, with its values.
@@ -3250,6 +3338,138 @@ fn main() {
         let (attention, access) = values::healthy_settings_have_no_sync_notice();
         start("healthySettingsHaveNoSyncNotice", "settingsSyncNotice", &[&attention, &access]);
         let result = dispatch::settings_sync_notice(attention, access);
+        returns(&result);
+    }
+    {
+        let (failed_at, live) = values::switching_from_https_to_ssh_retires_the_old_access_failure();
+        start("switchingFromHttpsToSshRetiresTheOldAccessFailure", "accessEvidenceForAddress", &[&failed_at, &live]);
+        let result = dispatch::access_evidence_for_address(failed_at, live);
+        returns(&result);
+    }
+    {
+        let (failed_at, live) = values::checking_the_same_address_keeps_the_access_failure();
+        start("checkingTheSameAddressKeepsTheAccessFailure", "accessEvidenceForAddress", &[&failed_at, &live]);
+        let result = dispatch::access_evidence_for_address(failed_at, live);
+        returns(&result);
+    }
+    {
+        let (failed_at, live) = values::an_unreadable_address_does_not_clear_access_evidence();
+        start("anUnreadableAddressDoesNotClearAccessEvidence", "accessEvidenceForAddress", &[&failed_at, &live]);
+        let result = dispatch::access_evidence_for_address(failed_at, live);
+        returns(&result);
+    }
+    {
+        let (expected, approval, live) = values::changed_origin_still_requires_review_after_access_failure_is_retired();
+        start("changedOriginStillRequiresReviewAfterAccessFailureIsRetired", "recoverRemote", &[&expected, &approval, &live]);
+        let result = dispatch::recover_remote(expected, approval, live);
+        returns(&result);
+    }
+    {
+        let (reply, output) = values::authentication_refusal_without_push_output_clears_the_checkpoint();
+        start("authenticationRefusalWithoutPushOutputClearsTheCheckpoint", "refusedPushCheckpoint", &[&reply, &output]);
+        let result = dispatch::refused_push_checkpoint(reply, output);
+        returns(&result);
+    }
+    {
+        let (reply, output) = values::uncertain_delivery_after_authentication_failure_keeps_the_checkpoint();
+        start("uncertainDeliveryAfterAuthenticationFailureKeepsTheCheckpoint", "refusedPushCheckpoint", &[&reply, &output]);
+        let result = dispatch::refused_push_checkpoint(reply, output);
+        returns(&result);
+    }
+    {
+        let (reply, output) = values::interrupted_push_without_refusal_keeps_the_checkpoint();
+        start("interruptedPushWithoutRefusalKeepsTheCheckpoint", "refusedPushCheckpoint", &[&reply, &output]);
+        let result = dispatch::refused_push_checkpoint(reply, output);
+        returns(&result);
+    }
+    {
+        let (state, event) = values::start_https_read();
+        start("startHttpsRead", "stepEndpointRecovery", &[&state, &event]);
+        let result = dispatch::step_endpoint_recovery(state, event);
+        returns(&result);
+    }
+    {
+        let (state, event) = values::start_https_write();
+        start("startHttpsWrite", "stepEndpointRecovery", &[&state, &event]);
+        let result = dispatch::step_endpoint_recovery(state, event);
+        returns(&result);
+    }
+    {
+        let (state, event) = values::refuse_https_read();
+        start("refuseHttpsRead", "stepEndpointRecovery", &[&state, &event]);
+        let result = dispatch::step_endpoint_recovery(state, event);
+        returns(&result);
+    }
+    {
+        let (state, event) = values::refuse_https_write();
+        start("refuseHttpsWrite", "stepEndpointRecovery", &[&state, &event]);
+        let result = dispatch::step_endpoint_recovery(state, event);
+        returns(&result);
+    }
+    {
+        let (state, event) = values::ambiguous_https_write();
+        start("ambiguousHttpsWrite", "stepEndpointRecovery", &[&state, &event]);
+        let result = dispatch::step_endpoint_recovery(state, event);
+        returns(&result);
+    }
+    {
+        let (state, event) = values::switch_origin_to_ssh();
+        start("switchOriginToSsh", "stepEndpointRecovery", &[&state, &event]);
+        let result = dispatch::step_endpoint_recovery(state, event);
+        returns(&result);
+    }
+    {
+        let (state, event) = values::approve_origin_ssh();
+        start("approveOriginSsh", "stepEndpointRecovery", &[&state, &event]);
+        let result = dispatch::step_endpoint_recovery(state, event);
+        returns(&result);
+    }
+    {
+        let (state, event) = values::start_ssh_read();
+        start("startSshRead", "stepEndpointRecovery", &[&state, &event]);
+        let result = dispatch::step_endpoint_recovery(state, event);
+        returns(&result);
+    }
+    {
+        let (state, event) = values::start_ssh_write();
+        start("startSshWrite", "stepEndpointRecovery", &[&state, &event]);
+        let result = dispatch::step_endpoint_recovery(state, event);
+        returns(&result);
+    }
+    {
+        let (state, event) = values::accept_ssh_read();
+        start("acceptSshRead", "stepEndpointRecovery", &[&state, &event]);
+        let result = dispatch::step_endpoint_recovery(state, event);
+        returns(&result);
+    }
+    {
+        let (state, event) = values::accept_ssh_write();
+        start("acceptSshWrite", "stepEndpointRecovery", &[&state, &event]);
+        let result = dispatch::step_endpoint_recovery(state, event);
+        returns(&result);
+    }
+    {
+        let (state, event) = values::refuse_ssh_write();
+        start("refuseSshWrite", "stepEndpointRecovery", &[&state, &event]);
+        let result = dispatch::step_endpoint_recovery(state, event);
+        returns(&result);
+    }
+    {
+        let (state, event) = values::accept_https_write();
+        start("acceptHttpsWrite", "stepEndpointRecovery", &[&state, &event]);
+        let result = dispatch::step_endpoint_recovery(state, event);
+        returns(&result);
+    }
+    {
+        let (first, second) = values::changed_address_at_same_remote_name_changes_identity();
+        start("changedAddressAtSameRemoteNameChangesIdentity", "remoteEndpointRelation", &[&first, &second]);
+        let result = dispatch::remote_endpoint_relation(first, second);
+        returns(&result);
+    }
+    {
+        let (first, second) = values::different_remote_names_at_the_same_address_change_identity();
+        start("differentRemoteNamesAtTheSameAddressChangeIdentity", "remoteEndpointRelation", &[&first, &second]);
+        let result = dispatch::remote_endpoint_relation(first, second);
         returns(&result);
     }
 }

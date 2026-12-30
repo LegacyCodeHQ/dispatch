@@ -67,6 +67,16 @@ impl GitImpl {
         }
     }
 
+    pub(crate) fn remote_endpoint(&self, dir: &str, remote: &Remote) -> Option<dispatch::RemoteEndpoint> {
+        let (address, _) = self.address_pair(dir, &remote.0)?;
+        Some(dispatch::RemoteEndpoint { name: remote.clone(), address })
+    }
+
+    pub(crate) fn endpoint_is_current(&self, dir: &str, expected: &dispatch::RemoteEndpoint) -> bool {
+        self.remote_endpoint(dir, &expected.name).is_some_and(|live|
+            dispatch::remote_endpoint_relation(expected.clone(), live) == dispatch::RouteComparison::UnchangedRoute)
+    }
+
     pub(crate) fn address_pair(&self, dir: &str, name: &str) -> Option<(AddressKey, Option<String>)> {
         let read = |args: &[&str]| {
             let output = self.command(dir, args).output().ok()?;

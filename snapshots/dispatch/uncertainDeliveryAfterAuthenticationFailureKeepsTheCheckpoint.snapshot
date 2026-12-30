@@ -1,0 +1,3 @@
+test uncertainDeliveryAfterAuthenticationFailureKeepsTheCheckpoint
+  refusedPushCheckpoint(confirmedAccessRefusal, hasPushOutput)
+  returns retainPushCheckpoint

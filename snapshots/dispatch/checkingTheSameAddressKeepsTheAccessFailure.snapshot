@@ -1,0 +1,3 @@
+test checkingTheSameAddressKeepsTheAccessFailure
+  accessEvidenceForAddress(approvedAddress(key = "https-origin"), approvedAddress(key = "https-origin"))
+  returns keepAccessEvidence

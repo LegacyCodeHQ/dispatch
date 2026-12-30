@@ -1,0 +1,3 @@
+test differentRemoteNamesAtTheSameAddressChangeIdentity
+  remoteEndpointRelation((name = "origin", address = "ssh-address"), (name = "upstream", address = "ssh-address"))
+  returns changedRoute

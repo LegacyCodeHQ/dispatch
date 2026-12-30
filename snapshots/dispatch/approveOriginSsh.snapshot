@@ -1,0 +1,3 @@
+test approveOriginSsh
+  stepEndpointRecovery((live = (name = "origin", address = "https-address"), approved = (name = "origin", address = "https-address"), readiness = readyForSync, incidents = (read = noIncident, write = noIncident), request = noRequest, checkpoint = noCheckpoint, verdict = unverified), approveEndpoint(endpoint = (name = "origin", address = "ssh-address")))
+  returns (live = (name = "origin", address = "https-address"), approved = (name = "origin", address = "https-address"), readiness = readyForSync, incidents = (read = noIncident, write = noIncident), request = noRequest, checkpoint = noCheckpoint, verdict = unverified)

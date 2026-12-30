@@ -6615,6 +6615,350 @@ impl std::fmt::Display for SettingsSyncNotice {
     }
 }
 
+#[derive(Clone, Debug, PartialEq, Eq, Hash)]
+pub enum AccessEvidenceDisposition {
+    KeepAccessEvidence,
+    RetireAccessEvidence,
+}
+
+impl Show for AccessEvidenceDisposition {
+    fn show(&self) -> String {
+        match self {
+            AccessEvidenceDisposition::KeepAccessEvidence => String::from("keepAccessEvidence"),
+            AccessEvidenceDisposition::RetireAccessEvidence => String::from("retireAccessEvidence"),
+        }
+    }
+}
+
+impl std::fmt::Display for AccessEvidenceDisposition {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str(&self.show())
+    }
+}
+
+#[derive(Clone, Debug, PartialEq, Eq, Hash)]
+pub enum PushAuthenticationReply {
+    NoRecordedRefusal,
+    ConfirmedAccessRefusal,
+}
+
+impl Show for PushAuthenticationReply {
+    fn show(&self) -> String {
+        match self {
+            PushAuthenticationReply::NoRecordedRefusal => String::from("noRecordedRefusal"),
+            PushAuthenticationReply::ConfirmedAccessRefusal => String::from("confirmedAccessRefusal"),
+        }
+    }
+}
+
+impl std::fmt::Display for PushAuthenticationReply {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str(&self.show())
+    }
+}
+
+#[derive(Clone, Debug, PartialEq, Eq, Hash)]
+pub enum PushOutputEvidence {
+    NoPushOutput,
+    HasPushOutput,
+}
+
+impl Show for PushOutputEvidence {
+    fn show(&self) -> String {
+        match self {
+            PushOutputEvidence::NoPushOutput => String::from("noPushOutput"),
+            PushOutputEvidence::HasPushOutput => String::from("hasPushOutput"),
+        }
+    }
+}
+
+impl std::fmt::Display for PushOutputEvidence {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str(&self.show())
+    }
+}
+
+#[derive(Clone, Debug, PartialEq, Eq, Hash)]
+pub enum RefusedPushCheckpoint {
+    RetainPushCheckpoint,
+    ClearRefusedPushCheckpoint,
+}
+
+impl Show for RefusedPushCheckpoint {
+    fn show(&self) -> String {
+        match self {
+            RefusedPushCheckpoint::RetainPushCheckpoint => String::from("retainPushCheckpoint"),
+            RefusedPushCheckpoint::ClearRefusedPushCheckpoint => String::from("clearRefusedPushCheckpoint"),
+        }
+    }
+}
+
+impl std::fmt::Display for RefusedPushCheckpoint {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str(&self.show())
+    }
+}
+
+#[derive(Clone, Debug, PartialEq, Eq, Hash)]
+pub struct RemoteEndpoint {
+    pub name: Remote,
+    pub address: AddressKey,
+}
+
+impl Show for RemoteEndpoint {
+    fn show(&self) -> String {
+        format!("(name = {}, address = {})", self.name.show(), self.address.show())
+    }
+}
+
+impl std::fmt::Display for RemoteEndpoint {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str(&self.show())
+    }
+}
+
+#[derive(Clone, Debug, PartialEq, Eq, Hash)]
+pub enum RemoteOperation {
+    ReadRemote,
+    WriteRemote,
+}
+
+impl Show for RemoteOperation {
+    fn show(&self) -> String {
+        match self {
+            RemoteOperation::ReadRemote => String::from("readRemote"),
+            RemoteOperation::WriteRemote => String::from("writeRemote"),
+        }
+    }
+}
+
+impl std::fmt::Display for RemoteOperation {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str(&self.show())
+    }
+}
+
+#[derive(Clone, Debug, PartialEq, Eq, Hash)]
+pub enum EndpointIncident {
+    NoIncident,
+    Incident { endpoint: RemoteEndpoint, operation: RemoteOperation, phase: AuthPhase },
+}
+
+impl Show for EndpointIncident {
+    fn show(&self) -> String {
+        match self {
+            EndpointIncident::NoIncident => String::from("noIncident"),
+            EndpointIncident::Incident { endpoint, operation, phase } => format!("incident(endpoint = {}, operation = {}, phase = {})", endpoint.show(), operation.show(), phase.show()),
+        }
+    }
+}
+
+impl std::fmt::Display for EndpointIncident {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str(&self.show())
+    }
+}
+
+#[derive(Clone, Debug, PartialEq, Eq, Hash)]
+pub struct EndpointIncidents {
+    pub read: EndpointIncident,
+    pub write: EndpointIncident,
+}
+
+impl Show for EndpointIncidents {
+    fn show(&self) -> String {
+        format!("(read = {}, write = {})", self.read.show(), self.write.show())
+    }
+}
+
+impl std::fmt::Display for EndpointIncidents {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str(&self.show())
+    }
+}
+
+#[derive(Clone, Debug, PartialEq, Eq, Hash)]
+pub enum EndpointRequest {
+    NoRequest,
+    InFlight { endpoint: RemoteEndpoint, operation: RemoteOperation },
+}
+
+impl Show for EndpointRequest {
+    fn show(&self) -> String {
+        match self {
+            EndpointRequest::NoRequest => String::from("noRequest"),
+            EndpointRequest::InFlight { endpoint, operation } => format!("inFlight(endpoint = {}, operation = {})", endpoint.show(), operation.show()),
+        }
+    }
+}
+
+impl std::fmt::Display for EndpointRequest {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str(&self.show())
+    }
+}
+
+#[derive(Clone, Debug, PartialEq, Eq, Hash)]
+pub enum EndpointCheckpoint {
+    NoCheckpoint,
+    Checkpoint { endpoint: RemoteEndpoint },
+}
+
+impl Show for EndpointCheckpoint {
+    fn show(&self) -> String {
+        match self {
+            EndpointCheckpoint::NoCheckpoint => String::from("noCheckpoint"),
+            EndpointCheckpoint::Checkpoint { endpoint } => format!("checkpoint(endpoint = {})", endpoint.show()),
+        }
+    }
+}
+
+impl std::fmt::Display for EndpointCheckpoint {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str(&self.show())
+    }
+}
+
+#[derive(Clone, Debug, PartialEq, Eq, Hash)]
+pub enum EndpointReadiness {
+    NeedsReview,
+    ReadyForSync,
+}
+
+impl Show for EndpointReadiness {
+    fn show(&self) -> String {
+        match self {
+            EndpointReadiness::NeedsReview => String::from("needsReview"),
+            EndpointReadiness::ReadyForSync => String::from("readyForSync"),
+        }
+    }
+}
+
+impl std::fmt::Display for EndpointReadiness {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str(&self.show())
+    }
+}
+
+#[derive(Clone, Debug, PartialEq, Eq, Hash)]
+pub enum EndpointVerdict {
+    Unverified,
+    VerifiedRead,
+    VerifiedWrite,
+    IgnoredOldReply,
+    IgnoredAfterApproval,
+}
+
+impl Show for EndpointVerdict {
+    fn show(&self) -> String {
+        match self {
+            EndpointVerdict::Unverified => String::from("unverified"),
+            EndpointVerdict::VerifiedRead => String::from("verifiedRead"),
+            EndpointVerdict::VerifiedWrite => String::from("verifiedWrite"),
+            EndpointVerdict::IgnoredOldReply => String::from("ignoredOldReply"),
+            EndpointVerdict::IgnoredAfterApproval => String::from("ignoredAfterApproval"),
+        }
+    }
+}
+
+impl std::fmt::Display for EndpointVerdict {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str(&self.show())
+    }
+}
+
+#[derive(Clone, Debug, PartialEq, Eq, Hash)]
+pub struct EndpointRecovery {
+    pub live: RemoteEndpoint,
+    pub approved: RemoteEndpoint,
+    pub readiness: EndpointReadiness,
+    pub incidents: EndpointIncidents,
+    pub request: EndpointRequest,
+    pub checkpoint: EndpointCheckpoint,
+    pub verdict: EndpointVerdict,
+}
+
+impl Show for EndpointRecovery {
+    fn show(&self) -> String {
+        format!("(live = {}, approved = {}, readiness = {}, incidents = {}, request = {}, checkpoint = {}, verdict = {})", self.live.show(), self.approved.show(), self.readiness.show(), self.incidents.show(), self.request.show(), self.checkpoint.show(), self.verdict.show())
+    }
+}
+
+impl std::fmt::Display for EndpointRecovery {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str(&self.show())
+    }
+}
+
+#[derive(Clone, Debug, PartialEq, Eq, Hash)]
+pub enum EndpointResult {
+    Succeeded,
+    Refused { output: PushOutputEvidence },
+    Uncertain,
+}
+
+impl Show for EndpointResult {
+    fn show(&self) -> String {
+        match self {
+            EndpointResult::Succeeded => String::from("succeeded"),
+            EndpointResult::Refused { output } => format!("refused(output = {})", output.show()),
+            EndpointResult::Uncertain => String::from("uncertain"),
+        }
+    }
+}
+
+impl std::fmt::Display for EndpointResult {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str(&self.show())
+    }
+}
+
+#[derive(Clone, Debug, PartialEq, Eq, Hash)]
+pub enum EndpointEvent {
+    ObserveAddress { endpoint: RemoteEndpoint },
+    ApproveEndpoint { endpoint: RemoteEndpoint },
+    BeginOperation { endpoint: RemoteEndpoint, operation: RemoteOperation },
+    CompleteOperation { endpoint: RemoteEndpoint, operation: RemoteOperation, result: EndpointResult },
+}
+
+impl Show for EndpointEvent {
+    fn show(&self) -> String {
+        match self {
+            EndpointEvent::ObserveAddress { endpoint } => format!("observeAddress(endpoint = {})", endpoint.show()),
+            EndpointEvent::ApproveEndpoint { endpoint } => format!("approveEndpoint(endpoint = {})", endpoint.show()),
+            EndpointEvent::BeginOperation { endpoint, operation } => format!("beginOperation(endpoint = {}, operation = {})", endpoint.show(), operation.show()),
+            EndpointEvent::CompleteOperation { endpoint, operation, result } => format!("completeOperation(endpoint = {}, operation = {}, result = {})", endpoint.show(), operation.show(), result.show()),
+        }
+    }
+}
+
+impl std::fmt::Display for EndpointEvent {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str(&self.show())
+    }
+}
+
+#[derive(Clone, Debug, PartialEq, Eq, Hash)]
+pub enum EndpointInvariant {
+    ValidEndpointState,
+    InvalidEndpointState,
+}
+
+impl Show for EndpointInvariant {
+    fn show(&self) -> String {
+        match self {
+            EndpointInvariant::ValidEndpointState => String::from("validEndpointState"),
+            EndpointInvariant::InvalidEndpointState => String::from("invalidEndpointState"),
+        }
+    }
+}
+
+impl std::fmt::Display for EndpointInvariant {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str(&self.show())
+    }
+}
+
 impl std::ops::Add for EpochMinutes {
     type Output = EpochMinutes;
 
@@ -11031,6 +11375,170 @@ pub fn auth_action(route: AuthRoute) -> AuthPlan {
     }
 }
 
+pub fn step_auth(phase: AuthPhase, event: AuthEvent, route: AuthRoute) -> AuthPlan {
+    let bm_match0_: AuthPhase = phase.clone();
+    let bm_match1_: AuthRequest = AuthRequest::NoAuthRequest;
+    let idle: AuthPlan = AuthPlan { phase: bm_match0_.clone(), request: bm_match1_.clone() };
+    let bm_match2_: AuthPhase = AuthPhase::AuthPaused;
+    let bm_match3_: AuthRequest = AuthRequest::NoAuthRequest;
+    let paused: AuthPlan = AuthPlan { phase: bm_match2_.clone(), request: bm_match3_.clone() };
+    let bm_match6_: AuthPlan = match route.clone() {
+        AuthRoute::ProviderAvailable => idle.clone(),
+        AuthRoute::TerminalRequired => {
+            let bm_match4_: AuthPhase = AuthPhase::AuthChecking;
+            let bm_match5_: AuthRequest = AuthRequest::VerifySilently;
+            AuthPlan { phase: bm_match4_.clone(), request: bm_match5_.clone() }
+        }
+    };
+    let checking: AuthPlan = bm_match6_.clone();
+    let bm_match7_: AuthPhase = AuthPhase::AuthReady;
+    let bm_match8_: AuthRequest = AuthRequest::ClearAndSync;
+    let recovered: AuthPlan = AuthPlan { phase: bm_match7_.clone(), request: bm_match8_.clone() };
+    let bm_match9_: AuthPhase = AuthPhase::AuthReady;
+    let bm_match10_: AuthRequest = AuthRequest::ClearAccessNotice;
+    let removed: AuthPlan = AuthPlan { phase: bm_match9_.clone(), request: bm_match10_.clone() };
+    match phase.clone() {
+        AuthPhase::AuthReady => {
+            match event.clone() {
+                AuthEvent::CheckAccess => idle.clone(),
+                AuthEvent::ScheduledAccess => {
+                    let bm_match11_: AuthPhase = AuthPhase::AuthReady;
+                    let bm_match12_: AuthRequest = AuthRequest::AttemptSilently;
+                    AuthPlan { phase: bm_match11_.clone(), request: bm_match12_.clone() }
+                }
+                AuthEvent::AuthNeeded => {
+                    let bm_match13_: AuthPhase = AuthPhase::AuthPaused;
+                    let bm_match14_: AuthRequest = AuthRequest::PostAccessNotice;
+                    AuthPlan { phase: bm_match13_.clone(), request: bm_match14_.clone() }
+                }
+                AuthEvent::AuthNoticeAction => idle.clone(),
+                AuthEvent::AuthPanelAction => idle.clone(),
+                AuthEvent::AuthNoticeBody => idle.clone(),
+                AuthEvent::AuthCancelled => idle.clone(),
+                AuthEvent::AuthUnsuccessful => idle.clone(),
+                AuthEvent::AuthVerified => idle.clone(),
+                AuthEvent::AuthInvalidated => idle.clone(),
+            }
+        }
+        AuthPhase::AuthPaused => {
+            match event.clone() {
+                AuthEvent::CheckAccess => checking.clone(),
+                AuthEvent::AuthNoticeAction => {
+                    let bm_match16_: AuthRoute = route.clone();
+                    auth_action(bm_match16_.clone())
+                }
+                AuthEvent::AuthPanelAction => {
+                    let bm_match17_: AuthRoute = route.clone();
+                    auth_action(bm_match17_.clone())
+                }
+                AuthEvent::AuthNoticeBody => {
+                    let bm_match18_: AuthPhase = AuthPhase::AuthPaused;
+                    let bm_match19_: AuthRequest = AuthRequest::RevealAccessPanel;
+                    AuthPlan { phase: bm_match18_.clone(), request: bm_match19_.clone() }
+                }
+                AuthEvent::AuthVerified => recovered.clone(),
+                AuthEvent::AuthInvalidated => removed.clone(),
+                AuthEvent::ScheduledAccess => idle.clone(),
+                AuthEvent::AuthNeeded => idle.clone(),
+                AuthEvent::AuthCancelled => idle.clone(),
+                AuthEvent::AuthUnsuccessful => idle.clone(),
+            }
+        }
+        AuthPhase::AuthWorking => {
+            match event.clone() {
+                AuthEvent::CheckAccess => idle.clone(),
+                AuthEvent::AuthCancelled => paused.clone(),
+                AuthEvent::AuthUnsuccessful => {
+                    let bm_match21_: AuthPhase = AuthPhase::AuthSignInFailed;
+                    let bm_match22_: AuthRequest = AuthRequest::NoAuthRequest;
+                    AuthPlan { phase: bm_match21_.clone(), request: bm_match22_.clone() }
+                }
+                AuthEvent::AuthNoticeBody => {
+                    let bm_match23_: AuthPhase = AuthPhase::AuthWorking;
+                    let bm_match24_: AuthRequest = AuthRequest::RevealAccessPanel;
+                    AuthPlan { phase: bm_match23_.clone(), request: bm_match24_.clone() }
+                }
+                AuthEvent::AuthVerified => recovered.clone(),
+                AuthEvent::AuthInvalidated => removed.clone(),
+                AuthEvent::ScheduledAccess => idle.clone(),
+                AuthEvent::AuthNeeded => idle.clone(),
+                AuthEvent::AuthNoticeAction => idle.clone(),
+                AuthEvent::AuthPanelAction => idle.clone(),
+            }
+        }
+        AuthPhase::AuthChecking => {
+            match event.clone() {
+                AuthEvent::AuthCancelled => paused.clone(),
+                AuthEvent::AuthUnsuccessful => {
+                    let bm_match26_: AuthPhase = AuthPhase::AuthStillUnavailable;
+                    let bm_match27_: AuthRequest = AuthRequest::NoAuthRequest;
+                    AuthPlan { phase: bm_match26_.clone(), request: bm_match27_.clone() }
+                }
+                AuthEvent::AuthNoticeBody => {
+                    let bm_match28_: AuthPhase = AuthPhase::AuthChecking;
+                    let bm_match29_: AuthRequest = AuthRequest::RevealAccessPanel;
+                    AuthPlan { phase: bm_match28_.clone(), request: bm_match29_.clone() }
+                }
+                AuthEvent::AuthVerified => recovered.clone(),
+                AuthEvent::AuthInvalidated => removed.clone(),
+                AuthEvent::ScheduledAccess => idle.clone(),
+                AuthEvent::AuthNeeded => idle.clone(),
+                AuthEvent::AuthNoticeAction => idle.clone(),
+                AuthEvent::AuthPanelAction => idle.clone(),
+                AuthEvent::CheckAccess => idle.clone(),
+            }
+        }
+        AuthPhase::AuthStillUnavailable => {
+            match event.clone() {
+                AuthEvent::AuthNoticeAction => {
+                    let bm_match31_: AuthRoute = route.clone();
+                    auth_action(bm_match31_.clone())
+                }
+                AuthEvent::AuthPanelAction => {
+                    let bm_match32_: AuthRoute = route.clone();
+                    auth_action(bm_match32_.clone())
+                }
+                AuthEvent::AuthNoticeBody => {
+                    let bm_match33_: AuthPhase = AuthPhase::AuthStillUnavailable;
+                    let bm_match34_: AuthRequest = AuthRequest::RevealAccessPanel;
+                    AuthPlan { phase: bm_match33_.clone(), request: bm_match34_.clone() }
+                }
+                AuthEvent::AuthVerified => recovered.clone(),
+                AuthEvent::AuthInvalidated => removed.clone(),
+                AuthEvent::ScheduledAccess => idle.clone(),
+                AuthEvent::AuthNeeded => idle.clone(),
+                AuthEvent::AuthCancelled => idle.clone(),
+                AuthEvent::AuthUnsuccessful => idle.clone(),
+                AuthEvent::CheckAccess => checking.clone(),
+            }
+        }
+        AuthPhase::AuthSignInFailed => {
+            match event.clone() {
+                AuthEvent::AuthNoticeAction => {
+                    let bm_match36_: AuthRoute = route.clone();
+                    auth_action(bm_match36_.clone())
+                }
+                AuthEvent::AuthPanelAction => {
+                    let bm_match37_: AuthRoute = route.clone();
+                    auth_action(bm_match37_.clone())
+                }
+                AuthEvent::AuthNoticeBody => {
+                    let bm_match38_: AuthPhase = AuthPhase::AuthSignInFailed;
+                    let bm_match39_: AuthRequest = AuthRequest::RevealAccessPanel;
+                    AuthPlan { phase: bm_match38_.clone(), request: bm_match39_.clone() }
+                }
+                AuthEvent::AuthVerified => recovered.clone(),
+                AuthEvent::AuthInvalidated => removed.clone(),
+                AuthEvent::ScheduledAccess => idle.clone(),
+                AuthEvent::AuthNeeded => idle.clone(),
+                AuthEvent::AuthCancelled => idle.clone(),
+                AuthEvent::AuthUnsuccessful => idle.clone(),
+                AuthEvent::CheckAccess => idle.clone(),
+            }
+        }
+    }
+}
+
 pub fn begin_installation(work: UpdateWork, waiting: UpdatePhase, action: UpdateRequest) -> UpdatePlan {
     match work.clone() {
         UpdateWork::WorkActive => {
@@ -11077,9 +11585,347 @@ pub fn access_for_phase(phase: UpdatePhase) -> UpdateAccess {
     }
 }
 
+pub fn decide_refused_push_checkpoint(reply: PushAuthenticationReply, output: PushOutputEvidence) -> RefusedPushCheckpoint {
+    match reply.clone() {
+        PushAuthenticationReply::NoRecordedRefusal => RefusedPushCheckpoint::RetainPushCheckpoint,
+        PushAuthenticationReply::ConfirmedAccessRefusal => {
+            match output.clone() {
+                PushOutputEvidence::NoPushOutput => RefusedPushCheckpoint::ClearRefusedPushCheckpoint,
+                PushOutputEvidence::HasPushOutput => RefusedPushCheckpoint::RetainPushCheckpoint,
+            }
+        }
+    }
+}
+
+pub fn compare_remote_identity(first: RemoteEndpoint, second: RemoteEndpoint) -> RouteComparison {
+    let bm_match0_: Remote = first.name.clone();
+    let bm_match1_: Remote = second.name.clone();
+    let alias: RouteComparison = compare_remotes(bm_match0_.clone(), bm_match1_.clone());
+    match alias.clone() {
+        RouteComparison::ChangedRoute => RouteComparison::ChangedRoute,
+        RouteComparison::UnchangedRoute => {
+            let bm_match2_: AddressKey = first.address.clone();
+            let bm_match3_: AddressKey = second.address.clone();
+            compare_addresses(bm_match2_.clone(), bm_match3_.clone())
+        }
+    }
+}
+
+pub fn compare_remote_operation(first: RemoteOperation, second: RemoteOperation) -> RouteComparison {
+    match first.clone() {
+        RemoteOperation::ReadRemote => {
+            let bm_match0_: RemoteOperation = second.clone();
+            let bm_match1_: RemoteOperation = RemoteOperation::ReadRemote;
+            if bm_match0_ == bm_match1_ {
+                RouteComparison::UnchangedRoute
+            } else {
+                RouteComparison::ChangedRoute
+            }
+        }
+        RemoteOperation::WriteRemote => {
+            let bm_match3_: RemoteOperation = second.clone();
+            let bm_match4_: RemoteOperation = RemoteOperation::WriteRemote;
+            if bm_match3_ == bm_match4_ {
+                RouteComparison::UnchangedRoute
+            } else {
+                RouteComparison::ChangedRoute
+            }
+        }
+    }
+}
+
+pub fn observe_endpoint(state: EndpointRecovery, endpoint: RemoteEndpoint) -> EndpointRecovery {
+    let bm_match0_: RemoteEndpoint = state.live.clone();
+    let bm_match1_: RemoteEndpoint = endpoint.clone();
+    let relation: RouteComparison = compare_remote_identity(bm_match0_.clone(), bm_match1_.clone());
+    match relation.clone() {
+        RouteComparison::UnchangedRoute => state.clone(),
+        RouteComparison::ChangedRoute => {
+            let bm_match2_: RemoteEndpoint = state.approved.clone();
+            let bm_match3_: RemoteEndpoint = endpoint.clone();
+            let approved: RouteComparison = compare_remote_identity(bm_match2_.clone(), bm_match3_.clone());
+            let bm_match4_: EndpointReadiness = match approved.clone() {
+                RouteComparison::UnchangedRoute => EndpointReadiness::ReadyForSync,
+                RouteComparison::ChangedRoute => EndpointReadiness::NeedsReview,
+            };
+            let readiness: EndpointReadiness = bm_match4_.clone();
+            let bm_match5_: RemoteEndpoint = endpoint.clone();
+            let bm_match6_: RemoteEndpoint = state.approved.clone();
+            let bm_match7_: EndpointReadiness = readiness.clone();
+            let bm_match8_: EndpointIncidents = EndpointIncidents::clone(&NO_ENDPOINT_INCIDENTS);
+            let bm_match9_: EndpointRequest = state.request.clone();
+            let bm_match10_: EndpointCheckpoint = state.checkpoint.clone();
+            let bm_match11_: EndpointVerdict = EndpointVerdict::Unverified;
+            EndpointRecovery { live: bm_match5_.clone(), approved: bm_match6_.clone(), readiness: bm_match7_.clone(), incidents: bm_match8_.clone(), request: bm_match9_.clone(), checkpoint: bm_match10_.clone(), verdict: bm_match11_.clone() }
+        }
+    }
+}
+
+pub fn approve_endpoint(state: EndpointRecovery, endpoint: RemoteEndpoint) -> EndpointRecovery {
+    let bm_match0_: RemoteEndpoint = state.live.clone();
+    let bm_match1_: RemoteEndpoint = endpoint.clone();
+    let relation: RouteComparison = compare_remote_identity(bm_match0_.clone(), bm_match1_.clone());
+    match relation.clone() {
+        RouteComparison::ChangedRoute => state.clone(),
+        RouteComparison::UnchangedRoute => {
+            let bm_match2_: RemoteEndpoint = state.live.clone();
+            let bm_match3_: RemoteEndpoint = endpoint.clone();
+            let bm_match4_: EndpointReadiness = EndpointReadiness::ReadyForSync;
+            let bm_match5_: EndpointIncidents = state.incidents.clone();
+            let bm_match6_: EndpointRequest = state.request.clone();
+            let bm_match7_: EndpointCheckpoint = state.checkpoint.clone();
+            let bm_match8_: EndpointVerdict = state.verdict.clone();
+            EndpointRecovery { live: bm_match2_.clone(), approved: bm_match3_.clone(), readiness: bm_match4_.clone(), incidents: bm_match5_.clone(), request: bm_match6_.clone(), checkpoint: bm_match7_.clone(), verdict: bm_match8_.clone() }
+        }
+    }
+}
+
+pub fn start_endpoint_operation(state: EndpointRecovery, endpoint: RemoteEndpoint, operation: RemoteOperation) -> EndpointRecovery {
+    let bm_match0_: RemoteEndpoint = state.live.clone();
+    let bm_match1_: RemoteEndpoint = endpoint.clone();
+    let destination: RouteComparison = compare_remote_identity(bm_match0_.clone(), bm_match1_.clone());
+    let state_readiness: EndpointReadiness = state.readiness.clone();
+    match state_readiness.clone() {
+        EndpointReadiness::NeedsReview => state.clone(),
+        EndpointReadiness::ReadyForSync => {
+            match destination.clone() {
+                RouteComparison::ChangedRoute => state.clone(),
+                RouteComparison::UnchangedRoute => {
+                    let state_request: EndpointRequest = state.request.clone();
+                    match state_request.clone() {
+                        EndpointRequest::InFlight { .. } => state.clone(),
+                        EndpointRequest::NoRequest => {
+                            match operation.clone() {
+                                RemoteOperation::ReadRemote => {
+                                    let bm_match2_: RemoteEndpoint = state.live.clone();
+                                    let bm_match3_: RemoteEndpoint = state.approved.clone();
+                                    let bm_match4_: EndpointReadiness = state_readiness.clone();
+                                    let bm_match5_: EndpointIncidents = state.incidents.clone();
+                                    let bm_match6_: RemoteEndpoint = endpoint.clone();
+                                    let bm_match7_: RemoteOperation = operation.clone();
+                                    let bm_match8_: EndpointRequest = EndpointRequest::InFlight { endpoint: bm_match6_.clone(), operation: bm_match7_.clone() };
+                                    let bm_match9_: EndpointCheckpoint = state.checkpoint.clone();
+                                    let bm_match10_: EndpointVerdict = state.verdict.clone();
+                                    EndpointRecovery { live: bm_match2_.clone(), approved: bm_match3_.clone(), readiness: bm_match4_.clone(), incidents: bm_match5_.clone(), request: bm_match8_.clone(), checkpoint: bm_match9_.clone(), verdict: bm_match10_.clone() }
+                                }
+                                RemoteOperation::WriteRemote => {
+                                    let state_checkpoint: EndpointCheckpoint = state.checkpoint.clone();
+                                    match state_checkpoint.clone() {
+                                        EndpointCheckpoint::Checkpoint { .. } => state.clone(),
+                                        EndpointCheckpoint::NoCheckpoint => {
+                                            let bm_match11_: RemoteEndpoint = state.live.clone();
+                                            let bm_match12_: RemoteEndpoint = state.approved.clone();
+                                            let bm_match13_: EndpointReadiness = state_readiness.clone();
+                                            let bm_match14_: EndpointIncidents = state.incidents.clone();
+                                            let bm_match15_: RemoteEndpoint = endpoint.clone();
+                                            let bm_match16_: RemoteOperation = operation.clone();
+                                            let bm_match17_: EndpointRequest = EndpointRequest::InFlight { endpoint: bm_match15_.clone(), operation: bm_match16_.clone() };
+                                            let bm_match18_: RemoteEndpoint = endpoint.clone();
+                                            let bm_match19_: EndpointCheckpoint = EndpointCheckpoint::Checkpoint { endpoint: bm_match18_.clone() };
+                                            let bm_match20_: EndpointVerdict = state.verdict.clone();
+                                            EndpointRecovery { live: bm_match11_.clone(), approved: bm_match12_.clone(), readiness: bm_match13_.clone(), incidents: bm_match14_.clone(), request: bm_match17_.clone(), checkpoint: bm_match19_.clone(), verdict: bm_match20_.clone() }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+pub fn checkpoint_after_endpoint_result(current: EndpointCheckpoint, operation: RemoteOperation, result_: EndpointResult) -> EndpointCheckpoint {
+    match operation.clone() {
+        RemoteOperation::ReadRemote => current.clone(),
+        RemoteOperation::WriteRemote => {
+            match result_.clone() {
+                EndpointResult::Succeeded => EndpointCheckpoint::NoCheckpoint,
+                EndpointResult::Uncertain => current.clone(),
+                EndpointResult::Refused { output: _m2_output } => {
+                    let bm_match0_: PushAuthenticationReply = PushAuthenticationReply::ConfirmedAccessRefusal;
+                    let bm_match1_: PushOutputEvidence = _m2_output.clone();
+                    let action: RefusedPushCheckpoint = decide_refused_push_checkpoint(bm_match0_.clone(), bm_match1_.clone());
+                    match action.clone() {
+                        RefusedPushCheckpoint::ClearRefusedPushCheckpoint => EndpointCheckpoint::NoCheckpoint,
+                        RefusedPushCheckpoint::RetainPushCheckpoint => current.clone(),
+                    }
+                }
+            }
+        }
+    }
+}
+
+pub fn endpoint_refusal_phase(current: EndpointIncident, operation: RemoteOperation) -> AuthPhase {
+    let bm_match15_: AuthPlan = match current.clone() {
+        EndpointIncident::NoIncident => {
+            let bm_match0_: AuthPhase = AuthPhase::AuthReady;
+            let bm_match1_: AuthEvent = AuthEvent::AuthNeeded;
+            let bm_match2_: AuthRoute = AuthRoute::TerminalRequired;
+            step_auth(bm_match0_.clone(), bm_match1_.clone(), bm_match2_.clone())
+        }
+        EndpointIncident::Incident { operation: _m1_operation, phase: _m1_phase, .. } => {
+            let bm_match3_: RemoteOperation = _m1_operation.clone();
+            let bm_match4_: RemoteOperation = operation.clone();
+            let compare_remote_operation_result: RouteComparison = compare_remote_operation(bm_match3_.clone(), bm_match4_.clone());
+            match compare_remote_operation_result.clone() {
+                RouteComparison::ChangedRoute => {
+                    let bm_match5_: AuthPhase = AuthPhase::AuthReady;
+                    let bm_match6_: AuthEvent = AuthEvent::AuthNeeded;
+                    let bm_match7_: AuthRoute = AuthRoute::TerminalRequired;
+                    step_auth(bm_match5_.clone(), bm_match6_.clone(), bm_match7_.clone())
+                }
+                RouteComparison::UnchangedRoute => {
+                    let bm_match8_: AuthPhase = _m1_phase.clone();
+                    let bm_match9_: AuthEvent = AuthEvent::CheckAccess;
+                    let bm_match10_: AuthRoute = AuthRoute::TerminalRequired;
+                    let checking: AuthPlan = step_auth(bm_match8_.clone(), bm_match9_.clone(), bm_match10_.clone());
+                    let bm_match11_: AuthPhase = checking.phase.clone();
+                    let bm_match12_: AuthEvent = AuthEvent::AuthUnsuccessful;
+                    let bm_match13_: AuthRoute = AuthRoute::TerminalRequired;
+                    step_auth(bm_match11_.clone(), bm_match12_.clone(), bm_match13_.clone())
+                }
+            }
+        }
+    };
+    let action: AuthPlan = bm_match15_.clone();
+    action.phase.clone()
+}
+
+pub fn incident_after_endpoint_result(existing: EndpointIncident, endpoint: RemoteEndpoint, operation: RemoteOperation, result_: EndpointResult) -> EndpointIncident {
+    match result_.clone() {
+        EndpointResult::Succeeded => EndpointIncident::NoIncident,
+        EndpointResult::Uncertain => existing.clone(),
+        EndpointResult::Refused { .. } => {
+            let bm_match0_: RemoteEndpoint = endpoint.clone();
+            let bm_match1_: RemoteOperation = operation.clone();
+            let bm_match2_: EndpointIncident = existing.clone();
+            let bm_match3_: RemoteOperation = operation.clone();
+            let bm_match4_: AuthPhase = endpoint_refusal_phase(bm_match2_.clone(), bm_match3_.clone());
+            EndpointIncident::Incident { endpoint: bm_match0_.clone(), operation: bm_match1_.clone(), phase: bm_match4_.clone() }
+        }
+    }
+}
+
+pub fn finish_endpoint_operation(state: EndpointRecovery, endpoint: RemoteEndpoint, operation: RemoteOperation, result_: EndpointResult) -> EndpointRecovery {
+    let bm_match0_: EndpointCheckpoint = state.checkpoint.clone();
+    let bm_match1_: RemoteOperation = operation.clone();
+    let bm_match2_: EndpointResult = result_.clone();
+    let next_checkpoint: EndpointCheckpoint = checkpoint_after_endpoint_result(bm_match0_.clone(), bm_match1_.clone(), bm_match2_.clone());
+    let bm_match3_: RemoteEndpoint = state.live.clone();
+    let bm_match4_: RemoteEndpoint = endpoint.clone();
+    let current: RouteComparison = compare_remote_identity(bm_match3_.clone(), bm_match4_.clone());
+    let bm_match18_: EndpointIncidents = match current.clone() {
+        RouteComparison::ChangedRoute => state.incidents.clone(),
+        RouteComparison::UnchangedRoute => {
+            match operation.clone() {
+                RemoteOperation::ReadRemote => {
+                    let bm_match5_: EndpointIncident = state.incidents.read.clone();
+                    let bm_match6_: RemoteEndpoint = endpoint.clone();
+                    let bm_match7_: RemoteOperation = operation.clone();
+                    let bm_match8_: EndpointResult = result_.clone();
+                    let bm_match9_: EndpointIncident = incident_after_endpoint_result(bm_match5_.clone(), bm_match6_.clone(), bm_match7_.clone(), bm_match8_.clone());
+                    let bm_match10_: EndpointIncident = state.incidents.write.clone();
+                    EndpointIncidents { read: bm_match9_.clone(), write: bm_match10_.clone() }
+                }
+                RemoteOperation::WriteRemote => {
+                    let bm_match11_: EndpointIncident = state.incidents.read.clone();
+                    let bm_match12_: EndpointIncident = state.incidents.write.clone();
+                    let bm_match13_: RemoteEndpoint = endpoint.clone();
+                    let bm_match14_: RemoteOperation = operation.clone();
+                    let bm_match15_: EndpointResult = result_.clone();
+                    let bm_match16_: EndpointIncident = incident_after_endpoint_result(bm_match12_.clone(), bm_match13_.clone(), bm_match14_.clone(), bm_match15_.clone());
+                    EndpointIncidents { read: bm_match11_.clone(), write: bm_match16_.clone() }
+                }
+            }
+        }
+    };
+    let next_incidents: EndpointIncidents = bm_match18_.clone();
+    let bm_match22_: EndpointVerdict = match current.clone() {
+        RouteComparison::ChangedRoute => {
+            let state_readiness2: EndpointReadiness = state.readiness.clone();
+            match state_readiness2.clone() {
+                EndpointReadiness::NeedsReview => EndpointVerdict::IgnoredOldReply,
+                EndpointReadiness::ReadyForSync => EndpointVerdict::IgnoredAfterApproval,
+            }
+        }
+        RouteComparison::UnchangedRoute => {
+            match result_.clone() {
+                EndpointResult::Refused { .. } => EndpointVerdict::Unverified,
+                EndpointResult::Uncertain => EndpointVerdict::Unverified,
+                EndpointResult::Succeeded => {
+                    match operation.clone() {
+                        RemoteOperation::ReadRemote => EndpointVerdict::VerifiedRead,
+                        RemoteOperation::WriteRemote => EndpointVerdict::VerifiedWrite,
+                    }
+                }
+            }
+        }
+    };
+    let next_verdict: EndpointVerdict = bm_match22_.clone();
+    let bm_match23_: RemoteEndpoint = state.live.clone();
+    let bm_match24_: RemoteEndpoint = state.approved.clone();
+    let bm_match25_: EndpointReadiness = state.readiness.clone();
+    let bm_match26_: EndpointIncidents = next_incidents.clone();
+    let bm_match27_: EndpointRequest = EndpointRequest::NoRequest;
+    let bm_match28_: EndpointCheckpoint = next_checkpoint.clone();
+    let bm_match29_: EndpointVerdict = next_verdict.clone();
+    EndpointRecovery { live: bm_match23_.clone(), approved: bm_match24_.clone(), readiness: bm_match25_.clone(), incidents: bm_match26_.clone(), request: bm_match27_.clone(), checkpoint: bm_match28_.clone(), verdict: bm_match29_.clone() }
+}
+
+pub fn incident_belongs_to_endpoint(incident: EndpointIncident, endpoint: RemoteEndpoint) -> EndpointInvariant {
+    match incident.clone() {
+        EndpointIncident::NoIncident => EndpointInvariant::ValidEndpointState,
+        EndpointIncident::Incident { endpoint: _m1_endpoint, .. } => {
+            let bm_match0_: RemoteEndpoint = _m1_endpoint.clone();
+            let bm_match1_: RemoteEndpoint = endpoint.clone();
+            let compare_remote_identity_result: RouteComparison = compare_remote_identity(bm_match0_.clone(), bm_match1_.clone());
+            match compare_remote_identity_result.clone() {
+                RouteComparison::UnchangedRoute => EndpointInvariant::ValidEndpointState,
+                RouteComparison::ChangedRoute => EndpointInvariant::InvalidEndpointState,
+            }
+        }
+    }
+}
+
+pub fn require_review_state(state: EndpointRecovery, approval: RouteComparison) -> EndpointInvariant {
+    let state_incidents_read: EndpointIncident = state.incidents.read.clone();
+    match state_incidents_read.clone() {
+        EndpointIncident::Incident { .. } => EndpointInvariant::InvalidEndpointState,
+        EndpointIncident::NoIncident => {
+            let state_incidents_write: EndpointIncident = state.incidents.write.clone();
+            match state_incidents_write.clone() {
+                EndpointIncident::Incident { .. } => EndpointInvariant::InvalidEndpointState,
+                EndpointIncident::NoIncident => {
+                    match approval.clone() {
+                        RouteComparison::UnchangedRoute => EndpointInvariant::InvalidEndpointState,
+                        RouteComparison::ChangedRoute => {
+                            let state_verdict: EndpointVerdict = state.verdict.clone();
+                            match state_verdict.clone() {
+                                EndpointVerdict::Unverified => EndpointInvariant::ValidEndpointState,
+                                EndpointVerdict::IgnoredOldReply => EndpointInvariant::ValidEndpointState,
+                                EndpointVerdict::IgnoredAfterApproval => EndpointInvariant::InvalidEndpointState,
+                                EndpointVerdict::VerifiedRead => EndpointInvariant::InvalidEndpointState,
+                                EndpointVerdict::VerifiedWrite => EndpointInvariant::InvalidEndpointState,
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
 pub static FRESH_STATE: std::sync::LazyLock<SyncState> = std::sync::LazyLock::new(|| SyncState { last_success: LastSuccess::NoSuccess, last_attempt_at: EpochMinutes(0), last_local_hour: LocalHour(0), last_local_minute: Minute(0), last_slot_start: Minute(0), last_outcome: SyncOutcome::NotYetAttempted, attempt: Attempt::FirstTry, divergence: Divergence::NotDiverged });
 
 pub static FIRST_CONFIGURATION: std::sync::LazyLock<Configuration> = std::sync::LazyLock::new(|| Configuration { onboarding: Onboarding::OnboardingAt { step: OnboardingStep::WelcomeStep }, policy: Policy { pushes_per_hour: PushesPerHour::Four, direction: Direction::PushAndPull, retries: Retries::Retrying { count: RetryCount::OneRetry, delay: RetryDelay::OneMinute } }, repositories: TrackedRepositories(Vec::new()) });
+
+pub static NO_ENDPOINT_INCIDENTS: std::sync::LazyLock<EndpointIncidents> = std::sync::LazyLock::new(|| EndpointIncidents { read: EndpointIncident::NoIncident, write: EndpointIncident::NoIncident });
+
+pub static HTTPS_ENDPOINT: std::sync::LazyLock<RemoteEndpoint> = std::sync::LazyLock::new(|| RemoteEndpoint { name: Remote(String::from("origin")), address: AddressKey(String::from("https-address")) });
+
+pub static ENDPOINT_RECOVERY_START: std::sync::LazyLock<EndpointRecovery> = std::sync::LazyLock::new(|| EndpointRecovery { live: RemoteEndpoint::clone(&HTTPS_ENDPOINT), approved: RemoteEndpoint::clone(&HTTPS_ENDPOINT), readiness: EndpointReadiness::ReadyForSync, incidents: EndpointIncidents::clone(&NO_ENDPOINT_INCIDENTS), request: EndpointRequest::NoRequest, checkpoint: EndpointCheckpoint::NoCheckpoint, verdict: EndpointVerdict::Unverified });
 
 /// An entry point (dispatch.bm, line 541): the platform calls it.
 pub fn failure_click_row(path: RepositoryPath, branch: Branch, live_path: RepositoryPath, live_branch: Branch, status: RepositoryStatus) -> FailureClickRow {
@@ -14183,172 +15029,12 @@ pub fn check_isolation(command: BuildCommand) -> IdentityIsolation {
     }
 }
 
-/// An entry point (dispatch.bm, line 5819): the platform calls it.
+/// An entry point (dispatch.bm, line 5904): the platform calls it.
 pub fn auth_transition(phase: AuthPhase, event: AuthEvent, route: AuthRoute) -> AuthPlan {
-    let bm_match0_: AuthPhase = phase.clone();
-    let bm_match1_: AuthRequest = AuthRequest::NoAuthRequest;
-    let idle: AuthPlan = AuthPlan { phase: bm_match0_.clone(), request: bm_match1_.clone() };
-    let bm_match2_: AuthPhase = AuthPhase::AuthPaused;
-    let bm_match3_: AuthRequest = AuthRequest::NoAuthRequest;
-    let paused: AuthPlan = AuthPlan { phase: bm_match2_.clone(), request: bm_match3_.clone() };
-    let bm_match6_: AuthPlan = match route.clone() {
-        AuthRoute::ProviderAvailable => idle.clone(),
-        AuthRoute::TerminalRequired => {
-            let bm_match4_: AuthPhase = AuthPhase::AuthChecking;
-            let bm_match5_: AuthRequest = AuthRequest::VerifySilently;
-            AuthPlan { phase: bm_match4_.clone(), request: bm_match5_.clone() }
-        }
-    };
-    let checking: AuthPlan = bm_match6_.clone();
-    let bm_match7_: AuthPhase = AuthPhase::AuthReady;
-    let bm_match8_: AuthRequest = AuthRequest::ClearAndSync;
-    let recovered: AuthPlan = AuthPlan { phase: bm_match7_.clone(), request: bm_match8_.clone() };
-    let bm_match9_: AuthPhase = AuthPhase::AuthReady;
-    let bm_match10_: AuthRequest = AuthRequest::ClearAccessNotice;
-    let removed: AuthPlan = AuthPlan { phase: bm_match9_.clone(), request: bm_match10_.clone() };
-    match phase.clone() {
-        AuthPhase::AuthReady => {
-            match event.clone() {
-                AuthEvent::CheckAccess => idle.clone(),
-                AuthEvent::ScheduledAccess => {
-                    let bm_match11_: AuthPhase = AuthPhase::AuthReady;
-                    let bm_match12_: AuthRequest = AuthRequest::AttemptSilently;
-                    AuthPlan { phase: bm_match11_.clone(), request: bm_match12_.clone() }
-                }
-                AuthEvent::AuthNeeded => {
-                    let bm_match13_: AuthPhase = AuthPhase::AuthPaused;
-                    let bm_match14_: AuthRequest = AuthRequest::PostAccessNotice;
-                    AuthPlan { phase: bm_match13_.clone(), request: bm_match14_.clone() }
-                }
-                AuthEvent::AuthNoticeAction => idle.clone(),
-                AuthEvent::AuthPanelAction => idle.clone(),
-                AuthEvent::AuthNoticeBody => idle.clone(),
-                AuthEvent::AuthCancelled => idle.clone(),
-                AuthEvent::AuthUnsuccessful => idle.clone(),
-                AuthEvent::AuthVerified => idle.clone(),
-                AuthEvent::AuthInvalidated => idle.clone(),
-            }
-        }
-        AuthPhase::AuthPaused => {
-            match event.clone() {
-                AuthEvent::CheckAccess => checking.clone(),
-                AuthEvent::AuthNoticeAction => {
-                    let bm_match16_: AuthRoute = route.clone();
-                    auth_action(bm_match16_.clone())
-                }
-                AuthEvent::AuthPanelAction => {
-                    let bm_match17_: AuthRoute = route.clone();
-                    auth_action(bm_match17_.clone())
-                }
-                AuthEvent::AuthNoticeBody => {
-                    let bm_match18_: AuthPhase = AuthPhase::AuthPaused;
-                    let bm_match19_: AuthRequest = AuthRequest::RevealAccessPanel;
-                    AuthPlan { phase: bm_match18_.clone(), request: bm_match19_.clone() }
-                }
-                AuthEvent::AuthVerified => recovered.clone(),
-                AuthEvent::AuthInvalidated => removed.clone(),
-                AuthEvent::ScheduledAccess => idle.clone(),
-                AuthEvent::AuthNeeded => idle.clone(),
-                AuthEvent::AuthCancelled => idle.clone(),
-                AuthEvent::AuthUnsuccessful => idle.clone(),
-            }
-        }
-        AuthPhase::AuthWorking => {
-            match event.clone() {
-                AuthEvent::CheckAccess => idle.clone(),
-                AuthEvent::AuthCancelled => paused.clone(),
-                AuthEvent::AuthUnsuccessful => {
-                    let bm_match21_: AuthPhase = AuthPhase::AuthSignInFailed;
-                    let bm_match22_: AuthRequest = AuthRequest::NoAuthRequest;
-                    AuthPlan { phase: bm_match21_.clone(), request: bm_match22_.clone() }
-                }
-                AuthEvent::AuthNoticeBody => {
-                    let bm_match23_: AuthPhase = AuthPhase::AuthWorking;
-                    let bm_match24_: AuthRequest = AuthRequest::RevealAccessPanel;
-                    AuthPlan { phase: bm_match23_.clone(), request: bm_match24_.clone() }
-                }
-                AuthEvent::AuthVerified => recovered.clone(),
-                AuthEvent::AuthInvalidated => removed.clone(),
-                AuthEvent::ScheduledAccess => idle.clone(),
-                AuthEvent::AuthNeeded => idle.clone(),
-                AuthEvent::AuthNoticeAction => idle.clone(),
-                AuthEvent::AuthPanelAction => idle.clone(),
-            }
-        }
-        AuthPhase::AuthChecking => {
-            match event.clone() {
-                AuthEvent::AuthCancelled => paused.clone(),
-                AuthEvent::AuthUnsuccessful => {
-                    let bm_match26_: AuthPhase = AuthPhase::AuthStillUnavailable;
-                    let bm_match27_: AuthRequest = AuthRequest::NoAuthRequest;
-                    AuthPlan { phase: bm_match26_.clone(), request: bm_match27_.clone() }
-                }
-                AuthEvent::AuthNoticeBody => {
-                    let bm_match28_: AuthPhase = AuthPhase::AuthChecking;
-                    let bm_match29_: AuthRequest = AuthRequest::RevealAccessPanel;
-                    AuthPlan { phase: bm_match28_.clone(), request: bm_match29_.clone() }
-                }
-                AuthEvent::AuthVerified => recovered.clone(),
-                AuthEvent::AuthInvalidated => removed.clone(),
-                AuthEvent::ScheduledAccess => idle.clone(),
-                AuthEvent::AuthNeeded => idle.clone(),
-                AuthEvent::AuthNoticeAction => idle.clone(),
-                AuthEvent::AuthPanelAction => idle.clone(),
-                AuthEvent::CheckAccess => idle.clone(),
-            }
-        }
-        AuthPhase::AuthStillUnavailable => {
-            match event.clone() {
-                AuthEvent::AuthNoticeAction => {
-                    let bm_match31_: AuthRoute = route.clone();
-                    auth_action(bm_match31_.clone())
-                }
-                AuthEvent::AuthPanelAction => {
-                    let bm_match32_: AuthRoute = route.clone();
-                    auth_action(bm_match32_.clone())
-                }
-                AuthEvent::AuthNoticeBody => {
-                    let bm_match33_: AuthPhase = AuthPhase::AuthStillUnavailable;
-                    let bm_match34_: AuthRequest = AuthRequest::RevealAccessPanel;
-                    AuthPlan { phase: bm_match33_.clone(), request: bm_match34_.clone() }
-                }
-                AuthEvent::AuthVerified => recovered.clone(),
-                AuthEvent::AuthInvalidated => removed.clone(),
-                AuthEvent::ScheduledAccess => idle.clone(),
-                AuthEvent::AuthNeeded => idle.clone(),
-                AuthEvent::AuthCancelled => idle.clone(),
-                AuthEvent::AuthUnsuccessful => idle.clone(),
-                AuthEvent::CheckAccess => checking.clone(),
-            }
-        }
-        AuthPhase::AuthSignInFailed => {
-            match event.clone() {
-                AuthEvent::AuthNoticeAction => {
-                    let bm_match36_: AuthRoute = route.clone();
-                    auth_action(bm_match36_.clone())
-                }
-                AuthEvent::AuthPanelAction => {
-                    let bm_match37_: AuthRoute = route.clone();
-                    auth_action(bm_match37_.clone())
-                }
-                AuthEvent::AuthNoticeBody => {
-                    let bm_match38_: AuthPhase = AuthPhase::AuthSignInFailed;
-                    let bm_match39_: AuthRequest = AuthRequest::RevealAccessPanel;
-                    AuthPlan { phase: bm_match38_.clone(), request: bm_match39_.clone() }
-                }
-                AuthEvent::AuthVerified => recovered.clone(),
-                AuthEvent::AuthInvalidated => removed.clone(),
-                AuthEvent::ScheduledAccess => idle.clone(),
-                AuthEvent::AuthNeeded => idle.clone(),
-                AuthEvent::AuthCancelled => idle.clone(),
-                AuthEvent::AuthUnsuccessful => idle.clone(),
-                AuthEvent::CheckAccess => idle.clone(),
-            }
-        }
-    }
+    step_auth(phase.clone(), event.clone(), route.clone())
 }
 
-/// An entry point (dispatch.bm, line 5968): the platform calls it.
+/// An entry point (dispatch.bm, line 5972): the platform calls it.
 pub fn update_transition(phase: UpdatePhase, event: UpdateEvent, work: UpdateWork) -> UpdatePlan {
     let bm_match0_: UpdatePhase = phase.clone();
     let bm_match1_: UpdateRequest = UpdateRequest::NoUpdateRequest;
@@ -14514,12 +15200,12 @@ pub fn update_transition(phase: UpdatePhase, event: UpdateEvent, work: UpdateWor
     }
 }
 
-/// An entry point (dispatch.bm, line 6098): the platform calls it.
+/// An entry point (dispatch.bm, line 6102): the platform calls it.
 pub fn update_access(phase: UpdatePhase) -> UpdateAccess {
     access_for_phase(phase.clone())
 }
 
-/// An entry point (dispatch.bm, line 6120): the platform calls it.
+/// An entry point (dispatch.bm, line 6124): the platform calls it.
 pub fn admit_during_update(phase: UpdatePhase, operation: DispatchOperation) -> DispatchAdmission {
     let bm_match0_: UpdatePhase = phase.clone();
     let access: UpdateAccess = access_for_phase(bm_match0_.clone());
@@ -14555,7 +15241,7 @@ pub fn admit_during_update(phase: UpdatePhase, operation: DispatchOperation) -> 
     }
 }
 
-/// An entry point (dispatch.bm, line 6170): the platform calls it.
+/// An entry point (dispatch.bm, line 6174): the platform calls it.
 pub fn manual_lookup(phase: UpdatePhase) -> LookupAction {
     match phase.clone() {
         UpdatePhase::UpdateIdle => LookupAction::StartLookup,
@@ -14569,7 +15255,7 @@ pub fn manual_lookup(phase: UpdatePhase) -> LookupAction {
     }
 }
 
-/// An entry point (dispatch.bm, line 6183): the platform calls it.
+/// An entry point (dispatch.bm, line 6187): the platform calls it.
 pub fn lookup_result(phase: UpdatePhase, outcome: LookupOutcome) -> LookupResult {
     match phase.clone() {
         UpdatePhase::UpdateChecking => {
@@ -14588,7 +15274,7 @@ pub fn lookup_result(phase: UpdatePhase, outcome: LookupOutcome) -> LookupResult
     }
 }
 
-/// An entry point (dispatch.bm, line 6202): the platform calls it.
+/// An entry point (dispatch.bm, line 6206): the platform calls it.
 pub fn settings_sync_notice(attention: RepositoryAttention, access: SettingsAccess) -> SettingsSyncNotice {
     match access.clone() {
         SettingsAccess::AccessIssue { remote: _m1_remote, cause: _m1_cause, phase: _m1_phase } => {
@@ -14639,4 +15325,124 @@ pub fn settings_sync_notice(attention: RepositoryAttention, access: SettingsAcce
             }
         }
     }
+}
+
+/// An entry point (dispatch.bm, line 6238): the platform calls it.
+pub fn access_evidence_for_address(failed_at: AddressApproval, live: AddressApproval) -> AccessEvidenceDisposition {
+    match failed_at.clone() {
+        AddressApproval::NoApprovedAddress => AccessEvidenceDisposition::KeepAccessEvidence,
+        AddressApproval::ApprovedAddress { key: _m1_key } => {
+            match live.clone() {
+                AddressApproval::NoApprovedAddress => AccessEvidenceDisposition::KeepAccessEvidence,
+                AddressApproval::ApprovedAddress { key: _m2_key } => {
+                    let bm_match0_: AddressKey = _m1_key.clone();
+                    let bm_match1_: AddressKey = _m2_key.clone();
+                    let comparison: RouteComparison = compare_addresses(bm_match0_.clone(), bm_match1_.clone());
+                    match comparison.clone() {
+                        RouteComparison::UnchangedRoute => AccessEvidenceDisposition::KeepAccessEvidence,
+                        RouteComparison::ChangedRoute => AccessEvidenceDisposition::RetireAccessEvidence,
+                    }
+                }
+            }
+        }
+    }
+}
+
+/// An entry point (dispatch.bm, line 6284): the platform calls it.
+pub fn refused_push_checkpoint(reply: PushAuthenticationReply, output: PushOutputEvidence) -> RefusedPushCheckpoint {
+    decide_refused_push_checkpoint(reply.clone(), output.clone())
+}
+
+/// An entry point (dispatch.bm, line 6310): the platform calls it.
+pub fn remote_endpoint_relation(first: RemoteEndpoint, second: RemoteEndpoint) -> RouteComparison {
+    compare_remote_identity(first.clone(), second.clone())
+}
+
+/// An entry point (dispatch.bm, line 6444): the platform calls it.
+pub fn step_endpoint_recovery(state: EndpointRecovery, event: EndpointEvent) -> EndpointRecovery {
+    match event.clone() {
+        EndpointEvent::ObserveAddress { endpoint: _m1_endpoint } => {
+            let bm_match0_: EndpointRecovery = state.clone();
+            let bm_match1_: RemoteEndpoint = _m1_endpoint.clone();
+            observe_endpoint(bm_match0_.clone(), bm_match1_.clone())
+        }
+        EndpointEvent::ApproveEndpoint { endpoint: _m1_endpoint } => {
+            let bm_match2_: EndpointRecovery = state.clone();
+            let bm_match3_: RemoteEndpoint = _m1_endpoint.clone();
+            approve_endpoint(bm_match2_.clone(), bm_match3_.clone())
+        }
+        EndpointEvent::BeginOperation { endpoint: _m1_endpoint, operation: _m1_operation } => {
+            let bm_match4_: EndpointRecovery = state.clone();
+            let bm_match5_: RemoteEndpoint = _m1_endpoint.clone();
+            let bm_match6_: RemoteOperation = _m1_operation.clone();
+            start_endpoint_operation(bm_match4_.clone(), bm_match5_.clone(), bm_match6_.clone())
+        }
+        EndpointEvent::CompleteOperation { endpoint: _m1_endpoint, operation: _m1_operation, result: _m1_result } => {
+            let state_request2: EndpointRequest = state.request.clone();
+            match state_request2.clone() {
+                EndpointRequest::NoRequest => state.clone(),
+                EndpointRequest::InFlight { endpoint: _m2_endpoint, operation: _m2_operation } => {
+                    let bm_match7_: RemoteEndpoint = _m2_endpoint.clone();
+                    let bm_match8_: RemoteEndpoint = _m1_endpoint.clone();
+                    let result_for: RouteComparison = compare_remote_identity(bm_match7_.clone(), bm_match8_.clone());
+                    match result_for.clone() {
+                        RouteComparison::ChangedRoute => state.clone(),
+                        RouteComparison::UnchangedRoute => {
+                            let bm_match9_: RemoteOperation = _m2_operation.clone();
+                            let bm_match10_: RemoteOperation = _m1_operation.clone();
+                            let compare_remote_operation_result2: RouteComparison = compare_remote_operation(bm_match9_.clone(), bm_match10_.clone());
+                            match compare_remote_operation_result2.clone() {
+                                RouteComparison::UnchangedRoute => {
+                                    let bm_match11_: EndpointRecovery = state.clone();
+                                    let bm_match12_: RemoteEndpoint = _m1_endpoint.clone();
+                                    let bm_match13_: RemoteOperation = _m1_operation.clone();
+                                    let bm_match14_: EndpointResult = _m1_result.clone();
+                                    finish_endpoint_operation(bm_match11_.clone(), bm_match12_.clone(), bm_match13_.clone(), bm_match14_.clone())
+                                }
+                                RouteComparison::ChangedRoute => state.clone(),
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+/// An entry point (dispatch.bm, line 6496): the platform calls it.
+pub fn endpoint_recovery_invariant(state: EndpointRecovery) -> EndpointInvariant {
+    let bm_match0_: RemoteEndpoint = state.live.clone();
+    let bm_match1_: RemoteEndpoint = state.approved.clone();
+    let approval: RouteComparison = compare_remote_identity(bm_match0_.clone(), bm_match1_.clone());
+    let state_readiness3: EndpointReadiness = state.readiness.clone();
+    match state_readiness3.clone() {
+        EndpointReadiness::NeedsReview => {
+            let bm_match2_: EndpointRecovery = state.clone();
+            let bm_match3_: RouteComparison = approval.clone();
+            require_review_state(bm_match2_.clone(), bm_match3_.clone())
+        }
+        EndpointReadiness::ReadyForSync => {
+            match approval.clone() {
+                RouteComparison::ChangedRoute => EndpointInvariant::InvalidEndpointState,
+                RouteComparison::UnchangedRoute => {
+                    let bm_match4_: EndpointIncident = state.incidents.read.clone();
+                    let bm_match5_: RemoteEndpoint = state.live.clone();
+                    let incident_belongs_to_endpoint_result: EndpointInvariant = incident_belongs_to_endpoint(bm_match4_.clone(), bm_match5_.clone());
+                    match incident_belongs_to_endpoint_result.clone() {
+                        EndpointInvariant::InvalidEndpointState => EndpointInvariant::InvalidEndpointState,
+                        EndpointInvariant::ValidEndpointState => {
+                            let bm_match6_: EndpointIncident = state.incidents.write.clone();
+                            let bm_match7_: RemoteEndpoint = state.live.clone();
+                            incident_belongs_to_endpoint(bm_match6_.clone(), bm_match7_.clone())
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+/// An entry point (dispatch.bm, line 6513): the platform calls it.
+pub fn initial_endpoint_recovery() -> EndpointRecovery {
+    EndpointRecovery::clone(&ENDPOINT_RECOVERY_START)
 }

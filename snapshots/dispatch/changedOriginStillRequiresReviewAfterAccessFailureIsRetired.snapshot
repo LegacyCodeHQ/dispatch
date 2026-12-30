@@ -1,0 +1,3 @@
+test changedOriginStillRequiresReviewAfterAccessFailureIsRetired
+  recoverRemote("origin", approvedAddress(key = "https-origin"), foundDestination(name = "origin", key = "ssh-origin"))
+  returns reviewAddress

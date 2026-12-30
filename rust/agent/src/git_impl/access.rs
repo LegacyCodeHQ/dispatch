@@ -36,6 +36,7 @@ struct Failure {
     remote: Remote,
     write: bool,
     cause: AccessCause,
+    endpoint: Option<RemoteEndpoint>,
     fresh: bool,
 }
 
@@ -58,6 +59,7 @@ impl AccessLedger {
         write: bool,
         ok: bool,
         cause: Option<AccessCause>,
+        endpoint: Option<RemoteEndpoint>,
     ) {
         if !ok && cause.is_none() {
             return;
@@ -69,6 +71,7 @@ impl AccessLedger {
                 remote: remote.clone(),
                 write,
                 cause,
+                endpoint,
                 fresh: true,
             });
         }
@@ -119,7 +122,32 @@ impl AccessLedger {
 }
 
 impl GitImpl {
-    pub(crate) fn access_issues(&self, config: &Configuration) -> Vec<AccessIssue> {
+    fn retire_changed_access(&mut self) {
+        let mut observed = std::collections::HashMap::new();
+        let mut retired_writes = Vec::new();
+        self.access.borrow_mut().failures.retain(|failure| {
+            let path = &failure.path;
+            let remote = &failure.remote;
+            let live = observed.entry((path.clone(), remote.clone()))
+                .or_insert_with(|| self.remote_endpoint(&path.0, remote));
+            match (&failure.endpoint, live.as_ref()) {
+                (Some(failed_at), Some(current))
+                    if remote_endpoint_relation(failed_at.clone(), current.clone()) == RouteComparison::ChangedRoute => {}
+                _ => return true,
+            }
+            crate::platform_log::record("access.evidence result=retired_changed_address");
+            if failure.write {
+                retired_writes.push((path.clone(), remote.clone()));
+            }
+            false
+        });
+        for endpoint in retired_writes {
+            self.failed_push.remove(&endpoint);
+        }
+    }
+
+    pub(crate) fn access_issues(&mut self, config: &Configuration) -> Vec<AccessIssue> {
+        self.retire_changed_access();
         let mut issues = self.access.borrow().issues();
         // A settings edit can publish without running a new Git batch.
         issues.retain_mut(|issue| {
@@ -136,6 +164,7 @@ impl GitImpl {
     }
 
     pub(crate) fn begin_access(&mut self, config: &Configuration, work: &Work) {
+        self.retire_changed_access();
         // Only accept explicit, user-owned bindings. Repository-local Git
         // config, remote URLs and account names cannot link unrelated projects.
         let bindings: Vec<(String, String, String)> = Command::new(&self.git)

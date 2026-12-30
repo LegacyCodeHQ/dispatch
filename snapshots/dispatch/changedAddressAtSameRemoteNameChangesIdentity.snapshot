@@ -1,0 +1,3 @@
+test changedAddressAtSameRemoteNameChangesIdentity
+  remoteEndpointRelation((name = "origin", address = "https-address"), (name = "origin", address = "ssh-address"))
+  returns changedRoute

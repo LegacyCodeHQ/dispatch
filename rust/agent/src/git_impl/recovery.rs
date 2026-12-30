@@ -294,6 +294,12 @@ impl GitImpl {
         Some(result)
     }
 
+    pub(super) fn clear_refused_push_checkpoint(&mut self, key: &Key) {
+        if let Some(journal) = &mut self.journal {
+            journal.work.pushes.remove(key);
+        }
+    }
+
     pub(super) fn resolve(&mut self, key: Key) {
         if let Some(j) = &mut self.journal { j.resolved.insert(key); }
     }

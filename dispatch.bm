@@ -5816,7 +5816,7 @@ fn authAction(route: AuthRoute): AuthPlan {
   }
 }
 
-entry fn authTransition(phase: AuthPhase, event: AuthEvent, route: AuthRoute): AuthPlan {
+fn stepAuth(phase: AuthPhase, event: AuthEvent, route: AuthRoute): AuthPlan {
   let idle: AuthPlan = (phase = phase, request = noAuthRequest)
   let paused: AuthPlan = (phase = authPaused, request = noAuthRequest)
   let checking: AuthPlan = match route {
@@ -5899,6 +5899,10 @@ entry fn authTransition(phase: AuthPhase, event: AuthEvent, route: AuthRoute): A
       checkAccess => idle
     }
   }
+}
+
+entry fn authTransition(phase: AuthPhase, event: AuthEvent, route: AuthRoute): AuthPlan {
+  return stepAuth(phase, event, route)
 }
 
 test terminalAccessCheckIsSilent {
@@ -6227,4 +6231,345 @@ test settingsShowBranchWarningWithoutAnAccessIssue {
 
 test healthySettingsHaveNoSyncNotice {
   settingsSyncNotice(noIssues, noAccessIssue)
+}
+
+type AccessEvidenceDisposition: keepAccessEvidence | retireAccessEvidence
+
+entry fn accessEvidenceForAddress(failedAt: AddressApproval, live: AddressApproval): AccessEvidenceDisposition {
+  return match failedAt {
+    noApprovedAddress => keepAccessEvidence
+    approvedAddress => match live {
+      noApprovedAddress => keepAccessEvidence
+      approvedAddress => {
+        let comparison: RouteComparison = compareAddresses(failedAt.key, live.key)
+        match comparison {
+          unchangedRoute => keepAccessEvidence
+          changedRoute => retireAccessEvidence
+        }
+      }
+    }
+  }
+}
+
+test switchingFromHttpsToSshRetiresTheOldAccessFailure {
+  accessEvidenceForAddress(approvedAddress(key = "https-origin"), approvedAddress(key = "ssh-origin"))
+}
+
+test checkingTheSameAddressKeepsTheAccessFailure {
+  accessEvidenceForAddress(approvedAddress(key = "https-origin"), approvedAddress(key = "https-origin"))
+}
+
+test anUnreadableAddressDoesNotClearAccessEvidence {
+  accessEvidenceForAddress(approvedAddress(key = "https-origin"), noApprovedAddress)
+}
+
+test changedOriginStillRequiresReviewAfterAccessFailureIsRetired {
+  recoverRemote("origin", approvedAddress(key = "https-origin"), foundDestination(name = "origin", key = "ssh-origin"))
+}
+
+type PushAuthenticationReply: noRecordedRefusal | confirmedAccessRefusal
+type PushOutputEvidence: noPushOutput | hasPushOutput
+type RefusedPushCheckpoint: retainPushCheckpoint | clearRefusedPushCheckpoint
+
+fn decideRefusedPushCheckpoint(reply: PushAuthenticationReply, output: PushOutputEvidence): RefusedPushCheckpoint {
+  return match reply {
+    noRecordedRefusal => retainPushCheckpoint
+    confirmedAccessRefusal => match output {
+      noPushOutput => clearRefusedPushCheckpoint
+      hasPushOutput => retainPushCheckpoint
+    }
+  }
+}
+
+entry fn refusedPushCheckpoint(reply: PushAuthenticationReply, output: PushOutputEvidence): RefusedPushCheckpoint {
+  return decideRefusedPushCheckpoint(reply, output)
+}
+
+test authenticationRefusalWithoutPushOutputClearsTheCheckpoint {
+  refusedPushCheckpoint(confirmedAccessRefusal, noPushOutput)
+}
+
+test uncertainDeliveryAfterAuthenticationFailureKeepsTheCheckpoint {
+  refusedPushCheckpoint(confirmedAccessRefusal, hasPushOutput)
+}
+
+test interruptedPushWithoutRefusalKeepsTheCheckpoint {
+  refusedPushCheckpoint(noRecordedRefusal, noPushOutput)
+}
+
+type RemoteEndpoint: (name: Remote, address: AddressKey)
+
+fn compareRemoteIdentity(first: RemoteEndpoint, second: RemoteEndpoint): RouteComparison {
+  let alias: RouteComparison = compareRemotes(first.name, second.name)
+  return match alias {
+    changedRoute => changedRoute
+    unchangedRoute => compareAddresses(first.address, second.address)
+  }
+}
+
+entry fn remoteEndpointRelation(first: RemoteEndpoint, second: RemoteEndpoint): RouteComparison {
+  return compareRemoteIdentity(first, second)
+}
+
+type RemoteOperation: readRemote | writeRemote
+op RemoteOperation: ==
+fn compareRemoteOperation(first: RemoteOperation, second: RemoteOperation): RouteComparison {
+  return match first {
+    readRemote => if second == readRemote { unchangedRoute } else { changedRoute }
+    writeRemote => if second == writeRemote { unchangedRoute } else { changedRoute }
+  }
+}
+
+type EndpointIncident: noIncident | incident(endpoint: RemoteEndpoint, operation: RemoteOperation, phase: AuthPhase)
+type EndpointIncidents: (read: EndpointIncident, write: EndpointIncident)
+let noEndpointIncidents: EndpointIncidents = (read = noIncident, write = noIncident)
+
+type EndpointRequest: noRequest | inFlight(endpoint: RemoteEndpoint, operation: RemoteOperation)
+type EndpointCheckpoint: noCheckpoint | checkpoint(endpoint: RemoteEndpoint)
+type EndpointReadiness: needsReview | readyForSync
+type EndpointVerdict: unverified | verifiedRead | verifiedWrite | ignoredOldReply | ignoredAfterApproval
+type EndpointRecovery: (live: RemoteEndpoint, approved: RemoteEndpoint, readiness: EndpointReadiness, incidents: EndpointIncidents, request: EndpointRequest, checkpoint: EndpointCheckpoint, verdict: EndpointVerdict)
+type EndpointResult: succeeded | refused(output: PushOutputEvidence) | uncertain
+type EndpointEvent: observeAddress(endpoint: RemoteEndpoint) | approveEndpoint(endpoint: RemoteEndpoint) | beginOperation(endpoint: RemoteEndpoint, operation: RemoteOperation) | completeOperation(endpoint: RemoteEndpoint, operation: RemoteOperation, result: EndpointResult)
+
+fn observeEndpoint(state: EndpointRecovery, endpoint: RemoteEndpoint): EndpointRecovery {
+  let relation: RouteComparison = compareRemoteIdentity(state.live, endpoint)
+  return match relation {
+    unchangedRoute => state
+    changedRoute => {
+      let approved: RouteComparison = compareRemoteIdentity(state.approved, endpoint)
+      let readiness: EndpointReadiness = match approved {
+        unchangedRoute => readyForSync
+        changedRoute => needsReview
+      }
+      (live = endpoint, approved = state.approved, readiness = readiness, incidents = noEndpointIncidents, request = state.request, checkpoint = state.checkpoint, verdict = unverified)
+    }
+  }
+}
+
+fn approveEndpoint(state: EndpointRecovery, endpoint: RemoteEndpoint): EndpointRecovery {
+  let relation: RouteComparison = compareRemoteIdentity(state.live, endpoint)
+  return match relation {
+    changedRoute => state
+    unchangedRoute => (live = state.live, approved = endpoint, readiness = readyForSync, incidents = state.incidents, request = state.request, checkpoint = state.checkpoint, verdict = state.verdict)
+  }
+}
+
+fn startEndpointOperation(state: EndpointRecovery, endpoint: RemoteEndpoint, operation: RemoteOperation): EndpointRecovery {
+  let destination: RouteComparison = compareRemoteIdentity(state.live, endpoint)
+  return match state.readiness {
+    needsReview => state
+    readyForSync => match destination {
+      changedRoute => state
+      unchangedRoute => match state.request {
+        inFlight => state
+        noRequest => match operation {
+          readRemote => (live = state.live, approved = state.approved, readiness = state.readiness, incidents = state.incidents, request = inFlight(endpoint = endpoint, operation = operation), checkpoint = state.checkpoint, verdict = state.verdict)
+          writeRemote => match state.checkpoint {
+            checkpoint => state
+            noCheckpoint => (live = state.live, approved = state.approved, readiness = state.readiness, incidents = state.incidents, request = inFlight(endpoint = endpoint, operation = operation), checkpoint = checkpoint(endpoint = endpoint), verdict = state.verdict)
+          }
+        }
+      }
+    }
+  }
+}
+
+fn checkpointAfterEndpointResult(current: EndpointCheckpoint, operation: RemoteOperation, result: EndpointResult): EndpointCheckpoint {
+  return match operation {
+    readRemote => current
+    writeRemote => match result {
+      succeeded => noCheckpoint
+      uncertain => current
+      refused => {
+        let action: RefusedPushCheckpoint = decideRefusedPushCheckpoint(confirmedAccessRefusal, result.output)
+        match action {
+          clearRefusedPushCheckpoint => noCheckpoint
+          retainPushCheckpoint => current
+        }
+      }
+    }
+  }
+}
+
+fn endpointRefusalPhase(current: EndpointIncident, operation: RemoteOperation): AuthPhase {
+  let action: AuthPlan = match current {
+    noIncident => stepAuth(authReady, authNeeded, terminalRequired)
+    incident => match compareRemoteOperation(current.operation, operation) {
+      changedRoute => stepAuth(authReady, authNeeded, terminalRequired)
+      unchangedRoute => {
+        let checking: AuthPlan = stepAuth(current.phase, checkAccess, terminalRequired)
+        stepAuth(checking.phase, authUnsuccessful, terminalRequired)
+      }
+    }
+  }
+  return action.phase
+}
+
+fn incidentAfterEndpointResult(existing: EndpointIncident, endpoint: RemoteEndpoint, operation: RemoteOperation, result: EndpointResult): EndpointIncident {
+  return match result {
+    succeeded => noIncident
+    uncertain => existing
+    refused => incident(endpoint = endpoint, operation = operation, phase = endpointRefusalPhase(existing, operation))
+  }
+}
+
+fn finishEndpointOperation(state: EndpointRecovery, endpoint: RemoteEndpoint, operation: RemoteOperation, result: EndpointResult): EndpointRecovery {
+  let nextCheckpoint: EndpointCheckpoint = checkpointAfterEndpointResult(state.checkpoint, operation, result)
+  let current: RouteComparison = compareRemoteIdentity(state.live, endpoint)
+  let nextIncidents: EndpointIncidents = match current {
+    changedRoute => state.incidents
+    unchangedRoute => match operation {
+      readRemote => (read = incidentAfterEndpointResult(state.incidents.read, endpoint, operation, result), write = state.incidents.write)
+      writeRemote => (read = state.incidents.read, write = incidentAfterEndpointResult(state.incidents.write, endpoint, operation, result))
+    }
+  }
+  let nextVerdict: EndpointVerdict = match current {
+    changedRoute => match state.readiness {
+      needsReview => ignoredOldReply
+      readyForSync => ignoredAfterApproval
+    }
+    unchangedRoute => match result {
+      refused => unverified
+      uncertain => unverified
+      succeeded => match operation {
+        readRemote => verifiedRead
+        writeRemote => verifiedWrite
+      }
+    }
+  }
+  return (live = state.live, approved = state.approved, readiness = state.readiness, incidents = nextIncidents, request = noRequest, checkpoint = nextCheckpoint, verdict = nextVerdict)
+}
+
+entry fn stepEndpointRecovery(state: EndpointRecovery, event: EndpointEvent): EndpointRecovery {
+  return match event {
+    observeAddress => observeEndpoint(state, event.endpoint)
+    approveEndpoint => approveEndpoint(state, event.endpoint)
+    beginOperation => startEndpointOperation(state, event.endpoint, event.operation)
+    completeOperation => match state.request {
+      noRequest => state
+      inFlight => {
+        let resultFor: RouteComparison = compareRemoteIdentity(state.request.endpoint, event.endpoint)
+        match resultFor {
+          changedRoute => state
+          unchangedRoute => match compareRemoteOperation(state.request.operation, event.operation) {
+            unchangedRoute => finishEndpointOperation(state, event.endpoint, event.operation, event.result)
+            changedRoute => state
+          }
+        }
+      }
+    }
+  }
+}
+
+type EndpointInvariant: validEndpointState | invalidEndpointState
+
+fn incidentBelongsToEndpoint(incident: EndpointIncident, endpoint: RemoteEndpoint): EndpointInvariant {
+  return match incident {
+    noIncident => validEndpointState
+    incident => match compareRemoteIdentity(incident.endpoint, endpoint) {
+      unchangedRoute => validEndpointState
+      changedRoute => invalidEndpointState
+    }
+  }
+}
+
+fn requireReviewState(state: EndpointRecovery, approval: RouteComparison): EndpointInvariant {
+  return match state.incidents.read {
+    incident => invalidEndpointState
+    noIncident => match state.incidents.write {
+      incident => invalidEndpointState
+      noIncident => match approval {
+        unchangedRoute => invalidEndpointState
+        changedRoute => match state.verdict {
+          unverified => validEndpointState
+          ignoredOldReply => validEndpointState
+          ignoredAfterApproval => invalidEndpointState
+          verifiedRead => invalidEndpointState
+          verifiedWrite => invalidEndpointState
+        }
+      }
+    }
+  }
+}
+
+entry fn endpointRecoveryInvariant(state: EndpointRecovery): EndpointInvariant {
+  let approval: RouteComparison = compareRemoteIdentity(state.live, state.approved)
+  return match state.readiness {
+    needsReview => requireReviewState(state, approval)
+    readyForSync => match approval {
+      changedRoute => invalidEndpointState
+      unchangedRoute => match incidentBelongsToEndpoint(state.incidents.read, state.live) {
+        invalidEndpointState => invalidEndpointState
+        validEndpointState => incidentBelongsToEndpoint(state.incidents.write, state.live)
+      }
+    }
+  }
+}
+
+let httpsEndpoint: RemoteEndpoint = (name = "origin", address = "https-address")
+let endpointRecoveryStart: EndpointRecovery = (live = httpsEndpoint, approved = httpsEndpoint, readiness = readyForSync, incidents = noEndpointIncidents, request = noRequest, checkpoint = noCheckpoint, verdict = unverified)
+
+entry fn initialEndpointRecovery(): EndpointRecovery {
+  return endpointRecoveryStart
+}
+
+test startHttpsRead {
+  stepEndpointRecovery(endpointRecoveryStart, beginOperation(endpoint = httpsEndpoint, operation = readRemote))
+}
+
+test startHttpsWrite {
+  stepEndpointRecovery(endpointRecoveryStart, beginOperation(endpoint = httpsEndpoint, operation = writeRemote))
+}
+
+test refuseHttpsRead {
+  stepEndpointRecovery(endpointRecoveryStart, completeOperation(endpoint = httpsEndpoint, operation = readRemote, result = refused(output = noPushOutput)))
+}
+
+test refuseHttpsWrite {
+  stepEndpointRecovery(endpointRecoveryStart, completeOperation(endpoint = httpsEndpoint, operation = writeRemote, result = refused(output = noPushOutput)))
+}
+
+test ambiguousHttpsWrite {
+  stepEndpointRecovery(endpointRecoveryStart, completeOperation(endpoint = httpsEndpoint, operation = writeRemote, result = refused(output = hasPushOutput)))
+}
+
+test switchOriginToSsh {
+  stepEndpointRecovery(endpointRecoveryStart, observeAddress(endpoint = (name = "origin", address = "ssh-address")))
+}
+
+test approveOriginSsh {
+  stepEndpointRecovery(endpointRecoveryStart, approveEndpoint(endpoint = (name = "origin", address = "ssh-address")))
+}
+
+test startSshRead {
+  stepEndpointRecovery(endpointRecoveryStart, beginOperation(endpoint = (name = "origin", address = "ssh-address"), operation = readRemote))
+}
+
+test startSshWrite {
+  stepEndpointRecovery(endpointRecoveryStart, beginOperation(endpoint = (name = "origin", address = "ssh-address"), operation = writeRemote))
+}
+
+test acceptSshRead {
+  stepEndpointRecovery(endpointRecoveryStart, completeOperation(endpoint = (name = "origin", address = "ssh-address"), operation = readRemote, result = succeeded))
+}
+
+test acceptSshWrite {
+  stepEndpointRecovery(endpointRecoveryStart, completeOperation(endpoint = (name = "origin", address = "ssh-address"), operation = writeRemote, result = succeeded))
+}
+
+test refuseSshWrite {
+  stepEndpointRecovery(endpointRecoveryStart, completeOperation(endpoint = (name = "origin", address = "ssh-address"), operation = writeRemote, result = refused(output = noPushOutput)))
+}
+
+test acceptHttpsWrite {
+  stepEndpointRecovery(endpointRecoveryStart, completeOperation(endpoint = httpsEndpoint, operation = writeRemote, result = succeeded))
+}
+
+test changedAddressAtSameRemoteNameChangesIdentity {
+  remoteEndpointRelation(httpsEndpoint, (name = "origin", address = "ssh-address"))
+}
+
+test differentRemoteNamesAtTheSameAddressChangeIdentity {
+  remoteEndpointRelation((name = "origin", address = "ssh-address"), (name = "upstream", address = "ssh-address"))
 }

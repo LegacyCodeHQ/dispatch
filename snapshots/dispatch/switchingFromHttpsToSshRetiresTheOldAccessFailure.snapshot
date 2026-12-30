@@ -1,0 +1,3 @@
+test switchingFromHttpsToSshRetiresTheOldAccessFailure
+  accessEvidenceForAddress(approvedAddress(key = "https-origin"), approvedAddress(key = "ssh-origin"))
+  returns retireAccessEvidence

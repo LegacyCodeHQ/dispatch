@@ -16,7 +16,7 @@ pub struct Incident {
     pub phase: AuthPhase,
     pub targets: Vec<Key>,
     periods: Vec<Option<String>>,
-    address: Option<dispatch::AddressKey>,
+    endpoint: Option<dispatch::RemoteEndpoint>,
     write: bool,
     posted: bool,
 }
@@ -90,11 +90,11 @@ impl Worker {
                 .iter()
                 .map(|k| self.work.notification_periods.get(k).cloned())
                 .collect();
-            let address = self
+            let endpoint = self
                 .work
                 .approved
                 .get(&(path.clone(), remote.clone()))
-                .map(|v| v.0.clone());
+                .map(|v| dispatch::RemoteEndpoint { name: remote.clone(), address: v.0.clone() });
             if next.iter().any(|i: &Incident| {
                 i.targets == targets
                     && i.write == issue.write
@@ -108,7 +108,7 @@ impl Worker {
                     && i.write == issue.write
                     && i.targets == targets
                     && i.periods == periods
-                    && i.address == address
+                    && i.endpoint == endpoint
             }) {
                 old.remove(index)
             } else {
@@ -120,7 +120,7 @@ impl Worker {
                     remote: remote.clone(),
                     targets,
                     periods,
-                    address,
+                    endpoint,
                     route,
                     phase: AuthPhase::AuthReady,
                     write: issue.write,
@@ -167,9 +167,9 @@ impl Worker {
         }
         let path = incident.path.clone();
         let remote = incident.remote.clone();
-        if incident.address.is_some()
-            && self.git.address_pair(&path.0, &remote.0).map(|a| a.0) != incident.address
-        {
+        if incident.endpoint.as_ref().is_some_and(|endpoint| {
+            !self.git.endpoint_is_current(&path.0, endpoint)
+        }) {
             crate::platform_log::record("access.check result=address_changed");
             self.publish();
             return;
@@ -189,6 +189,7 @@ impl Worker {
         let targets = incident.targets.clone();
         let mut original = incident.clone();
         let write = incident.write;
+        let checked_endpoint = incident.endpoint.clone();
         self.publish();
         let interactive = request == AuthRequest::StartProvider;
         let online = self.network == Some(Network::Online);
@@ -230,6 +231,14 @@ impl Worker {
         crate::platform_log::record(&format!(
             "access.check finished result={result:?} attempted_write_retry={}", retried.is_some(),
         ));
+        if checked_endpoint.as_ref().is_some_and(|endpoint| {
+            !self.git.endpoint_is_current(&path.0, endpoint)
+        }) {
+            crate::platform_log::record("access.check result=address_changed_during_check");
+            self.inspect_addresses();
+            self.publish();
+            return;
+        }
         // A guarded push publishes its own snapshot and may already have
         // retired this incident. Keep the original plan for the remaining rows.
         if original.step(result) == AuthRequest::ClearAndSync {

@@ -1,0 +1,3 @@
+test interruptedPushWithoutRefusalKeepsTheCheckpoint
+  refusedPushCheckpoint(noRecordedRefusal, noPushOutput)
+  returns retainPushCheckpoint

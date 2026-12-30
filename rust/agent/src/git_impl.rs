@@ -174,6 +174,9 @@ impl GitImpl {
             crate::platform_log::record(&format!("git.transport operation={operation} result=cancelled"));
             return None;
         }
+        // Capture the destination before invoking Git. A URL edit during a
+        // request must not attach the old response to the replacement.
+        let endpoint = self.remote_endpoint(dir, remote);
         let mut cmd = self.command_mode(dir, args,interactive);
         if interactive {
             cmd.env("GCM_INTERACTIVE","true");
@@ -231,7 +234,7 @@ impl GitImpl {
                 o.status.code(), start.elapsed().as_millis(),
             ));
         }
-        self.access.borrow_mut().observe(dir, remote, args.first() == Some(&"push"), o.status.success(), cause);
+        self.access.borrow_mut().observe(dir, remote, args.first() == Some(&"push"), o.status.success(), cause, endpoint);
         Some(Run {
             ok: o.status.success(),
             stdout: String::from_utf8_lossy(&o.stdout).into_owned(),
@@ -458,8 +461,21 @@ impl dispatch::Git for GitImpl {
                 if r.stdout.lines().any(|l| l.starts_with('=')) { PushOutcome::NothingToPush } else { PushOutcome::Pushed }
             }
             Some(r) => {
-                if access_cause(&r.stderr).is_some() {
+                let reply = if access_cause(&r.stderr).is_some() {
                     self.failed_push.insert((path.clone(),remote.clone()),branch.clone());
+                    dispatch::PushAuthenticationReply::ConfirmedAccessRefusal
+                } else {
+                    dispatch::PushAuthenticationReply::NoRecordedRefusal
+                };
+                let output = if r.stdout.trim().is_empty() {
+                    dispatch::PushOutputEvidence::NoPushOutput
+                } else {
+                    dispatch::PushOutputEvidence::HasPushOutput
+                };
+                if dispatch::refused_push_checkpoint(reply, output)
+                    == dispatch::RefusedPushCheckpoint::ClearRefusedPushCheckpoint
+                {
+                    self.clear_refused_push_checkpoint(&key);
                 }
                 if r.stdout.lines().any(|l| l.starts_with('!')) || r.stderr.contains("[rejected]") {
                     PushOutcome::Rejected
@@ -753,20 +769,20 @@ mod access_flow {
             row("notes","release","origin",Direction::PullOnly),
             row("website","main","publish",Direction::PushAndPull),
         ]);
-        ledger.observe("notes", &origin, true, false, Some(AccessCause::DeniedRemote));
+        ledger.observe("notes", &origin, true, false, Some(AccessCause::DeniedRemote), None);
         assert!(ledger.blocked(&path, &Branch("main".into())));
         assert!(!ledger.blocked(&path, &Branch("release".into())));
         assert!(!ledger.blocked(&RepositoryPath("website".into()), &Branch("main".into())));
-        ledger.observe("notes", &origin, false, true, None);
+        ledger.observe("notes", &origin, false, true, None, None);
         assert_eq!(ledger.issues()[0].affected.0.len(), 1);
-        ledger.observe("notes", &origin, true, true, None);
+        ledger.observe("notes", &origin, true, true, None, None);
         assert!(ledger.issues().is_empty());
-        ledger.observe("notes", &origin, true, false, Some(AccessCause::ExpiredCredential));
+        ledger.observe("notes", &origin, true, false, Some(AccessCause::ExpiredCredential), None);
         assert_eq!(ledger.issues()[0].affected.0.len(), 2);
         assert!(ledger.blocked(&RepositoryPath("website".into()), &Branch("main".into())));
-        ledger.observe("notes", &origin, true, false, None);
+        ledger.observe("notes", &origin, true, false, None, None);
         assert!(!ledger.issues().is_empty());
-        ledger.observe("notes", &origin, true, true, None);
+        ledger.observe("notes", &origin, true, true, None, None);
         assert!(ledger.issues().is_empty());
     }
 }
