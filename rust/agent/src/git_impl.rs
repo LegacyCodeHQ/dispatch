@@ -169,20 +169,40 @@ impl GitImpl {
 
     fn transport(&self,dir:&str,remote:&Remote,args:&[&str],interactive:bool)->Option<Run>{
         let stopped = || self.cancel.as_ref().is_some_and(|flag| flag.load(std::sync::atomic::Ordering::Acquire));
-        if stopped() { return None; }
+        let operation = network_operation(args.first().copied());
+        if stopped() {
+            crate::platform_log::record(&format!("git.transport operation={operation} result=cancelled"));
+            return None;
+        }
         let mut cmd = self.command_mode(dir, args,interactive);
         if interactive {
             cmd.env("GCM_INTERACTIVE","true");
         }
         #[cfg(unix)]
         std::os::unix::process::CommandExt::process_group(&mut cmd, 0);
-        let mut child = cmd.stdout(Stdio::piped()).stderr(Stdio::piped()).spawn().ok()?;
+        let mut child = match cmd.stdout(Stdio::piped()).stderr(Stdio::piped()).spawn() {
+            Ok(child) => child,
+            Err(error) => {
+                crate::platform_log::record(&format!(
+                    "git.transport operation={operation} result=spawn_failed kind={:?}", error.kind()
+                ));
+                return None;
+            }
+        };
         let start = Instant::now();
         loop {
             match child.try_wait() {
                 Ok(Some(_)) => break,
                 Ok(None) if !stopped() && start.elapsed() < NETWORK_TIMEOUT => std::thread::sleep(Duration::from_millis(50)),
-                _ => {
+                result => {
+                    let reason = if result.is_err() {
+                        "wait_failed"
+                    } else if stopped() {
+                        "cancelled"
+                    } else {
+                        "timeout"
+                    };
+                    crate::platform_log::record(&format!("git.transport operation={operation} result={reason}"));
                     #[cfg(unix)]
                     if matches!(child.try_wait(), Ok(None)) {
                         let _ = Command::new("/bin/kill").args(["-TERM", "--", &format!("-{}", child.id())]).status();
@@ -193,9 +213,24 @@ impl GitImpl {
                 }
             }
         }
-        let o = child.wait_with_output().ok()?;
+        let o = match child.wait_with_output() {
+            Ok(output) => output,
+            Err(error) => {
+                crate::platform_log::record(&format!(
+                    "git.transport operation={operation} result=output_failed kind={:?}", error.kind()
+                ));
+                return None;
+            }
+        };
         let stderr = String::from_utf8_lossy(&o.stderr).into_owned();
         let cause = if o.status.success() { None } else { access_cause(&stderr) };
+        if !o.status.success() || operation == "access_read" {
+            let result = if o.status.success() { "ok" } else { transport_failure(&stderr, cause.as_ref()) };
+            crate::platform_log::record(&format!(
+                "git.transport operation={operation} result={result} exit_code={:?} elapsed_ms={}",
+                o.status.code(), start.elapsed().as_millis(),
+            ));
+        }
         self.access.borrow_mut().observe(dir, remote, args.first() == Some(&"push"), o.status.success(), cause);
         Some(Run {
             ok: o.status.success(),
@@ -616,6 +651,52 @@ mod access_cases {
 }
 
 /// Only classify the transport diagnostic. Never retain its message, URL or account.
+// These labels are deliberately independent of repository paths, remote URLs and raw stderr.
+fn network_operation(command: Option<&str>) -> &'static str {
+    match command {
+        Some("ls-remote") => "access_read",
+        Some("fetch") => "fetch",
+        Some("push") => "push",
+        _ => "other",
+    }
+}
+
+fn transport_failure(stderr: &str, cause: Option<&dispatch::AccessCause>) -> &'static str {
+    use dispatch::AccessCause::*;
+    match cause {
+        Some(MissingCredentials) => return "missing_credentials",
+        Some(FailedAuthentication) => return "authentication_failed",
+        Some(ExpiredCredential) => return "expired_credential",
+        Some(DeniedRemote) => return "remote_denied",
+        None => {}
+    }
+    let stderr = stderr.to_ascii_lowercase();
+    if stderr.contains("host key verification failed") {
+        "ssh_host_key_verification_failed"
+    } else if stderr.contains("could not resolve host") || stderr.contains("could not resolve hostname") {
+        "name_resolution_failed"
+    } else if stderr.contains("connection refused") {
+        "connection_refused"
+    } else if stderr.contains("connection timed out") || stderr.contains("operation timed out") {
+        "connection_timed_out"
+    } else {
+        "command_failed"
+    }
+}
+
+#[test]
+fn transport_logs_classify_without_copying_remote_diagnostics() {
+    for (diagnostic, expected) in [
+        ("git@private.example: Permission denied (publickey).", "authentication_failed"),
+        ("Host key verification failed.", "ssh_host_key_verification_failed"),
+        ("ssh: Could not resolve hostname private.example: Unknown host", "name_resolution_failed"),
+        ("fatal: unable to access 'https://user:secret@private.example/repo': Failed to connect", "command_failed"),
+    ] {
+        assert_eq!(transport_failure(diagnostic, access_cause(diagnostic).as_ref()), expected);
+    }
+    assert_eq!(network_operation(Some("ls-remote")), "access_read");
+}
+
 fn access_cause(stderr: &str) -> Option<dispatch::AccessCause> {
     use dispatch::AccessCause::*;
     let mut cause = None;

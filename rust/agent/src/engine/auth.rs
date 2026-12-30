@@ -153,6 +153,7 @@ impl Worker {
         }
         self.inspect_addresses();
         let Some(incident) = self.notifications.auth.iter_mut().find(|i| i.id == id) else {
+            crate::platform_log::record("access.check result=stale_incident");
             return;
         };
         if incident
@@ -160,6 +161,7 @@ impl Worker {
             .iter()
             .any(|k| super::address::blocked(&self.recovery, k))
         {
+            crate::platform_log::record("access.check result=address_review_required");
             self.publish();
             return;
         }
@@ -168,6 +170,7 @@ impl Worker {
         if incident.address.is_some()
             && self.git.address_pair(&path.0, &remote.0).map(|a| a.0) != incident.address
         {
+            crate::platform_log::record("access.check result=address_changed");
             self.publish();
             return;
         }
@@ -189,10 +192,14 @@ impl Worker {
         self.publish();
         let interactive = request == AuthRequest::StartProvider;
         let online = self.network == Some(Network::Online);
+        crate::platform_log::record(&format!(
+            "access.check started write={write} interactive={interactive} network={:?}", self.network,
+        ));
         // A read probe cannot prove write permission. Reuse the normal guarded
         // push path for a failed write so leases and recovery checks still apply.
         let mut retried = None;
         let result = if !online {
+            crate::platform_log::record("access.check result=network_not_online");
             AuthEvent::AuthUnsuccessful
         } else if write {
             let endpoint = (path.clone(), remote.clone());
@@ -209,6 +216,8 @@ impl Worker {
                     branch: b,
                 });
                 self.git.allow_login = None;
+            } else {
+                crate::platform_log::record("access.check result=no_guarded_push_candidate");
             }
             if self.git.verified_push.take() == Some(endpoint) {
                 AuthEvent::AuthVerified
@@ -218,6 +227,9 @@ impl Worker {
         } else {
             self.git.verify_access(&path, &remote, interactive)
         };
+        crate::platform_log::record(&format!(
+            "access.check finished result={result:?} attempted_write_retry={}", retried.is_some(),
+        ));
         // A guarded push publishes its own snapshot and may already have
         // retired this incident. Keep the original plan for the remaining rows.
         if original.step(result) == AuthRequest::ClearAndSync {
